@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:red_teso/features/auth/presentation/providers/auth_provider.dart';
-import 'package:red_teso/features/courses/presentation/pages/course_catalog_page.dart';
 import 'package:red_teso/features/student/presentation/pages/student_dashboard_page.dart';
 import 'package:red_teso/features/courses_local/presentation/local_courses_pages.dart';
 import 'package:red_teso/features/company/presentation/pages/company_dashboard_page.dart';
@@ -84,11 +83,8 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
           ? const CompanyDashboardPage()
           : const StudentDashboardPage();
     } else if (experience.id == 'aprende') {
-      if (userType == UserType.profesor || userType == UserType.alumno) {
-        destination = const LearningHubPage();
-      } else {
-        destination = const CourseCatalogPage();
-      }
+      // Cada rol ve su propia vista dentro de AGORA Aprende (incluida la empresa).
+      destination = const LearningHubPage();
     } else if (experience.id == 'impulsa') {
       destination = const AgoraImpulsaPage();
     } else {

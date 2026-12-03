@@ -4,14 +4,15 @@ import 'package:red_teso/features/auth/presentation/providers/auth_provider.dart
 
 import '../../data/local_course_store.dart';
 import '../theme/courses_theme.dart';
+import 'company_courses_page.dart';
 import 'student_catalog_page.dart';
 import 'teacher_courses_page.dart';
 
-/// Punto de entrada de NEXUS Aprende. Lee el rol del usuario con sesion
+/// Punto de entrada de AGORA Aprende. Lee el rol del usuario con sesion
 /// iniciada (AuthProvider) y conecta el modulo con Firebase:
 /// - profesor y admin: panel del profesor (admin ve y edita todos los cursos).
 /// - alumno: catalogo con inscripcion, aula, evaluaciones y certificados.
-/// - empresa: catalogo en modo consulta (no se inscribe a cursos).
+/// - empresa: catalogo corporativo con vista del contenido y cotizacion.
 class LearningHubPage extends StatefulWidget {
   const LearningHubPage({super.key});
 
@@ -27,19 +28,19 @@ class _LearningHubPageState extends State<LearningHubPage> {
     final user = auth.user;
     final role = auth.userType;
 
-    final store = LocalCourseStore.instance;
-    if (user == null || role == UserType.none) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final store = LocalCourseStore.instance;
+      if (user == null || role == UserType.none) {
         store.detach();
-      });
-    } else {
-      store.attach(
-        uid: user.uid,
-        role: role.name,
-        name: user.displayName ?? '',
-      );
-    }
+      } else {
+        store.attach(
+          uid: user.uid,
+          role: role.name,
+          name: user.displayName ?? '',
+        );
+      }
+    });
   }
 
   @override
@@ -56,13 +57,14 @@ class _LearningHubPageState extends State<LearningHubPage> {
       case UserType.admin:
         return const TeacherCoursesPage();
       case UserType.alumno:
-      case UserType.empresa:
         return const StudentCoursesPage();
+      case UserType.empresa:
+        return const CompanyCoursesPage();
       case UserType.none:
         return Theme(
           data: coursesTheme(),
           child: Scaffold(
-            appBar: AppBar(title: const Text('NEXUS Aprende')),
+            appBar: AppBar(title: const Text('AGORA Aprende')),
             body: const Center(
               child: Padding(
                 padding: EdgeInsets.all(32),

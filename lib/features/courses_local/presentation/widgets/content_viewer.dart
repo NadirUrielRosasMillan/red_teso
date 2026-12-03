@@ -1,10 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../models/inline_question.dart';
 import '../../models/local_course.dart';
+import '../../models/rich_doc.dart';
 import '../theme/courses_theme.dart';
 import 'course_widgets.dart';
+import 'inline_question_view.dart';
+import 'rich_doc_view.dart';
 
 /// Abre un enlace http o https en el navegador o la app externa.
 Future<void> openLink(BuildContext context, String url) async {
@@ -58,11 +64,51 @@ String _fileName(String url) {
   return name.replaceFirst(RegExp(r'^\d{10,}_'), '');
 }
 
+/// Reporta lo que el alumno realmente hace con el contenido de la leccion.
+class BlockTracking {
+  const BlockTracking({
+    required this.positionOf,
+    required this.watchedOf,
+    required this.onVideo,
+    required this.onOpened,
+    required this.answerOf,
+    required this.onOpen,
+    required this.onAnswer,
+  });
+
+  final int Function(String blockId) positionOf;
+  final int Function(String blockId) watchedOf;
+  final void Function(
+    String blockId,
+    int watchedSeconds,
+    int durationSeconds,
+    int positionMs,
+  ) onVideo;
+  final void Function(String blockId) onOpened;
+
+  /// Respuesta guardada de una pregunta de la leccion.
+  final Map<String, dynamic>? Function(String blockId) answerOf;
+
+  /// El alumno abrio una pregunta con tiempo.
+  final void Function(String blockId) onOpen;
+
+  /// El alumno respondio (o se acabo el tiempo). Devuelve la fraccion de acierto.
+  final double? Function(
+    String blockId,
+    InlineQuestion question,
+    Object? answer,
+    bool timedOut,
+  ) onAnswer;
+}
+
 /// Muestra un bloque de contenido de una leccion segun su tipo.
 class ContentBlockView extends StatelessWidget {
-  const ContentBlockView({super.key, required this.block});
+  const ContentBlockView({super.key, required this.block, this.tracking});
 
   final ContentBlock block;
+
+  /// Si se indica, reporta lo que el alumno ve (video, enlaces y archivos).
+  final BlockTracking? tracking;
 
   @override
   Widget build(BuildContext context) {
@@ -70,8 +116,32 @@ class ContentBlockView extends StatelessWidget {
     final hasUrl = b.url.trim().isNotEmpty;
     final hasText = b.content.trim().isNotEmpty;
 
+    if (b.kind == ContentKind.question) {
+      if (!InlineQuestion.fromBlock(b).question.isValid) {
+        return const SizedBox.shrink();
+      }
+      return InlineQuestionView(block: b, tracking: tracking);
+    }
+
+    if (b.kind == ContentKind.rich) {
+      final doc = RichDoc.fromMap(b.data);
+      if (!doc.hasContent) return const SizedBox.shrink();
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(
+          color: CoursesColors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: CoursesColors.line),
+        ),
+        child: RichDocView(doc: doc),
+      );
+    }
+
     final Widget media;
     switch (b.kind) {
+      case ContentKind.rich:
+      case ContentKind.question:
       case ContentKind.text:
         media = const SizedBox.shrink();
         break;
@@ -92,12 +162,28 @@ class ContentBlockView extends StatelessWidget {
         break;
       case ContentKind.video:
         media = hasUrl
-            ? NetworkVideoPlayer(url: b.url.trim())
+            ? NetworkVideoPlayer(
+                url: b.url.trim(),
+                initialPositionMs: tracking?.positionOf(b.id) ?? 0,
+                initialWatchedSeconds: tracking?.watchedOf(b.id) ?? 0,
+                onProgress: tracking == null
+                    ? null
+                    : (watched, duration, position) => tracking!.onVideo(
+                          b.id,
+                          watched,
+                          duration,
+                          position,
+                        ),
+              )
             : _pending('Video pendiente de agregar.');
         break;
       case ContentKind.youtube:
         media = hasUrl
-            ? _YoutubeCard(url: b.url.trim())
+            ? _YoutubeCard(
+                url: b.url.trim(),
+                onOpened:
+                    tracking == null ? null : () => tracking!.onOpened(b.id),
+              )
             : _pending('Enlace de YouTube pendiente de agregar.');
         break;
       case ContentKind.document:
@@ -107,6 +193,8 @@ class ContentBlockView extends StatelessWidget {
                 url: b.url.trim(),
                 icon: contentKindIcon(b.kind),
                 action: b.kind == ContentKind.program ? 'Descargar' : 'Abrir',
+                onOpened:
+                    tracking == null ? null : () => tracking!.onOpened(b.id),
               )
             : _pending('Archivo pendiente de agregar.');
         break;
@@ -176,15 +264,19 @@ class ContentBlockView extends StatelessWidget {
 }
 
 class _YoutubeCard extends StatelessWidget {
-  const _YoutubeCard({required this.url});
+  const _YoutubeCard({required this.url, this.onOpened});
 
   final String url;
+  final VoidCallback? onOpened;
 
   @override
   Widget build(BuildContext context) {
     final id = youtubeId(url);
     return InkWell(
-      onTap: () => openLink(context, url),
+      onTap: () {
+        openLink(context, url);
+        onOpened?.call();
+      },
       borderRadius: BorderRadius.circular(12),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
@@ -233,11 +325,13 @@ class _FileCard extends StatelessWidget {
     required this.url,
     required this.icon,
     required this.action,
+    this.onOpened,
   });
 
   final String url;
   final IconData icon;
   final String action;
+  final VoidCallback? onOpened;
 
   @override
   Widget build(BuildContext context) {
@@ -265,7 +359,10 @@ class _FileCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           FilledButton(
-            onPressed: () => openLink(context, url),
+            onPressed: () {
+              openLink(context, url);
+              onOpened?.call();
+            },
             child: Text(action),
           ),
         ],
@@ -276,9 +373,21 @@ class _FileCard extends StatelessWidget {
 
 /// Reproductor de video para archivos accesibles por URL (mp4, webm...).
 class NetworkVideoPlayer extends StatefulWidget {
-  const NetworkVideoPlayer({super.key, required this.url});
+  const NetworkVideoPlayer({
+    super.key,
+    required this.url,
+    this.initialPositionMs = 0,
+    this.initialWatchedSeconds = 0,
+    this.onProgress,
+  });
 
   final String url;
+  final int initialPositionMs;
+  final int initialWatchedSeconds;
+
+  /// Se llama cada segundo de reproduccion: segundos vistos, duracion y
+  /// posicion. Adelantar el video no suma segundos vistos.
+  final void Function(int watched, int duration, int positionMs)? onProgress;
 
   @override
   State<NetworkVideoPlayer> createState() => _NetworkVideoPlayerState();
@@ -286,6 +395,8 @@ class NetworkVideoPlayer extends StatefulWidget {
 
 class _NetworkVideoPlayerState extends State<NetworkVideoPlayer> {
   VideoPlayerController? _controller;
+  Timer? _ticker;
+  int _watched = 0;
   bool _failed = false;
 
   @override
@@ -299,6 +410,21 @@ class _NetworkVideoPlayerState extends State<NetworkVideoPlayer> {
     _controller = c;
     try {
       await c.initialize();
+      final total = c.value.duration.inMilliseconds;
+      if (widget.initialPositionMs > 0 && widget.initialPositionMs < total) {
+        await c.seekTo(Duration(milliseconds: widget.initialPositionMs));
+      }
+      _watched = widget.initialWatchedSeconds;
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+        final v = c.value;
+        if (!v.isInitialized || !v.isPlaying) return;
+        _watched += 1;
+        widget.onProgress?.call(
+          _watched,
+          v.duration.inSeconds,
+          v.position.inMilliseconds,
+        );
+      });
       if (mounted) setState(() {});
     } catch (_) {
       if (mounted) setState(() => _failed = true);
@@ -307,6 +433,7 @@ class _NetworkVideoPlayerState extends State<NetworkVideoPlayer> {
 
   @override
   void dispose() {
+    _ticker?.cancel();
     _controller?.dispose();
     super.dispose();
   }

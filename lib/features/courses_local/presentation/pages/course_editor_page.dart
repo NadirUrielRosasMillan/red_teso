@@ -4,10 +4,16 @@ import '../../data/learning_storage.dart';
 import '../../data/local_course_store.dart';
 import '../../models/local_course.dart';
 import '../theme/courses_theme.dart';
+import '../widgets/assignment_widgets.dart';
 import '../widgets/course_widgets.dart';
+import 'assignment_editor_page.dart';
 import '../widgets/session_form_dialog.dart';
 import 'course_detail_page.dart';
 import 'evaluation_editor_page.dart';
+import 'rich_doc_editor_page.dart';
+import '../widgets/inline_question_editor.dart';
+import '../../models/rich_doc.dart';
+import '../widgets/rich_doc_view.dart';
 
 const List<String> kCourseCategories = [
   'Programacion y Desarrollo de Software',
@@ -69,6 +75,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
   late bool _certificate;
   late int _minProgress;
   late bool _requireEvals;
+  late bool _sequential;
 
   String? _lessonId;
   bool _saving = false;
@@ -115,8 +122,9 @@ class _CourseEditorPageState extends State<CourseEditorPage>
     _certificate = c.certificate;
     _minProgress = c.certificateMinProgress;
     _requireEvals = c.certificateRequiresEvaluations;
+    _sequential = c.sequential;
 
-    _tabs = TabController(length: 5, vsync: this);
+    _tabs = TabController(length: 6, vsync: this);
     _title.addListener(_refresh);
   }
 
@@ -180,6 +188,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
     c.certificate = _certificate;
     c.certificateMinProgress = _minProgress;
     c.certificateRequiresEvaluations = _requireEvals;
+    c.sequential = _sequential;
     c.objectives
       ..clear()
       ..addAll(lines(_objectives));
@@ -484,7 +493,8 @@ class _CourseEditorPageState extends State<CourseEditorPage>
                         Tab(text: 'Informacion general'),
                         Tab(text: 'Contenido'),
                         Tab(text: 'Evaluaciones'),
-                        Tab(text: 'Sesiones'),
+                        Tab(text: 'Tareas'),
+                        Tab(text: 'Sesiones y avisos'),
                         Tab(text: 'Ajustes'),
                       ],
                     ),
@@ -497,6 +507,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
                       _infoTab(wide),
                       _contentTab(width),
                       _evaluationsTab(),
+                      _assignmentsTab(),
                       _sessionsTab(),
                       _settingsTab(wide),
                     ],
@@ -1306,6 +1317,88 @@ class _CourseEditorPageState extends State<CourseEditorPage>
     );
   }
 
+  // ------------------------------------------------------------------ tareas
+
+  Widget _assignmentsTab() {
+    final width = MediaQuery.sizeOf(context).width;
+    final pad = width >= 900 ? 24.0 : 12.0;
+    final store = LocalCourseStore.instance;
+    Future<void> open(CourseAssignment a) async {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => AssignmentEditorPage(course: _course, assignment: a),
+        ),
+      );
+      if (mounted) setState(() {});
+    }
+
+    return ListView(
+      padding: EdgeInsets.fromLTRB(pad, 16, pad, 40),
+      children: [
+        _card(
+          'Tareas del curso',
+          [
+            const Text(
+              'Tareas tipo Classroom: el alumno entrega texto, enlace o archivos, tu las calificas con rubrica y comentarios. Las marcadas como requeridas condicionan el certificado.',
+              style: TextStyle(color: CoursesColors.muted),
+            ),
+            const SizedBox(height: 12),
+            if (_course.assignments.isEmpty)
+              const Text(
+                'Aun no hay tareas.',
+                style: TextStyle(color: CoursesColors.gray700),
+              ),
+            for (final a in _course.assignments)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.assignment_outlined,
+                    color: CoursesColors.green700),
+                title: Text(a.title),
+                subtitle: Text(
+                  '${a.points} puntos - ${a.dueAt > 0 ? 'vence ${fmtDateTime(a.dueAt)}' : 'sin fecha'}${a.required ? ' - Requerida' : ''}${store.pendingGrading(_course, a) > 0 ? ' - ${store.pendingGrading(_course, a)} por calificar' : ''}',
+                ),
+                onTap: () => open(a),
+                trailing: IconButton(
+                  tooltip: 'Eliminar tarea',
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () async {
+                    if (await _confirm(
+                      'Eliminar tarea',
+                      'Se eliminara "${a.title}".',
+                    )) {
+                      _course.assignments.remove(a);
+                      _changed();
+                    }
+                  },
+                ),
+              ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: CoursePrimaryButton(
+                label: '+ Agregar tarea',
+                small: true,
+                onPressed: () async {
+                  final n = await _ask('Nueva tarea');
+                  if (n == null || n.isEmpty) return;
+                  final a = CourseAssignment(
+                    id: DateTime.now().microsecondsSinceEpoch.toString(),
+                    title: n,
+                  );
+                  _course.assignments.add(a);
+                  _changed();
+                  if (!mounted) return;
+                  await open(a);
+                },
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   // ---------------------------------------------------------------- sesiones
 
   Widget _sessionsTab() {
@@ -1366,8 +1459,104 @@ class _CourseEditorPageState extends State<CourseEditorPage>
             ),
           ],
         ),
+        _card(
+          'Avisos del curso',
+          [
+            const Text(
+              'Publica novedades para tus alumnos. Les aparecen en la campana de recordatorios con la marca "Nuevo".',
+              style: TextStyle(color: CoursesColors.muted),
+            ),
+            const SizedBox(height: 12),
+            if (_course.news.isEmpty)
+              const Text(
+                'Aun no hay avisos.',
+                style: TextStyle(color: CoursesColors.gray700),
+              ),
+            for (final n in _course.news.reversed.toList())
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.campaign_outlined,
+                    color: CoursesColors.green700),
+                title: Text(n.title),
+                subtitle: Text(
+                  n.body,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: IconButton(
+                  tooltip: 'Eliminar aviso',
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () {
+                    _course.news.remove(n);
+                    _changed();
+                  },
+                ),
+              ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: CoursePrimaryButton(
+                label: '+ Publicar aviso',
+                small: true,
+                onPressed: _addNews,
+              ),
+            ),
+          ],
+        ),
       ],
     );
+  }
+
+  Future<void> _addNews() async {
+    final title = TextEditingController();
+    final body = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Nuevo aviso'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: title,
+                autofocus: true,
+                decoration: _deco('Titulo'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: body,
+                minLines: 3,
+                maxLines: 6,
+                decoration: _deco('Mensaje'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Publicar'),
+          ),
+        ],
+      ),
+    );
+    final t = title.text.trim();
+    final b = body.text.trim();
+    title.dispose();
+    body.dispose();
+    if (ok != true || t.isEmpty) return;
+    _course.news.add(CourseNews(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      title: t,
+      body: b,
+      createdAt: DateTime.now().millisecondsSinceEpoch,
+    ));
+    _changed();
   }
 
   // ----------------------------------------------------------------- ajustes
@@ -1452,6 +1641,22 @@ class _CourseEditorPageState extends State<CourseEditorPage>
               'borrador': 'Borrador - solo tu lo ves',
             },
             (v) => setState(() => _published = v == 'publicado'),
+          ),
+        ]),
+        _card('Avance del alumno', [
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            activeColor: CoursesColors.green600,
+            value: _sequential,
+            title: const Text(
+              'Bloquear la leccion siguiente hasta completar la anterior',
+            ),
+            onChanged: (v) => setState(() => _sequential = v ?? true),
+          ),
+          const Text(
+            'Las lecciones se marcan como completadas solas cuando el alumno ve el contenido: texto leido, videos vistos y archivos abiertos. No hay boton para saltarlas.',
+            style: TextStyle(color: CoursesColors.gray700, height: 1.4),
           ),
         ]),
         _card('Certificado de finalizacion', [
@@ -1627,6 +1832,8 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
         return LearningStorage.documentExtensions;
       case ContentKind.program:
         return LearningStorage.programExtensions;
+      case ContentKind.rich:
+      case ContentKind.question:
       case ContentKind.text:
       case ContentKind.youtube:
         return null;
@@ -1643,6 +1850,8 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
         return 50;
       case ContentKind.program:
         return 100;
+      case ContentKind.rich:
+      case ContentKind.question:
       case ContentKind.text:
       case ContentKind.youtube:
         return 10;
@@ -1714,6 +1923,8 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
   Widget build(BuildContext context) {
     final kind = _b.kind;
     final isText = kind == ContentKind.text;
+    final isRich = kind == ContentKind.rich;
+    final isQuestion = kind == ContentKind.question;
     final isImage = kind == ContentKind.image;
 
     return Container(
@@ -1791,7 +2002,7 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
                       widget.onChanged();
                     },
                   ),
-                  if (!isText) ...[
+                  if (!isText && !isRich && !isQuestion) ...[
                     _label(
                       kind == ContentKind.youtube
                           ? 'Enlace de YouTube'
@@ -1868,18 +2079,68 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
                       ),
                     ],
                   ],
-                  _label(isText ? 'Texto' : 'Descripcion (opcional)'),
-                  TextField(
-                    controller: _content,
-                    minLines: isText ? 5 : 2,
-                    maxLines: isText ? 12 : 4,
-                    decoration: _deco(null),
-                    onChanged: (v) {
-                      _b.content = v;
-                      widget.onChanged();
-                    },
-                  ),
-                  if (!isText) ...[
+                  if (isRich) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      constraints: const BoxConstraints(maxHeight: 240),
+                      clipBehavior: Clip.hardEdge,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: CoursesColors.green50,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: CoursesColors.green200),
+                      ),
+                      child: RichDoc.fromMap(_b.data).hasContent
+                          ? SingleChildScrollView(
+                              physics: const NeverScrollableScrollPhysics(),
+                              child: RichDocView(
+                                doc: RichDoc.fromMap(_b.data),
+                                selectable: false,
+                              ),
+                            )
+                          : const Text(
+                              'Aun no hay contenido. Abre el editor para escribir, dar formato e insertar tablas.',
+                              style: TextStyle(color: CoursesColors.muted),
+                            ),
+                    ),
+                    const SizedBox(height: 10),
+                    CoursePrimaryButton(
+                      label: 'Abrir editor de contenido',
+                      icon: Icons.edit_note_rounded,
+                      onPressed: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => RichDocEditorPage(
+                              block: _b,
+                              onChanged: widget.onChanged,
+                            ),
+                          ),
+                        );
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  ] else if (isQuestion) ...[
+                    const SizedBox(height: 12),
+                    InlineQuestionEditor(
+                      block: _b,
+                      onChanged: widget.onChanged,
+                    ),
+                  ] else ...[
+                    _label(isText ? 'Texto' : 'Descripcion (opcional)'),
+                    TextField(
+                      controller: _content,
+                      minLines: isText ? 5 : 2,
+                      maxLines: isText ? 12 : 4,
+                      decoration: _deco(null),
+                      onChanged: (v) {
+                        _b.content = v;
+                        widget.onChanged();
+                      },
+                    ),
+                  ],
+                  if (!isText && !isRich && !isQuestion) ...[
                     _label('Pie de nota (opcional)'),
                     TextField(
                       controller: _caption,

@@ -4,7 +4,6 @@ import '../../models/local_course.dart';
 import '../local_courses_pages.dart';
 import '../theme/courses_theme.dart';
 import '../widgets/course_widgets.dart';
-import 'certificate_verify_page.dart';
 
 const List<String> _kLevels = [kLevelBasic, 'Intermedio', 'Avanzado'];
 
@@ -268,6 +267,7 @@ class _StudentCoursesPageState extends State<StudentCoursesPage> {
             appBar: AppBar(
               title: const Text('Cursos TESOEM'),
               actions: [
+                const NotificationBell(),
                 IconButton(
                   tooltip: 'Verificar certificado',
                   icon: const Icon(Icons.verified_outlined),
@@ -368,7 +368,7 @@ class _StudentCoursesPageState extends State<StudentCoursesPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Aprende con NEXUS',
+            'Aprende con AGORA',
             style: TextStyle(
               color: CoursesColors.white,
               fontSize: 24,
