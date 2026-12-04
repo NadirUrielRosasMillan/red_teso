@@ -123,12 +123,11 @@ class _AgoraImpulsaPageState extends State<AgoraImpulsaPage> {
         }
 
         final filtered = allProjects.where((p) {
-          // Los proyectos solicitados o donados se retiran automáticamente de Públicos
           final isPublicVisible =
               p.published && !p.isRequested && !p.isDonated;
           final visible = _tab == 0 ? _isProjectMember(p) : isPublicVisible;
           final searchBlob =
-          '${p.name} ${p.subject} ${p.professor} ${p.description} ${p.technologies.join(' ')}'
+          '${p.name} ${p.subject} ${p.degree} ${p.professor} ${p.description} ${p.technologies.join(' ')}'
               .toLowerCase();
           return visible && searchBlob.contains(_query.toLowerCase().trim());
         }).toList();
@@ -237,12 +236,12 @@ class _AgoraImpulsaPageState extends State<AgoraImpulsaPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 12),
                             child: Text(
                               'REPOSITORIO ACADÉMICO',
                               style: TextStyle(
-                                color: pal.textSecondary,
+                                color: Colors.white54,
                                 fontSize: 11,
                                 letterSpacing: 1.5,
                                 fontWeight: FontWeight.w700,
@@ -264,9 +263,8 @@ class _AgoraImpulsaPageState extends State<AgoraImpulsaPage> {
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: Colors.white.withValues(alpha: 0.07),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: pal.border),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -275,8 +273,8 @@ class _AgoraImpulsaPageState extends State<AgoraImpulsaPage> {
                                   _userName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: pal.textPrimary,
+                                  style: const TextStyle(
+                                    color: Colors.white,
                                     fontWeight: FontWeight.w700,
                                     fontSize: 13,
                                   ),
@@ -286,8 +284,8 @@ class _AgoraImpulsaPageState extends State<AgoraImpulsaPage> {
                                   _email,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: pal.textSecondary,
+                                  style: const TextStyle(
+                                    color: Colors.white70,
                                     fontSize: 11,
                                   ),
                                 ),
@@ -359,13 +357,13 @@ class _AgoraImpulsaPageState extends State<AgoraImpulsaPage> {
                                   ),
                                   FilledButton.icon(
                                     onPressed: _openCreateProject,
-                                    icon: const Icon(Icons.add_rounded, color: Colors.black),
+                                    icon: const Icon(Icons.add_rounded),
                                     label:
                                     const Text('Comenzar Proyecto Nuevo'),
                                     style: FilledButton.styleFrom(
                                       backgroundColor:
-                                      ImpulsaPalette.buttonGreen,
-                                      foregroundColor: Colors.black,
+                                      ImpulsaPalette.flagGreen,
+                                      foregroundColor: Colors.white,
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 20, vertical: 16),
                                       shape: RoundedRectangleBorder(
@@ -383,7 +381,7 @@ class _AgoraImpulsaPageState extends State<AgoraImpulsaPage> {
                                   prefixIcon: Icon(Icons.search,
                                       color: pal.textSecondary),
                                   hintText:
-                                  'Buscar proyectos por título, tecnología, semestre o asesor...',
+                                  'Buscar proyectos por título, carrera, tecnología, semestre o asesor...',
                                   hintStyle:
                                   TextStyle(color: pal.textSecondary),
                                   filled: true,
@@ -432,7 +430,7 @@ class _AgoraImpulsaPageState extends State<AgoraImpulsaPage> {
                                         crossAxisCount: cols,
                                         crossAxisSpacing: 16,
                                         mainAxisSpacing: 16,
-                                        mainAxisExtent: 285,
+                                        mainAxisExtent: 385,
                                       ),
                                       itemBuilder: (_, i) =>
                                           _buildProjectCard(
@@ -466,8 +464,8 @@ class _AgoraImpulsaPageState extends State<AgoraImpulsaPage> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: selected
-            ? ImpulsaPalette.buttonGreen
-            : Colors.white,
+            ? ImpulsaPalette.flagGreenMid
+            : Colors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -476,13 +474,13 @@ class _AgoraImpulsaPageState extends State<AgoraImpulsaPage> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             child: Row(
               children: [
-                Icon(icon, color: Colors.black, size: 20),
+                Icon(icon, color: Colors.white, size: 20),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     label,
                     style: TextStyle(
-                      color: Colors.black,
+                      color: Colors.white,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       fontSize: 14,
                     ),
@@ -533,7 +531,10 @@ class _AgoraImpulsaPageState extends State<AgoraImpulsaPage> {
   );
 
   Widget _buildProjectCard(ImpulsaProject p, ImpulsaPalette pal) {
+    final previewBytes = p.previewImageBytes;
+
     return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: pal.card,
         borderRadius: BorderRadius.circular(14),
@@ -542,136 +543,183 @@ class _AgoraImpulsaPageState extends State<AgoraImpulsaPage> {
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: () => _openProjectDetail(p),
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      p.name,
-                      maxLines: 1,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (previewBytes != null)
+              Image.memory(
+                previewBytes,
+                height: 105,
+                width: double.infinity,
+                fit: BoxFit.cover,
+              )
+            else
+              Container(
+                height: 105,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: pal.badgeBg,
+                  border: Border(bottom: BorderSide(color: pal.border)),
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.code_rounded, size: 28, color: pal.primary),
+                      const SizedBox(height: 4),
+                      Text(
+                        p.degree.isEmpty ? 'Repositorio' : p.degree,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: pal.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            p.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w800,
+                              color: pal.textPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        if (p.isRequested)
+                          _statusPill(
+                            icon: Icons.hourglass_top_rounded,
+                            label: 'Solicitado',
+                            color: const Color(0xFF0284C7),
+                            bg: const Color(0xFF0284C7).withValues(alpha: 0.14),
+                          )
+                        else if (p.isDonated)
+                          _statusPill(
+                            icon: Icons.volunteer_activism_rounded,
+                            label: 'Donado',
+                            color: const Color(0xFFD97706),
+                            bg: const Color(0xFFD97706).withValues(alpha: 0.14),
+                          )
+                        else if (p.published)
+                            _statusPill(
+                              icon: Icons.public_rounded,
+                              label: 'Público',
+                              color: pal.primary,
+                              bg: pal.badgeBg,
+                            )
+                          else
+                            _statusPill(
+                              icon: Icons.check_circle_outline_rounded,
+                              label: 'Activo',
+                              color: pal.primary,
+                              bg: pal.badgeBg,
+                            ),
+                      ],
+                    ),
+                    if (p.availableForDonation &&
+                        !p.isRequested &&
+                        !p.isDonated) ...[
+                      const SizedBox(height: 6),
+                      _statusPill(
+                        icon: Icons.volunteer_activism_outlined,
+                        label: 'Disponible para donación',
+                        color: const Color(0xFF059669),
+                        bg: const Color(0xFF059669).withValues(alpha: 0.14),
+                      ),
+                    ],
+                    const SizedBox(height: 6),
+                    Text(
+                      p.description,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: pal.textPrimary,
+                        color: pal.textSecondary,
+                        fontSize: 12.5,
+                        height: 1.35,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  if (p.isRequested)
-                    _statusPill(
-                      icon: Icons.hourglass_top_rounded,
-                      label: 'Solicitado',
-                      color: ImpulsaPalette.flagGreen,
-                      bg: ImpulsaPalette.buttonGreen.withValues(alpha: 0.3),
-                    )
-                  else if (p.isDonated)
-                    _statusPill(
-                      icon: Icons.volunteer_activism_rounded,
-                      label: 'Donado',
-                      color: const Color(0xFFD97706),
-                      bg: const Color(0xFFD97706).withValues(alpha: 0.14),
-                    )
-                  else if (p.published)
-                      _statusPill(
-                        icon: Icons.public_rounded,
-                        label: 'Público',
-                        color: pal.primary,
-                        bg: pal.badgeBg,
-                      )
-                    else
-                      _statusPill(
-                        icon: Icons.check_circle_outline_rounded,
-                        label: 'Activo',
-                        color: pal.primary,
-                        bg: pal.badgeBg,
-                      ),
-                ],
-              ),
-              if (p.availableForDonation) ...[
-                const SizedBox(height: 6),
-                _statusPill(
-                  icon: Icons.volunteer_activism_outlined,
-                  label: 'Disponible para donación',
-                  color: ImpulsaPalette.flagGreenMid,
-                  bg: ImpulsaPalette.buttonGreen.withValues(alpha: 0.3),
-                ),
-              ],
-              const SizedBox(height: 8),
-              Text(
-                p.description,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: pal.textSecondary,
-                  fontSize: 13,
-                  height: 1.35,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Desarrollado con:',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: pal.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: (p.technologies.isEmpty ? ['General'] : p.technologies)
-                    .take(3)
-                    .map(
-                      (tech) => Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 9, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: pal.badgeBg,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                          color: pal.primary.withValues(alpha: 0.3)),
-                    ),
-                    child: Text(
-                      tech,
+                    const SizedBox(height: 8),
+                    Text(
+                      'Desarrollado con:',
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: pal.primary,
-                      ),
-                    ),
-                  ),
-                )
-                    .toList(),
-              ),
-              const Spacer(),
-              Divider(color: pal.border, height: 14),
-              Row(
-                children: [
-                  Icon(Icons.school_outlined, size: 15, color: pal.primary),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      '${p.semester}° Semestre · Avance: ${p.weightedProgressPercent}%',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
                         color: pal.textSecondary,
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 5),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children:
+                      (p.technologies.isEmpty ? ['General'] : p.technologies)
+                          .take(3)
+                          .map(
+                            (tech) => Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 9, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: pal.badgeBg,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                                color:
+                                pal.primary.withValues(alpha: 0.3)),
+                          ),
+                          child: Text(
+                            tech,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: pal.primary,
+                            ),
+                          ),
+                        ),
+                      )
+                          .toList(),
+                    ),
+                    const Spacer(),
+                    Divider(color: pal.border, height: 12),
+                    Row(
+                      children: [
+                        Icon(Icons.school_outlined,
+                            size: 15, color: pal.primary),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            '${p.semester}° Semestre · Avance: ${p.weightedProgressPercent}%',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: pal.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

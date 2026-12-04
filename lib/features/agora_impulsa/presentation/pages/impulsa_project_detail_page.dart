@@ -4,7 +4,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:red_teso/core/widgets/theme_toggle_button.dart';
+import 'impulsa_create_project_page.dart';
 import 'impulsa_file_downloader.dart';
+import 'impulsa_folder_picker.dart';
 import 'impulsa_kanban_board.dart';
 import 'impulsa_modals.dart';
 import 'impulsa_models.dart';
@@ -34,7 +36,8 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   int _activeView = 0; // 0: Detalles/Código, 1: Tablero Kanban, 2: Solicitudes
   String _fileSearch = '';
-  int _selectedFileIndex = 0;
+  String _currentFolderPath = '';
+  String? _selectedFilePath;
 
   bool _isEditable(ImpulsaProject p) {
     if (widget.currentUid.isNotEmpty && p.ownerUid == widget.currentUid) {
@@ -42,6 +45,29 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
     }
     return p.ownerEmail == widget.currentEmail ||
         p.memberEmails.contains(widget.currentEmail);
+  }
+
+  bool _isBinaryFileName(String fileName) {
+    final lower = fileName.toLowerCase();
+    const binaryExts = [
+      '.zip',
+      '.rar',
+      '.7z',
+      '.png',
+      '.jpg',
+      '.jpeg',
+      '.gif',
+      '.webp',
+      '.ico',
+      '.pdf',
+      '.woff',
+      '.woff2',
+      '.ttf',
+      '.eot',
+      '.mp4',
+      '.mp3',
+    ];
+    return binaryExts.any(lower.endsWith);
   }
 
   Future<void> _downloadFile(String fileName, String content) async {
@@ -61,7 +87,47 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
       ),
     );
   }
+  Future<void> _downloadFullProjectFolder(ImpulsaProject p) async {
+    if (p.files.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Este proyecto aún no tiene archivos cargados.'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
 
+    final safeFolder = p.name
+        .trim()
+        .replaceAll(RegExp(r'[\\/:*?"<>|]+'), '_')
+        .replaceAll(RegExp(r'\s+'), '_');
+    final rootName = safeFolder.isEmpty ? 'proyecto' : safeFolder;
+
+    final filesByPath = <String, String>{};
+    for (final f in p.files) {
+      final rel = f.path.replaceAll('\\', '/').replaceFirst(RegExp(r'^/+'), '');
+      filesByPath['$rootName/$rel'] = f.content;
+    }
+
+    final ok = await downloadImpulsaZip(
+      zipFileName: '$rootName.zip',
+      filesByPath: filesByPath,
+    );
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'Descargando "$rootName.zip" (${p.files.length} archivos)...'
+              : 'La descarga de carpetas solo está disponible en la versión Web.',
+        ),
+        backgroundColor: ok ? ImpulsaPalette.flagGreen : Colors.orange,
+      ),
+    );
+  }
   Future<void> _updateProject(
       ImpulsaProject p, {
         bool registerMovement = false,
@@ -87,31 +153,208 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
     }
   }
 
+  Future<void> _editProjectInfo(ImpulsaProject project) async {
+    final edited = await Navigator.push<ImpulsaProject>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ImpulsaCreateProjectPage(
+          ownerUid: widget.currentUid,
+          ownerEmail: widget.currentEmail,
+          ownerName: widget.currentName,
+          existingProject: project,
+        ),
+      ),
+    );
+    if (!mounted || edited == null) return;
+
+    await _updateProject(
+      edited,
+      registerMovement: true,
+      feedback: 'Información del proyecto actualizada',
+    );
+  }
+
+  Future<void> _confirmAndDeleteProject(
+      ImpulsaProject project,
+      ImpulsaPalette pal,
+      ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: pal.card,
+        title: Text(
+          'Eliminar proyecto',
+          style: TextStyle(
+            color: pal.textPrimary,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: Text(
+          '¿Estás seguro de eliminar "${project.name}"? Esta acción eliminará el repositorio, sus archivos y su tablero de forma permanente.',
+          style: TextStyle(color: pal.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            icon: const Icon(Icons.delete_forever_rounded, size: 18),
+            label: const Text('Sí, eliminar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await _db
+          .collection('agora_impulsa_projects')
+          .doc(widget.projectId)
+          .delete();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Proyecto "${project.name}" eliminado'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error al eliminar proyecto: $e'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    }
+  }
+
   Future<void> _uploadOrReplaceCode(ImpulsaProject p) async {
     final selectedFiles = await FilePicker.pickFiles();
     if (!mounted || selectedFiles.isEmpty) return;
 
+    const int maxCompressedBytesPerFile = 280 * 1024;
+    final prefix =
+    _currentFolderPath.isEmpty ? '' : '$_currentFolderPath/';
+
     for (final file in selectedFiles) {
       final bytes = await file.readAsBytes();
-      final isBin = file.name.toLowerCase().endsWith('.zip') ||
-          file.name.toLowerCase().endsWith('.rar');
+      final isBin = _isBinaryFileName(file.name);
+      final targetPath = '$prefix${file.name}';
+      final plainContent = isBin
+          ? '// Archivo binario: $targetPath (${bytes.length} bytes)'
+          : utf8.decode(bytes, allowMalformed: true);
+
+      final compressedSize = isBin
+          ? plainContent.length
+          : ImpulsaCodeCompressor.compress(plainContent).length;
+
+      if (compressedSize > maxCompressedBytesPerFile) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                '"${file.name}" es demasiado grande incluso comprimido. Súbelo en partes.',
+              ),
+              backgroundColor: Colors.orange,
+            ),
+          );
+        }
+        return;
+      }
+
       final newFile = ImpulsaFile(
-        path: file.name,
-        content: isBin
-            ? '// Archivo comprimido: ${file.name} (${bytes.length} bytes)'
-            : utf8.decode(bytes, allowMalformed: true),
+        path: targetPath,
+        content: plainContent,
         isBinary: isBin,
       );
       p.files.removeWhere((existing) => existing.path == newFile.path);
       p.files.add(newFile);
+      _selectedFilePath = newFile.path;
     }
+
+    p.files.sort((a, b) => a.path.compareTo(b.path));
 
     await _updateProject(
       p,
       registerMovement: true,
       feedback: p.availableForDonation
-          ? 'Código actualizado · Proyecto marcado como "Disponible para donación"'
-          : 'Código actualizado en el repositorio',
+          ? 'Código comprimido y actualizado · Marcado como "Disponible para donación"'
+          : 'Código comprimido y actualizado en el repositorio',
+    );
+  }
+
+  Future<void> _uploadFolder(ImpulsaProject p) async {
+    final folderFiles = await pickImpulsaFolder();
+    if (!mounted || folderFiles.isEmpty) return;
+
+    const int maxCompressedBytesPerFile = 280 * 1024;
+    const int maxTotalProjectBytes = 850 * 1024;
+    int addedCount = 0;
+    int skippedCount = 0;
+
+    for (final item in folderFiles) {
+      final isBin = _isBinaryFileName(item.relativePath);
+      final plainContent = isBin
+          ? '// Archivo binario: ${item.relativePath} (${item.bytes.length} bytes)'
+          : utf8.decode(item.bytes, allowMalformed: true);
+
+      final compressedSize = isBin
+          ? plainContent.length
+          : ImpulsaCodeCompressor.compress(plainContent).length;
+
+      if (compressedSize > maxCompressedBytesPerFile) {
+        skippedCount++;
+        continue;
+      }
+
+      final newFile = ImpulsaFile(
+        path: item.relativePath,
+        content: plainContent,
+        isBinary: isBin,
+      );
+      p.files.removeWhere((existing) => existing.path == newFile.path);
+      p.files.add(newFile);
+      addedCount++;
+    }
+
+    final totalStoredSize = p.files.fold<int>(
+      0,
+          (acc, f) =>
+      acc +
+          (f.isBinary
+              ? f.content.length
+              : ImpulsaCodeCompressor.compress(f.content).length),
+    );
+
+    if (totalStoredSize > maxTotalProjectBytes) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'La carpeta supera el límite de Firestore (850 KB comprimidos). Sube solo las carpetas de código (ej. src).',
+            ),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
+      return;
+    }
+
+    p.files.sort((a, b) => a.path.compareTo(b.path));
+    setState(() => _currentFolderPath = '');
+
+    await _updateProject(
+      p,
+      registerMovement: true,
+      feedback: skippedCount > 0
+          ? 'Carpeta subida: $addedCount archivo(s) comprimidos ($skippedCount omitidos por tamaño)'
+          : 'Carpeta subida: $addedCount archivo(s) comprimidos en el repositorio',
     );
   }
 
@@ -146,10 +389,7 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
             child: const Text('Cancelar'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: ImpulsaPalette.buttonGreen,
-              foregroundColor: Colors.black,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: pal.primary),
             onPressed: () => Navigator.pop(ctx, ctrl.text),
             child: const Text('Guardar cambios'),
           ),
@@ -225,10 +465,7 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
             label: const Text('Copiar todo el código'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: ImpulsaPalette.buttonGreen,
-              foregroundColor: Colors.black,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: pal.primary),
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Cerrar'),
           ),
@@ -275,7 +512,7 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
                 ),
                 if (project.status == 'solicitado') ...[
                   const SizedBox(width: 10),
-                  _headerBadge('Solicitado', ImpulsaPalette.flagGreen),
+                  _headerBadge('Solicitado', const Color(0xFF0284C7)),
                 ] else if (project.status == 'donado') ...[
                   const SizedBox(width: 10),
                   _headerBadge('Donado', const Color(0xFFD97706)),
@@ -311,7 +548,7 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
               ),
               if (editable)
                 Container(
-                  width: 215,
+                  width: 220,
                   margin: const EdgeInsets.fromLTRB(0, 20, 20, 20),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -344,6 +581,14 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
                                 () => _activeView = _activeView == 1 ? 0 : 1),
                       ),
                       const SizedBox(height: 8),
+                      _actionSideButton(
+                        pal: pal,
+                        label: 'Editar datos ✏️',
+                        icon: Icons.edit_outlined,
+                        active: false,
+                        onTap: () => _editProjectInfo(project),
+                      ),
+                      const SizedBox(height: 8),
                       if (!project.isRequested && !project.isDonated) ...[
                         _actionSideButton(
                           pal: pal,
@@ -373,6 +618,31 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
                         active: _activeView == 2,
                         onTap: () => setState(
                                 () => _activeView = _activeView == 2 ? 0 : 2),
+                      ),
+                      Divider(color: pal.border, height: 22),
+                      OutlinedButton.icon(
+                        onPressed: () => _confirmAndDeleteProject(project, pal),
+                        icon: const Icon(Icons.delete_outline_rounded,
+                            size: 18, color: Colors.redAccent),
+                        label: const Text(
+                          'Eliminar proyecto',
+                          style: TextStyle(
+                            color: Colors.redAccent,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          alignment: Alignment.centerLeft,
+                          backgroundColor:
+                          Colors.redAccent.withValues(alpha: 0.08),
+                          side: BorderSide(
+                              color: Colors.redAccent.withValues(alpha: 0.45)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 14),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
+                        ),
                       ),
                     ],
                   ),
@@ -410,22 +680,96 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
   }) {
     return OutlinedButton.icon(
       onPressed: onTap,
-      icon: Icon(icon, size: 18, color: active ? Colors.black : pal.primary),
+      icon: Icon(icon, size: 18, color: active ? Colors.white : pal.primary),
       label: Text(
         label,
         style: TextStyle(
-          color: active ? Colors.black : pal.textPrimary,
+          color: active ? Colors.white : pal.textPrimary,
           fontWeight: FontWeight.w700,
           fontSize: 13,
         ),
       ),
       style: OutlinedButton.styleFrom(
         alignment: Alignment.centerLeft,
-        backgroundColor: active ? ImpulsaPalette.buttonGreen : pal.subCard,
+        backgroundColor: active ? pal.primary : pal.subCard,
         side: BorderSide(color: active ? pal.primary : pal.border),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
+    );
+  }
+
+  void _navigateUpFolder() {
+    if (_currentFolderPath.isEmpty) return;
+    final idx = _currentFolderPath.lastIndexOf('/');
+    setState(() {
+      _currentFolderPath = idx == -1 ? '' : _currentFolderPath.substring(0, idx);
+    });
+  }
+
+  Widget _buildFolderBreadcrumb(ImpulsaProject p, ImpulsaPalette pal) {
+    final segments = _currentFolderPath.isEmpty
+        ? const <String>[]
+        : _currentFolderPath.split('/');
+
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 4,
+      runSpacing: 4,
+      children: [
+        InkWell(
+          borderRadius: BorderRadius.circular(6),
+          onTap: segments.isEmpty
+              ? null
+              : () => setState(() => _currentFolderPath = ''),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.folder_special_outlined,
+                    size: 16, color: pal.primary),
+                const SizedBox(width: 6),
+                Text(
+                  p.team.isNotEmpty ? p.team : p.name,
+                  style: TextStyle(
+                    color: segments.isEmpty ? pal.textPrimary : pal.primary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        for (int i = 0; i < segments.length; i++) ...[
+          Text('/',
+              style: TextStyle(
+                  color: pal.textSecondary, fontWeight: FontWeight.w600)),
+          InkWell(
+            borderRadius: BorderRadius.circular(6),
+            onTap: i == segments.length - 1
+                ? null
+                : () {
+              final target = segments.sublist(0, i + 1).join('/');
+              setState(() => _currentFolderPath = target);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Text(
+                segments[i],
+                style: TextStyle(
+                  color: i == segments.length - 1
+                      ? pal.textPrimary
+                      : pal.primary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 
@@ -434,14 +778,62 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
       bool editable,
       ImpulsaPalette pal,
       ) {
-    final matchingFiles = p.files
-        .where((f) => f.path.toLowerCase().contains(_fileSearch.toLowerCase()))
-        .toList();
-    if (_selectedFileIndex >= matchingFiles.length) {
-      _selectedFileIndex = 0;
+    final isSearching = _fileSearch.trim().isNotEmpty;
+    final matchingFiles = isSearching
+        ? p.files
+        .where(
+            (f) => f.path.toLowerCase().contains(_fileSearch.toLowerCase()))
+        .toList()
+        : <ImpulsaFile>[];
+
+    // Construcción del nivel actual de carpetas y archivos
+    final subFoldersSet = <String>{};
+    final directFiles = <ImpulsaFile>[];
+    if (!isSearching) {
+      final prefix =
+      _currentFolderPath.isEmpty ? '' : '$_currentFolderPath/';
+      for (final f in p.files) {
+        final clean = f.path.replaceAll('\\', '/');
+        if (prefix.isEmpty || clean.startsWith(prefix)) {
+          final rest = clean.substring(prefix.length);
+          if (rest.isEmpty) continue;
+          final slashIdx = rest.indexOf('/');
+          if (slashIdx != -1) {
+            subFoldersSet.add(rest.substring(0, slashIdx));
+          } else {
+            directFiles.add(f);
+          }
+        }
+      }
     }
-    final activeFile =
-    matchingFiles.isNotEmpty ? matchingFiles[_selectedFileIndex] : null;
+
+    final sortedFolders = subFoldersSet.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    directFiles.sort(
+          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+    );
+
+    // Resolver archivo activo para la vista previa inferior
+    ImpulsaFile? activeFile;
+    if (_selectedFilePath != null) {
+      for (final f in p.files) {
+        if (f.path == _selectedFilePath) {
+          activeFile = f;
+          break;
+        }
+      }
+    }
+    if (activeFile == null) {
+      if (isSearching && matchingFiles.isNotEmpty) {
+        activeFile = matchingFiles.first;
+      } else if (directFiles.isNotEmpty) {
+        activeFile = directFiles.first;
+      } else if (p.files.isNotEmpty) {
+        activeFile = p.files.first;
+      }
+    }
+
+    final previewBytes = p.previewImageBytes;
 
     return ListView(
       children: [
@@ -461,14 +853,14 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   SizedBox(
-                    width: 280,
+                    width: 260,
                     child: TextField(
                       onChanged: (v) => setState(() => _fileSearch = v),
                       style: TextStyle(color: pal.textPrimary, fontSize: 13),
                       decoration: InputDecoration(
                         isDense: true,
                         prefixIcon: const Icon(Icons.search, size: 18),
-                        hintText: 'Ir al archivo...',
+                        hintText: 'Buscar archivo en el repo...',
                         filled: true,
                         fillColor: pal.subCard,
                         border: OutlineInputBorder(
@@ -478,7 +870,7 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
                       ),
                     ),
                   ),
-                  if (editable)
+                  if (editable) ...[
                     OutlinedButton.icon(
                       onPressed: () => _uploadOrReplaceCode(p),
                       icon: Icon(Icons.upload_file_rounded,
@@ -486,14 +878,21 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
                       label: Text('Agregar archivo',
                           style: TextStyle(color: pal.textPrimary)),
                     ),
+                    OutlinedButton.icon(
+                      onPressed: () => _uploadFolder(p),
+                      icon: Icon(Icons.drive_folder_upload_rounded,
+                          size: 18, color: pal.primary),
+                      label: Text('Subir carpeta',
+                          style: TextStyle(color: pal.textPrimary)),
+                    ),
+                  ],
                   OutlinedButton.icon(
-                    onPressed: () => _downloadCodeDialog(p),
-                    icon: Icon(Icons.download_rounded,
+                    onPressed: () => _downloadFullProjectFolder(p),
+                    icon: Icon(Icons.folder_zip_outlined,
                         size: 18, color: pal.primary),
                     label: Text('Descargar código',
                         style: TextStyle(color: pal.textPrimary)),
                   ),
-                  const Spacer(),
                   Text(
                     'Publicado: ${fmtImpulsaDate(p.createdAt)} · ${p.updatesCount} actualizaciones',
                     style: TextStyle(
@@ -521,27 +920,18 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.groups_outlined,
-                              size: 16, color: pal.primary),
-                          const SizedBox(width: 8),
+                          Expanded(child: _buildFolderBreadcrumb(p, pal)),
                           Text(
-                            'Equipo: ${p.team}',
-                            style: TextStyle(
-                              color: pal.textPrimary,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const Spacer(),
-                          Text(
-                            '${matchingFiles.length} archivo(s)',
+                            isSearching
+                                ? '${matchingFiles.length} coincidencia(s)'
+                                : '${sortedFolders.length} carpeta(s) · ${directFiles.length} archivo(s)',
                             style: TextStyle(
                                 color: pal.textSecondary, fontSize: 12),
                           ),
                         ],
                       ),
                     ),
-                    if (matchingFiles.isEmpty)
+                    if (p.files.isEmpty)
                       Padding(
                         padding: const EdgeInsets.all(18),
                         child: Text(
@@ -549,69 +939,122 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
                           style: TextStyle(color: pal.textSecondary),
                         ),
                       )
-                    else
-                      ...matchingFiles.asMap().entries.map((entry) {
-                        final idx = entry.key;
-                        final f = entry.value;
-                        final isSelected = idx == _selectedFileIndex;
-                        return Material(
-                          color: isSelected ? pal.badgeBg : Colors.transparent,
+                    else if (isSearching) ...[
+                      if (matchingFiles.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.all(18),
+                          child: Text(
+                            'No se encontraron archivos con "$_fileSearch".',
+                            style: TextStyle(color: pal.textSecondary),
+                          ),
+                        )
+                      else
+                        ...matchingFiles.asMap().entries.map((entry) {
+                          final idx = entry.key;
+                          final f = entry.value;
+                          final isSelected = activeFile?.path == f.path;
+                          return _buildExplorerFileRow(
+                            file: f,
+                            displayTitle: f.path,
+                            isSelected: isSelected,
+                            showBottomBorder: idx < matchingFiles.length - 1,
+                            pal: pal,
+                          );
+                        }),
+                    ] else ...[
+                      if (_currentFolderPath.isNotEmpty)
+                        Material(
+                          color: Colors.transparent,
                           child: InkWell(
-                            onTap: () =>
-                                setState(() => _selectedFileIndex = idx),
+                            onTap: _navigateUpFolder,
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 11),
+                                  horizontal: 14, vertical: 10),
                               decoration: BoxDecoration(
-                                border: idx < matchingFiles.length - 1
+                                border: (sortedFolders.isNotEmpty ||
+                                    directFiles.isNotEmpty)
                                     ? Border(
                                     bottom: BorderSide(color: pal.border))
                                     : null,
                               ),
                               child: Row(
                                 children: [
-                                  Icon(
-                                    f.path.contains('/')
-                                        ? Icons.folder_outlined
-                                        : Icons.description_outlined,
-                                    size: 18,
-                                    color: pal.primary,
+                                  Icon(Icons.subdirectory_arrow_left_rounded,
+                                      size: 18, color: pal.primary),
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    '..  (Volver a la carpeta anterior)',
+                                    style: TextStyle(
+                                      color: pal.primary,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13,
+                                    ),
                                   ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ...sortedFolders.asMap().entries.map((entry) {
+                        final idx = entry.key;
+                        final folderName = entry.value;
+                        final hasMoreBelow = idx < sortedFolders.length - 1 ||
+                            directFiles.isNotEmpty;
+                        return Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () {
+                              setState(() {
+                                _currentFolderPath = _currentFolderPath.isEmpty
+                                    ? folderName
+                                    : '$_currentFolderPath/$folderName';
+                              });
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 11),
+                              decoration: BoxDecoration(
+                                border: hasMoreBelow
+                                    ? Border(
+                                    bottom: BorderSide(color: pal.border))
+                                    : null,
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.folder_rounded,
+                                      size: 19, color: Color(0xFFD97706)),
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
-                                      f.path,
+                                      folderName,
                                       style: TextStyle(
                                         color: pal.textPrimary,
-                                        fontWeight: isSelected
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
+                                        fontWeight: FontWeight.w700,
                                         fontSize: 13.5,
                                       ),
                                     ),
                                   ),
-                                  Text(
-                                    fmtImpulsaDate(f.updatedAt),
-                                    style: TextStyle(
-                                      color: pal.textSecondary,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  IconButton(
-                                    tooltip: 'Descargar ${f.name}',
-                                    icon: Icon(Icons.download_rounded,
-                                        size: 18, color: pal.primary),
-                                    visualDensity: VisualDensity.compact,
-                                    onPressed: () =>
-                                        _downloadFile(f.name, f.content),
-                                  ),
+                                  Icon(Icons.chevron_right_rounded,
+                                      size: 18, color: pal.textSecondary),
                                 ],
                               ),
                             ),
                           ),
                         );
                       }),
+                      ...directFiles.asMap().entries.map((entry) {
+                        final idx = entry.key;
+                        final f = entry.value;
+                        final isSelected = activeFile?.path == f.path;
+                        return _buildExplorerFileRow(
+                          file: f,
+                          displayTitle: f.name,
+                          isSelected: isSelected,
+                          showBottomBorder: idx < directFiles.length - 1,
+                          pal: pal,
+                        );
+                      }),
+                    ],
                   ],
                 ),
               ),
@@ -633,7 +1076,7 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
                   if (activeFile != null)
                     TextButton.icon(
                       onPressed: () =>
-                          _downloadFile(activeFile.name, activeFile.content),
+                          _downloadFile(activeFile!.name, activeFile!.content),
                       icon: Icon(Icons.download_rounded,
                           size: 18, color: pal.primary),
                       label: Text('Descargar',
@@ -642,7 +1085,7 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
                     ),
                   if (editable && activeFile != null && !activeFile.isBinary)
                     TextButton.icon(
-                      onPressed: () => _editSelectedFile(p, activeFile),
+                      onPressed: () => _editSelectedFile(p, activeFile!),
                       icon: Icon(Icons.edit_note_rounded, color: pal.primary),
                       label: Text('Editar archivo',
                           style: TextStyle(
@@ -664,7 +1107,7 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
                 child: SingleChildScrollView(
                   child: SelectableText(
                     activeFile?.content ??
-                        '// Selecciona un archivo de la lista para visualizar su código.',
+                        '// Selecciona un archivo para visualizar su código.',
                     style: const TextStyle(
                       color: Color(0xFFD1FAE5),
                       fontFamily: 'monospace',
@@ -688,9 +1131,39 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Descripción general',
-                  style: TextStyle(
-                      color: pal.textPrimary, fontWeight: FontWeight.w800)),
+              if (previewBytes != null) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.memory(
+                    previewBytes,
+                    height: 185,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Descripción general',
+                      style: TextStyle(
+                          color: pal.textPrimary, fontWeight: FontWeight.w800)),
+                  if (editable)
+                    TextButton.icon(
+                      onPressed: () => _editProjectInfo(p),
+                      icon: Icon(Icons.edit_rounded,
+                          size: 17, color: pal.primary),
+                      label: Text(
+                        'Editar información',
+                        style: TextStyle(
+                          color: pal.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
               const SizedBox(height: 6),
               Text(p.description, style: TextStyle(color: pal.textSecondary)),
               Divider(color: pal.border, height: 24),
@@ -720,7 +1193,7 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
                       Text('Semestre: ${p.semester}° · Carrera: ${p.degree}',
                           style: TextStyle(color: pal.textPrimary)),
                       const SizedBox(height: 4),
-                      Text('Asesor: ${p.professor}',
+                      Text('Materia: ${p.subject} · Asesor: ${p.professor}',
                           style: TextStyle(color: pal.textSecondary)),
                       const SizedBox(height: 4),
                       Text(
@@ -745,32 +1218,28 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
                     ),
                     const SizedBox(width: 12),
                     FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: ImpulsaPalette.buttonGreen,
-                        foregroundColor: Colors.black,
-                      ),
+                      style:
+                      FilledButton.styleFrom(backgroundColor: pal.primary),
                       onPressed: () async {
                         await _updateProject(p,
                             registerMovement: true,
                             feedback: 'Proyecto guardado');
                         if (mounted) Navigator.pop(context);
                       },
-                      icon: const Icon(Icons.save_rounded, color: Colors.black),
+                      icon: const Icon(Icons.save_rounded),
                       label: const Text('Guardar'),
                     ),
                   ] else if (!p.isRequested && !p.isDonated)
                     FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: ImpulsaPalette.buttonGreen,
-                        foregroundColor: Colors.black,
-                      ),
+                      style:
+                      FilledButton.styleFrom(backgroundColor: pal.primary),
                       onPressed: () => showImpulsaRequestModal(
                         context: context,
                         project: p,
                         currentEmail: widget.currentEmail,
                         currentName: widget.currentName,
                       ),
-                      icon: const Icon(Icons.send_rounded, color: Colors.black),
+                      icon: const Icon(Icons.send_rounded),
                       label: const Text('Solicitar'),
                     ),
                 ],
@@ -779,6 +1248,67 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildExplorerFileRow({
+    required ImpulsaFile file,
+    required String displayTitle,
+    required bool isSelected,
+    required bool showBottomBorder,
+    required ImpulsaPalette pal,
+  }) {
+    return Material(
+      color: isSelected ? pal.badgeBg : Colors.transparent,
+      child: InkWell(
+        onTap: () => setState(() => _selectedFilePath = file.path),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: BoxDecoration(
+            border: showBottomBorder
+                ? Border(bottom: BorderSide(color: pal.border))
+                : null,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                file.isBinary
+                    ? Icons.image_outlined
+                    : Icons.description_outlined,
+                size: 18,
+                color: pal.primary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  displayTitle,
+                  style: TextStyle(
+                    color: pal.textPrimary,
+                    fontWeight:
+                    isSelected ? FontWeight.w700 : FontWeight.w500,
+                    fontSize: 13.5,
+                  ),
+                ),
+              ),
+              Text(
+                fmtImpulsaDate(file.updatedAt),
+                style: TextStyle(
+                  color: pal.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(width: 6),
+              IconButton(
+                tooltip: 'Descargar ${file.name}',
+                icon: Icon(Icons.download_rounded,
+                    size: 18, color: pal.primary),
+                visualDensity: VisualDensity.compact,
+                onPressed: () => _downloadFile(file.name, file.content),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -850,9 +1380,9 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
                     style: FilledButton.styleFrom(
                       backgroundColor: isDone
                           ? pal.textSecondary.withValues(alpha: 0.25)
-                          : ImpulsaPalette.buttonGreen,
+                          : pal.primary,
                       foregroundColor:
-                      isDone ? pal.textPrimary : Colors.black,
+                      isDone ? pal.textPrimary : Colors.white,
                     ),
                     onPressed: () => showImpulsaRequestReviewModal(
                       context: context,
@@ -860,7 +1390,7 @@ class _ImpulsaProjectDetailPageState extends State<ImpulsaProjectDetailPage> {
                       request: req,
                       currentEmail: widget.currentEmail,
                     ),
-                    icon: const Icon(Icons.visibility_rounded, size: 16, color: Colors.black),
+                    icon: const Icon(Icons.visibility_rounded, size: 16),
                     label: const Text('Revisar carta'),
                   ),
                 );
