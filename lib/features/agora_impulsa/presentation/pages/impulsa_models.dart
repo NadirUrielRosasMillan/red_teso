@@ -1,7 +1,22 @@
+import 'dart:convert';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 typedef JsonMap = Map<String, dynamic>;
+
+const List<String> kImpulsaCareers = [
+  'Ingeniería en Sistemas Computacionales',
+  'Ingeniería Industrial',
+  'Gastronomía',
+  'Contaduría',
+  'Administración',
+  'Ingeniería en Sistemas Automotrices',
+  'Tecnologías de la Información y Comunicaciones (TICs)',
+  'Ingeniería Ambiental',
+  'Ingeniería en Energías Renovables',
+];
 
 JsonMap asJsonMap(Object? raw) {
   if (raw is Map) {
@@ -13,35 +28,80 @@ JsonMap asJsonMap(Object? raw) {
 String fmtImpulsaDate(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
+/// Redimensiona y comprime la imagen de vista previa a máx. 360 px de ancho
+/// para mantenerla muy ligera en Firestore.
+Future<String?> compressImpulsaPreviewImage(Uint8List rawBytes) async {
+  try {
+    final codec = await ui.instantiateImageCodec(
+      rawBytes,
+      targetWidth: 360,
+    );
+    final frame = await codec.getNextFrame();
+    final byteData = await frame.image.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
+    frame.image.dispose();
+    codec.dispose();
+    if (byteData == null) return null;
+
+    final compressed = byteData.buffer.asUint8List();
+    if (compressed.length > 220 * 1024) {
+      final smallCodec = await ui.instantiateImageCodec(
+        rawBytes,
+        targetWidth: 240,
+      );
+      final smallFrame = await smallCodec.getNextFrame();
+      final smallData = await smallFrame.image.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      smallFrame.image.dispose();
+      smallCodec.dispose();
+      if (smallData == null) return null;
+      final smallBytes = smallData.buffer.asUint8List();
+      if (smallBytes.length > 250 * 1024) return null;
+      return base64Encode(smallBytes);
+    }
+    return base64Encode(compressed);
+  } catch (_) {
+    return null;
+  }
+}
+
 class ImpulsaPalette {
   final bool isDark;
   const ImpulsaPalette(this.isDark);
 
-  static const Color flagGreen = Color(0xFF0B5D3B);
-  static const Color flagGreenMid = Color(0xFF1E8449);
-  static const Color flagGreenBright = Color(0xFF1E8449);
-  static const Color flagGreenSoftDark = Color(0xFFA8D5A2);
-  static const Color flagGreenSoftLight = Color(0xFFA8D5A2);
-  static const Color buttonGreen = Color(0xFFA8D5A2);
+  static const Color flagGreen = Color(0xFF0B6B3A);
+  static const Color flagGreenMid = Color(0xFF137B4B);
+  static const Color flagGreenBright = Color(0xFF10B981);
+  static const Color flagGreenSoftDark = Color(0xFF0F2E22);
+  static const Color flagGreenSoftLight = Color(0xFFE8F5EE);
+  static const Color buttonGreen = flagGreen;
 
-  Color get bg => Colors.white;
-  Color get sidebarBg => const Color(0xFFF6F8F7);
-  Color get card => Colors.white;
-  Color get subCard => const Color(0xFFF6F8F7);
-  Color get codeBg => const Color(0xFF111814);
-  Color get border => const Color(0xFFE0E5E2);
-  Color get textPrimary => const Color(0xFF111814);
-  Color get textSecondary => const Color(0xFF66756B);
-  Color get primary => flagGreen;
-  Color get badgeBg => const Color(0xFFF6F8F7);
+  Color get bg => isDark ? const Color(0xFF0B1210) : const Color(0xFFF4F7F5);
+  Color get sidebarBg =>
+      isDark ? const Color(0xFF0E1915) : const Color(0xFF094D2A);
+  Color get card => isDark ? const Color(0xFF121C19) : Colors.white;
+  Color get subCard =>
+      isDark ? const Color(0xFF172420) : const Color(0xFFF8FBF9);
+  Color get codeBg =>
+      isDark ? const Color(0xFF090E0C) : const Color(0xFF101916);
+  Color get border =>
+      isDark ? const Color(0xFF233831) : const Color(0xFFD6E4DC);
+  Color get textPrimary =>
+      isDark ? const Color(0xFFF1F7F4) : const Color(0xFF0F241B);
+  Color get textSecondary =>
+      isDark ? const Color(0xFF9DB5AA) : const Color(0xFF4C665A);
+  Color get primary => isDark ? flagGreenBright : flagGreen;
+  Color get badgeBg => isDark ? flagGreenSoftDark : flagGreenSoftLight;
 
   static const List<Color> memberColors = [
-    Color(0xFF0B5D3B),
-    Color(0xFF1E8449),
+    Color(0xFF0B6B3A),
+    Color(0xFF0284C7),
     Color(0xFFD97706),
     Color(0xFF7C3AED),
     Color(0xFFDB2777),
-    Color(0xFF66756B),
+    Color(0xFF0D9488),
   ];
 }
 
@@ -120,8 +180,8 @@ class ImpulsaApplicantMember {
 }
 
 enum TaskImportance {
-  low('Baja', 1.0, Color(0xFF66756B)),
-  medium('Media', 2.0, Color(0xFF1E8449)),
+  low('Baja', 1.0, Color(0xFF64748B)),
+  medium('Media', 2.0, Color(0xFF0284C7)),
   high('Alta', 3.0, Color(0xFFD97706)),
   critical('Crítica', 4.0, Color(0xFFDC2626));
 
@@ -210,18 +270,22 @@ class ImpulsaFile {
 
   JsonMap toMap() => {
     'path': path,
-    'content': content,
+    'content': isBinary ? content : ImpulsaCodeCompressor.compress(content),
     'updatedAt': updatedAt.toIso8601String(),
     'isBinary': isBinary,
   };
 
-  factory ImpulsaFile.fromMap(JsonMap map) => ImpulsaFile(
-    path: (map['path'] ?? map['name'] ?? 'archivo.txt').toString(),
-    content: (map['content'] ?? '').toString(),
-    updatedAt: DateTime.tryParse((map['updatedAt'] ?? '').toString()) ??
-        DateTime.now(),
-    isBinary: map['isBinary'] == true,
-  );
+  factory ImpulsaFile.fromMap(JsonMap map) {
+    final isBin = map['isBinary'] == true;
+    final rawContent = (map['content'] ?? '').toString();
+    return ImpulsaFile(
+      path: (map['path'] ?? map['name'] ?? 'archivo.txt').toString(),
+      content: isBin ? rawContent : ImpulsaCodeCompressor.decompress(rawContent),
+      updatedAt: DateTime.tryParse((map['updatedAt'] ?? '').toString()) ??
+          DateTime.now(),
+      isBinary: isBin,
+    );
+  }
 }
 
 class ImpulsaRequest {
@@ -367,6 +431,8 @@ class ImpulsaProject {
   bool availableForDonation;
   String? receivedMotivationLetterName;
   String? receivedMotivationLetterContent;
+  String? previewImageBase64;
+  Uint8List? _cachedPreviewBytes;
 
   ImpulsaProject({
     required this.id,
@@ -397,6 +463,7 @@ class ImpulsaProject {
     this.availableForDonation = false,
     this.receivedMotivationLetterName,
     this.receivedMotivationLetterContent,
+    this.previewImageBase64,
   })  : createdAt = createdAt ?? DateTime.now(),
         updatedAt = updatedAt ?? DateTime.now(),
         files = files ?? [],
@@ -405,6 +472,20 @@ class ImpulsaProject {
 
   bool get isRequested => status == 'solicitado';
   bool get isDonated => status == 'donado';
+
+  bool get hasPreviewImage =>
+      previewImageBase64 != null && previewImageBase64!.trim().isNotEmpty;
+
+  Uint8List? get previewImageBytes {
+    if (!hasPreviewImage) return null;
+    if (_cachedPreviewBytes != null) return _cachedPreviewBytes;
+    try {
+      _cachedPreviewBytes = base64Decode(previewImageBase64!);
+      return _cachedPreviewBytes;
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Etiquetado en otros perfiles únicamente por correo electrónico
   List<String> get memberEmails => {
@@ -475,6 +556,7 @@ class ImpulsaProject {
     'availableForDonation': availableForDonation,
     'receivedMotivationLetterName': receivedMotivationLetterName,
     'receivedMotivationLetterContent': receivedMotivationLetterContent,
+    'previewImageBase64': previewImageBase64,
   };
 
   static DateTime _parseDate(dynamic v) {
@@ -540,6 +622,7 @@ class ImpulsaProject {
       data['receivedMotivationLetterName']?.toString(),
       receivedMotivationLetterContent:
       data['receivedMotivationLetterContent']?.toString(),
+      previewImageBase64: data['previewImageBase64']?.toString(),
     );
   }
 
@@ -594,9 +677,10 @@ class ImpulsaProject {
           .toList(),
       requests: [],
       published: false,
-      status: 'solicitado', // Solo mostrará la etiqueta "Solicitado" al equipo receptor
+      status: 'solicitado',
       receivedMotivationLetterName: request.motivationLetterFileName,
       receivedMotivationLetterContent: request.motivationLetterContent,
+      previewImageBase64: previewImageBase64,
     );
   }
 }
@@ -679,7 +763,6 @@ class ImpulsaLifecycleService {
 
       final daysWithoutUpdates = now.difference(p.updatedAt).inDays;
 
-      // 1. Al cumplir 4 semanas (28 días) sin actualizar, avisa a todo el equipo y al admin
       if (daysWithoutUpdates >= 28 && p.inactivityWarningSentAt == null) {
         final deadline = now.add(const Duration(days: 7));
         p.inactivityWarningSentAt = now;
@@ -708,9 +791,7 @@ class ImpulsaLifecycleService {
             ).toMap(),
           );
         }
-      }
-      // 2. Si venció la semana de gracia, pasa a Disponible para donación y Público
-      else if (p.inactivityDeadline != null &&
+      } else if (p.inactivityDeadline != null &&
           now.isAfter(p.inactivityDeadline!) &&
           !p.availableForDonation) {
         p.availableForDonation = true;
@@ -723,7 +804,6 @@ class ImpulsaLifecycleService {
     }
   }
 
-  /// Al detectar movimiento tras la alerta, lo vuelve público y etiqueta "Disponible para donación"
   static Future<void> registerProjectMovement(ImpulsaProject p) async {
     p.updatedAt = DateTime.now();
     p.updatesCount += 1;
@@ -741,5 +821,119 @@ class ImpulsaLifecycleService {
         .collection('agora_impulsa_projects')
         .doc(p.id)
         .update(p.toMap());
+  }
+}
+
+class ImpulsaCodeCompressor {
+  static const String _prefix = 'LZW1:';
+
+  static String compress(String plainText) {
+    if (plainText.isEmpty) return '';
+    final raw = utf8.encode(plainText);
+    if (raw.length < 120) return plainText;
+
+    final dict = <int, int>{for (int i = 0; i < 256; i++) i: i};
+    int nextCode = 256;
+    final codes = <int>[];
+    int w = raw[0];
+
+    for (int i = 1; i < raw.length; i++) {
+      final k = raw[i];
+      final key = (w << 8) | k;
+      final existing = dict[key];
+      if (existing != null) {
+        w = existing;
+      } else {
+        codes.add(w);
+        if (nextCode < 4096) {
+          dict[key] = nextCode++;
+        }
+        w = k;
+      }
+    }
+    codes.add(w);
+
+    final header = ByteData(4)..setUint32(0, codes.length, Endian.big);
+    final out = BytesBuilder(copy: false)..add(header.buffer.asUint8List());
+
+    int i = 0;
+    while (i < codes.length) {
+      final c1 = codes[i];
+      if (i + 1 < codes.length) {
+        final c2 = codes[i + 1];
+        out.add([
+          (c1 >> 4) & 0xFF,
+          ((c1 & 0x0F) << 4) | ((c2 >> 8) & 0x0F),
+          c2 & 0xFF,
+        ]);
+        i += 2;
+      } else {
+        out.add([
+          (c1 >> 4) & 0xFF,
+          (c1 & 0x0F) << 4,
+        ]);
+        i += 1;
+      }
+    }
+
+    final encoded = '$_prefix${base64Encode(out.takeBytes())}';
+    return encoded.length < plainText.length ? encoded : plainText;
+  }
+
+  static String decompress(String stored) {
+    if (!stored.startsWith(_prefix)) return stored;
+    try {
+      final packed = base64Decode(stored.substring(_prefix.length));
+      if (packed.length < 4) return stored;
+
+      final codeCount = ByteData.sublistView(packed).getUint32(0, Endian.big);
+      final codes = <int>[];
+      int idx = 4;
+
+      while (codes.length < codeCount && idx < packed.length) {
+        final b0 = packed[idx];
+        final b1 = idx + 1 < packed.length ? packed[idx + 1] : 0;
+        codes.add((b0 << 4) | (b1 >> 4));
+        if (codes.length < codeCount && idx + 2 < packed.length) {
+          final b2 = packed[idx + 2];
+          codes.add(((b1 & 0x0F) << 8) | b2);
+        }
+        idx += 3;
+      }
+
+      if (codes.isEmpty) return '';
+      final dict = List<Uint8List?>.generate(
+        4096,
+            (i) => i < 256 ? Uint8List.fromList([i]) : null,
+      );
+      int nextCode = 256;
+      Uint8List w = dict[codes[0]]!;
+      final out = BytesBuilder(copy: false)..add(w);
+
+      for (int i = 1; i < codes.length; i++) {
+        final k = codes[i];
+        late final Uint8List entry;
+        if (k < nextCode && dict[k] != null) {
+          entry = dict[k]!;
+        } else if (k == nextCode) {
+          entry = Uint8List(w.length + 1)
+            ..setAll(0, w)
+            ..[w.length] = w[0];
+        } else {
+          return stored;
+        }
+        out.add(entry);
+        if (nextCode < 4096) {
+          dict[nextCode++] = Uint8List(w.length + 1)
+            ..setAll(0, w)
+            ..[w.length] = entry[0];
+        }
+        w = entry;
+      }
+
+      return utf8.decode(out.takeBytes(), allowMalformed: true);
+    } catch (_) {
+      return stored;
+    }
   }
 }
