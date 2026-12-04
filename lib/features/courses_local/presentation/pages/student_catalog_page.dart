@@ -4,6 +4,7 @@ import '../../models/local_course.dart';
 import '../local_courses_pages.dart';
 import '../theme/courses_theme.dart';
 import '../widgets/course_widgets.dart';
+import '../widgets/course_discovery_actions.dart';
 
 const List<String> _kLevels = [kLevelBasic, 'Intermedio', 'Avanzado'];
 
@@ -265,7 +266,7 @@ class _StudentCoursesPageState extends State<StudentCoursesPage> {
 
           return Scaffold(
             appBar: AppBar(
-              title: const Text('Cursos TESOEM'),
+              title: const Text('NEXUS Aprende'),
               actions: [
                 const NotificationBell(),
                 IconButton(
@@ -307,6 +308,10 @@ class _StudentCoursesPageState extends State<StudentCoursesPage> {
                         message: LocalCourseStore.instance.error!,
                       ),
                     _hero(),
+                    const SizedBox(height: 14),
+                    CourseDiscoveryActions(
+                      courses: all.where((c) => c.published).toList(),
+                    ),
                     const SizedBox(height: 14),
                     Row(
                       children: [

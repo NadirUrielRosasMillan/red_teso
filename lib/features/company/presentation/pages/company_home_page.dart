@@ -1,16 +1,10 @@
 ﻿import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
 import 'package:red_teso/core/theme/app_theme.dart';
 import 'package:red_teso/core/widgets/liquid_glass_ambient_background.dart';
 import 'package:red_teso/core/widgets/notification_bell.dart';
-import 'package:red_teso/features/auth/presentation/providers/auth_provider.dart';
 import 'package:red_teso/features/company/presentation/pages/student_detail_view_page.dart';
-import 'package:red_teso/features/company/presentation/widgets/contact_student_modal.dart';
 import 'package:red_teso/features/company/presentation/widgets/ai_talent_assistant_modal.dart';
 import 'package:red_teso/features/company/presentation/widgets/invite_student_modal.dart';
 
@@ -23,35 +17,25 @@ class CompanyHomePage extends StatefulWidget {
 
 class _CompanyHomePageState extends State<CompanyHomePage> {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
-  final ScrollController _scrollController = ScrollController();
+  late final Stream<QuerySnapshot<Map<String, dynamic>>> _studentsStream =
+      _db.collection('users').where('type', isEqualTo: 'alumno').snapshots();
+  final TextEditingController _searchController = TextEditingController();
 
   String _searchQuery = '';
   String _selectedModality = 'Todos';
   bool _requireHighGpa = false;
   bool _requireEnglish = false;
-  bool _isScrolled = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(() {
-      if (_scrollController.offset > 70 && !_isScrolled) {
-        setState(() => _isScrolled = true);
-      } else if (_scrollController.offset <= 70 && _isScrolled) {
-        setState(() => _isScrolled = false);
-      }
-    });
-  }
 
   @override
   void dispose() {
-    _scrollController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
   void _resetFilters() {
     setState(() {
       _searchQuery = '';
+      _searchController.clear();
       _selectedModality = 'Todos';
       _requireHighGpa = false;
       _requireEnglish = false;
@@ -65,11 +49,356 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
       } else {
         _searchQuery = tech;
       }
+      _searchController.value = TextEditingValue(
+        text: _searchQuery,
+        selection: TextSelection.collapsed(offset: _searchQuery.length),
+      );
     });
+  }
+
+  Widget _buildSearchAndFilters() {
+    final isCompact = MediaQuery.sizeOf(context).width < 620;
+    final technologies = [
+      'Python',
+      'Flutter',
+      'AWS',
+      'Java',
+      'React',
+      'Ciberseguridad',
+      'SQL',
+    ];
+    final modalities = [
+      'Todos',
+      'Residencias',
+      'Servicio Social',
+      'Recién Egresado',
+    ];
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1360),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 22, 24, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Encuentra el talento para tu equipo',
+                          style: GoogleFonts.outfit(
+                            color: AppTheme.nexusGreen,
+                            fontSize: 25,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'Explora perfiles por habilidades, experiencia y ubicación.',
+                          style: GoogleFonts.inter(
+                            color: AppTheme.nexusTextMuted,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _resetFilters,
+                    icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                    label: const Text('Limpiar'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppTheme.nexusGreen,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Material(
+                color: const Color(0xFFF5FAF4),
+                borderRadius: BorderRadius.circular(18),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => AiTalentAssistantModal.show(
+                    context,
+                    students: _sampleStudents,
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: AppTheme.nexusGreenLight.withValues(alpha: .8),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: AppTheme.nexusGreen,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(
+                            Icons.auto_awesome_rounded,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '¿No sabes por dónde empezar?',
+                                style: GoogleFonts.outfit(
+                                  color: AppTheme.textPrimaryLight,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                'Describe a quién buscas y la IA encontrará perfiles compatibles.',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.inter(
+                                  color: AppTheme.nexusTextMuted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isCompact ? 10 : 14,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.nexusGreenLight.withValues(
+                              alpha: .48,
+                            ),
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.search_rounded,
+                                color: AppTheme.nexusGreen,
+                                size: 17,
+                              ),
+                              if (!isCompact) ...[
+                                const SizedBox(width: 6),
+                                Text(
+                                  'Buscar con IA',
+                                  style: GoogleFonts.inter(
+                                    color: AppTheme.nexusGreen,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _searchController,
+                onChanged: (value) => setState(() => _searchQuery = value),
+                style: GoogleFonts.inter(
+                  color: AppTheme.textPrimaryLight,
+                  fontSize: 14,
+                ),
+                decoration: InputDecoration(
+                  hintText: 'Buscar por nombre, carrera o habilidad',
+                  hintStyle: GoogleFonts.inter(
+                    color: AppTheme.nexusTextMuted,
+                    fontSize: 13,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: AppTheme.nexusGreen,
+                  ),
+                  suffixIcon: _searchQuery.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Borrar búsqueda',
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                  filled: true,
+                  fillColor: Colors.white,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 15),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: const BorderSide(color: Color(0xFFE0E5E2)),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: const BorderSide(color: Color(0xFFE0E5E2)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: const BorderSide(
+                      color: AppTheme.nexusGreen,
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Habilidades',
+                style: GoogleFonts.inter(
+                  color: AppTheme.textPrimaryLight,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 7),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final technology in technologies)
+                    ActionChip(
+                      label: Text(technology),
+                      backgroundColor:
+                          _searchQuery.toLowerCase() == technology.toLowerCase()
+                              ? AppTheme.nexusGreenLight
+                              : const Color(0xFFF6F8F7),
+                      labelStyle: GoogleFonts.inter(
+                        color: AppTheme.nexusGreen,
+                        fontSize: 11.5,
+                        fontWeight:
+                            _searchQuery.toLowerCase() == technology.toLowerCase()
+                                ? FontWeight.bold
+                                : FontWeight.w500,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        side: const BorderSide(color: Color(0xFFE0E5E2)),
+                      ),
+                      onPressed: () => _applyTechFilter(technology),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAF8),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFE8ECE9)),
+                ),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      'Filtrar:',
+                      style: GoogleFonts.inter(
+                        color: AppTheme.nexusTextMuted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    for (final modality in modalities)
+                      ChoiceChip(
+                        label: Text(modality),
+                        selected: _selectedModality == modality,
+                        showCheckmark: false,
+                        selectedColor: AppTheme.nexusGreenLight,
+                        backgroundColor: Colors.white,
+                        labelStyle: GoogleFonts.inter(
+                          color: AppTheme.nexusGreen,
+                          fontSize: 11.5,
+                          fontWeight: _selectedModality == modality
+                              ? FontWeight.bold
+                              : FontWeight.w500,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          side: BorderSide(
+                            color: _selectedModality == modality
+                                ? AppTheme.nexusGreen.withValues(alpha: .45)
+                                : const Color(0xFFE0E5E2),
+                          ),
+                        ),
+                        onSelected: (_) => setState(
+                          () => _selectedModality = modality,
+                        ),
+                      ),
+                    FilterChip(
+                      label: const Text('GPA 9.0+'),
+                      selected: _requireHighGpa,
+                      showCheckmark: false,
+                      selectedColor: AppTheme.nexusGreenLight,
+                      backgroundColor: Colors.white,
+                      labelStyle: GoogleFonts.inter(
+                        color: AppTheme.nexusGreen,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        side: const BorderSide(color: Color(0xFFE0E5E2)),
+                      ),
+                      onSelected: (value) =>
+                          setState(() => _requireHighGpa = value),
+                    ),
+                    FilterChip(
+                      label: const Text('Habla inglés'),
+                      selected: _requireEnglish,
+                      showCheckmark: false,
+                      selectedColor: AppTheme.nexusGreenLight,
+                      backgroundColor: Colors.white,
+                      labelStyle: GoogleFonts.inter(
+                        color: AppTheme.nexusGreen,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        side: const BorderSide(color: Color(0xFFE0E5E2)),
+                      ),
+                      onSelected: (value) =>
+                          setState(() => _requireEnglish = value),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final viewportWidth = MediaQuery.sizeOf(context).width;
+    final cardHorizontalPadding = viewportWidth > 1440
+        ? (viewportWidth - 1360) / 2
+        : (viewportWidth > 700 ? 24.0 : 16.0);
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -86,202 +415,33 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
         ],
       ),
 
-      // Botón de Acción Flotante Inteligente cuando se hace scroll
-      floatingActionButton: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
-        transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
-        child: _isScrolled
-            ? Padding(
-                padding: const EdgeInsets.only(bottom: 100), // Por encima del dock flotante Liquid Glass
-                child: FloatingActionButton(
-                  key: const ValueKey('floating_ai_talent_btn'),
-                  onPressed: () => AiTalentAssistantModal.show(context, students: _sampleStudents),
-                  backgroundColor: AppTheme.nexusGreenLight,
-                  elevation: 6,
-                  tooltip: 'IA NEXUS 🤖',
-                  child: const Icon(Icons.psychology_rounded, color: Colors.black, size: 24),
-                ),
-              )
-            : const SizedBox.shrink(key: ValueKey('empty_ai_talent_btn')),
-      ),
-
       body: LiquidGlassAmbientBackground(
         child: CustomScrollView(
-          controller: _scrollController,
-          physics: const BouncingScrollPhysics(),
+          physics: const ClampingScrollPhysics(),
           slivers: [
-          SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 12),
-
-                // 1. BOTÓN DE BÚSQUEDA SEMÁNTICA CON IA NEXUS TALENTO 🤖✨
-                AnimatedOpacity(
-                  duration: const Duration(milliseconds: 250),
-                  opacity: _isScrolled ? 0.3 : 1.0,
+            SliverToBoxAdapter(child: _buildSearchAndFilters()),
+            SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1360),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-                    child: GestureDetector(
-                      onTap: () {
-                        AiTalentAssistantModal.show(context, students: _sampleStudents);
-                      },
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [
-                              AppTheme.primaryTurquoise,
-                              AppTheme.darkTurquoise,
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: AppTheme.accentColor.withOpacity(0.5), width: 1.2),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppTheme.accentColor.withOpacity(0.2),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: const BoxDecoration(
-                                gradient: LinearGradient(colors: [AppTheme.primaryColor, AppTheme.accentColor]),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(Icons.psychology_rounded, color: Colors.white, size: 22),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Búsqueda Semántica con IA NEXUS Talento 🤖✨',
-                                    style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
-                                  ),
-                                  Text(
-                                    'Ej. "Busco alumno en bases de datos cerca de Chalco"',
-                                    style: GoogleFonts.inter(color: Colors.white70, fontSize: 11.5),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Icon(Icons.arrow_forward_ios_rounded, color: AppTheme.accentColor, size: 14),
-                          ],
-                        ),
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 14),
+                    child: Text(
+                      'Perfiles disponibles',
+                      style: GoogleFonts.outfit(
+                        color: AppTheme.textPrimaryLight,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
                 ),
-
-                const SizedBox(height: 10),
-
-                // 2. CHIPS DE TECNOLOGÍAS RÁPIDAS
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                  child: Row(
-                    children: [
-                      Text('Tecnologías: ', style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppTheme.nexusTextMuted)),
-                      ...['Python', 'Flutter', 'AWS', 'Java', 'React', 'Ciberseguridad', 'SQL'].map((tech) {
-                        final isSelected = _searchQuery.toLowerCase() == tech.toLowerCase();
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 6.0),
-                          child: ActionChip(
-                            label: Text(tech),
-                            backgroundColor: isSelected ? AppTheme.nexusGreenLight : const Color(0xFFF6F8F7),
-                            labelStyle: GoogleFonts.inter(
-                              color: isSelected ? Colors.black : AppTheme.textPrimaryLight,
-                              fontSize: 11.5,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              side: BorderSide(
-                                color: isSelected ? AppTheme.nexusGreen : const Color(0xFFE0E5E2),
-                              ),
-                            ),
-                            onPressed: () => _applyTechFilter(tech),
-                          ),
-                        );
-                      }).toList(),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 6),
-
-                // 3. CHIPS DE FILTRO RÁPIDO (Modalidad, GPA, Inglés)
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      ...['Todos', 'Residencias', 'Servicio Social', 'Recién Egresado'].map((modality) {
-                        final isSelected = _selectedModality == modality;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
-                          child: ChoiceChip(
-                            label: Text(modality),
-                            selected: isSelected,
-                            selectedColor: AppTheme.nexusGreenLight,
-                            backgroundColor: const Color(0xFFF6F8F7),
-                            labelStyle: GoogleFonts.inter(
-                              color: isSelected ? Colors.black : AppTheme.nexusTextMuted,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                              fontSize: 12.5,
-                            ),
-                            onSelected: (val) => setState(() => _selectedModality = modality),
-                          ),
-                        );
-                      }),
-                      FilterChip(
-                        label: const Text('🌟 GPA 9.0+'),
-                        selected: _requireHighGpa,
-                        selectedColor: AppTheme.nexusGreenLight,
-                        backgroundColor: const Color(0xFFF6F8F7),
-                        checkmarkColor: Colors.black,
-                        labelStyle: GoogleFonts.inter(
-                          color: _requireHighGpa ? Colors.black : AppTheme.nexusTextMuted,
-                          fontWeight: _requireHighGpa ? FontWeight.bold : FontWeight.normal,
-                          fontSize: 12.5,
-                        ),
-                        onSelected: (val) => setState(() => _requireHighGpa = val),
-                      ),
-                      const SizedBox(width: 8),
-                      FilterChip(
-                        label: const Text('🗣️ Inglés'),
-                        selected: _requireEnglish,
-                        selectedColor: AppTheme.nexusGreenLight,
-                        backgroundColor: const Color(0xFFF6F8F7),
-                        checkmarkColor: Colors.black,
-                        labelStyle: GoogleFonts.inter(
-                          color: _requireEnglish ? Colors.black : AppTheme.nexusTextMuted,
-                          fontWeight: _requireEnglish ? FontWeight.bold : FontWeight.normal,
-                          fontSize: 12.5,
-                        ),
-                        onSelected: (val) => setState(() => _requireEnglish = val),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-              ],
+              ),
             ),
-          ),
 
           // 4. LISTA DE TALENTOS EN TIEMPO REAL DESDE FIRESTORE
-          StreamBuilder<QuerySnapshot>(
-            stream: _db.collection('users').where('type', isEqualTo: 'alumno').snapshots(),
+          StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+            stream: _studentsStream,
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return const SliverToBoxAdapter(
@@ -345,21 +505,18 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
 
               if (MediaQuery.of(context).size.width > 700) {
                 return SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: EdgeInsets.symmetric(horizontal: cardHorizontalPadding),
                   sliver: SliverGrid(
                     gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                       maxCrossAxisExtent: 380,
                       mainAxisSpacing: 18,
                       crossAxisSpacing: 18,
-                      mainAxisExtent: 260,
+                      mainAxisExtent: 232,
                     ),
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
                         final student = filtered[index];
-                        return _buildCompactStudentCard(student)
-                            .animate(delay: (index * 60).ms)
-                            .fadeIn(duration: 400.ms, curve: Curves.easeOut)
-                            .slideY(begin: 0.15, end: 0, curve: Curves.easeOut);
+                        return _buildCompactStudentCard(student);
                       },
                       childCount: filtered.length,
                     ),
@@ -372,10 +529,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
                         final student = filtered[index];
-                        return _buildExecutiveTalentCard(student)
-                            .animate(delay: (index * 70).ms)
-                            .fadeIn(duration: 400.ms, curve: Curves.easeOut)
-                            .slideY(begin: 0.15, end: 0, curve: Curves.easeOut);
+                        return _buildExecutiveTalentCard(student);
                       },
                       childCount: filtered.length,
                     ),
@@ -624,15 +778,17 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
   }
 
   Widget _buildCompactStudentCard(Map<String, dynamic> student) {
-    final name = student['name'] ?? 'Alumno';
+    final name = (student['name'] ?? 'Alumno').toString();
     final gpa = (student['gpa'] ?? 8.5).toStringAsFixed(1);
-    final modality = student['modality'] ?? 'Residencias';
+    final modality = (student['modality'] ?? 'Residencias').toString();
+    final career = (student['career'] ?? 'Estudiante TESOEM').toString();
+    final location = (student['location'] ?? '').toString();
     final speaksEnglish = student['speaksEnglish'] ?? false;
     final skills = List<String>.from(student['skills'] ?? ['Java', 'Python', 'React', 'Flutter', 'AWS', 'SQL']);
 
     return GlassmorphicCard(
-      glowColor: AppTheme.primaryColor,
-      padding: const EdgeInsets.all(16),
+      glowColor: AppTheme.nexusGreen,
+      padding: const EdgeInsets.all(14),
       margin: EdgeInsets.zero,
       onTap: () {
         Navigator.push(
@@ -657,7 +813,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                       border: Border.all(color: AppTheme.nexusGreen, width: 1.5),
                     ),
                     child: CircleAvatar(
-                      radius: 20,
+                      radius: 21,
                       backgroundColor: AppTheme.nexusGreenLight.withOpacity(0.45),
                       child: Text(
                         name[0],
@@ -701,10 +857,36 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                       style: GoogleFonts.outfit(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.bold, fontSize: 14.5),
                     ),
                     Text(
-                      'Sistemas • $modality',
+                      career,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(color: AppTheme.nexusGreen, fontSize: 11, fontWeight: FontWeight.w600),
+                      style: GoogleFonts.inter(
+                        color: AppTheme.nexusTextMuted,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.work_outline_rounded,
+                          size: 12,
+                          color: AppTheme.nexusGreen,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            modality,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.inter(
+                              color: AppTheme.nexusGreen,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -712,7 +894,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
             ],
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
           Wrap(
             spacing: 6,
@@ -720,28 +902,65 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
             children: [
               ...skills.take(3).map((skill) {
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF6F8F7),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFE0E5E2)),
+                    color: AppTheme.nexusGreenLight.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppTheme.nexusGreenLight.withValues(alpha: 0.55),
+                    ),
                   ),
                   child: Text(
                     skill,
-                    style: GoogleFonts.inter(color: AppTheme.textPrimaryLight, fontSize: 10.5),
+                    style: GoogleFonts.inter(
+                      color: AppTheme.nexusGreen,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 );
               }),
               if (speaksEnglish)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
                     color: AppTheme.nexusGreenLight.withOpacity(0.4),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    '🇺🇸 Inglés',
-                    style: GoogleFonts.inter(color: Colors.black, fontSize: 10.5, fontWeight: FontWeight.bold),
+                    'Inglés',
+                    style: GoogleFonts.inter(
+                      color: AppTheme.nexusGreen,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              if (location.isNotEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF6F8F7),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0xFFE0E5E2)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        size: 12,
+                        color: AppTheme.nexusTextMuted,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        location,
+                        style: GoogleFonts.inter(
+                          color: AppTheme.nexusTextMuted,
+                          fontSize: 10.5,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
             ],
@@ -762,11 +981,33 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                     );
                   },
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFFE0E5E2)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    foregroundColor: AppTheme.nexusGreen,
+                    side: BorderSide(
+                      color: AppTheme.nexusGreen.withValues(alpha: 0.25),
+                    ),
+                    minimumSize: const Size.fromHeight(40),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 10,
+                    ),
                   ),
-                  child: Text('Perfil 👤', style: GoogleFonts.inter(color: AppTheme.textPrimaryLight, fontSize: 11, fontWeight: FontWeight.w600)),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.person_outline_rounded, size: 16),
+                      const SizedBox(width: 5),
+                      Text(
+                        'Perfil',
+                        style: GoogleFonts.inter(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
@@ -777,11 +1018,31 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.nexusGreenLight,
-                    foregroundColor: Colors.black,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    foregroundColor: AppTheme.nexusGreen,
+                    elevation: 0,
+                    minimumSize: const Size.fromHeight(40),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 10,
+                    ),
                   ),
-                  child: Text('Invitar 📩', style: GoogleFonts.inter(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold)),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.mail_outline_rounded, size: 15),
+                      const SizedBox(width: 5),
+                      Text(
+                        'Invitar',
+                        style: GoogleFonts.inter(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

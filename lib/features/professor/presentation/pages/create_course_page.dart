@@ -142,7 +142,7 @@ class _CreateCoursePageState extends State<CreateCoursePage> {
       final userData = userDoc.data() ?? {};
       final professorName = userData['name'] ?? user.displayName ?? 'Profesor TESOEM';
 
-      String finalVideoUrl = 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
+      String finalVideoUrl = '';
       String finalImageUrl = 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800';
 
       // 1. SUBIDA REAL DE LA IMAGEN DE PORTADA A FIREBASE STORAGE
@@ -445,18 +445,20 @@ class _CreateCoursePageState extends State<CreateCoursePage> {
                 child: ElevatedButton.icon(
                   onPressed: _isLoading ? null : _saveCourse,
                   icon: _isLoading
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2))
-                      : Icon(isEditing ? Icons.save_rounded : Icons.publish_rounded, color: Colors.black),
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppTheme.nexusGreen, strokeWidth: 2))
+                      : Icon(isEditing ? Icons.save_rounded : Icons.publish_rounded),
                   label: Text(
                     _isLoading
                         ? 'GUARDANDO...'
                         : (isEditing ? 'GUARDAR CAMBIOS EN EL CURSO' : 'PUBLICAR CURSO EN EL CATÁLOGO'),
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.black),
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.nexusGreenLight,
-                    foregroundColor: Colors.black,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    foregroundColor: AppTheme.nexusGreen,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                   ),
                 ),
               ),
@@ -528,20 +530,20 @@ class _CreateCoursePageState extends State<CreateCoursePage> {
             onPressed: onTap,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.nexusGreenLight,
-              foregroundColor: Colors.black,
+              foregroundColor: AppTheme.nexusGreen,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               minimumSize: const Size(0, 36),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(hasFile ? Icons.check_circle_rounded : Icons.upload_file_rounded, size: 15, color: Colors.black),
+                Icon(hasFile ? Icons.check_circle_rounded : Icons.upload_file_rounded, size: 15),
                 const SizedBox(width: 4),
                 Text(
                   hasFile ? 'CAMBIAR' : 'ELEGIR',
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 11, color: Colors.black),
+                  style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 11),
                 ),
               ],
             ),
