@@ -3,13 +3,14 @@ import '../../data/local_course_store.dart';
 import '../../models/local_course.dart';
 import '../local_courses_pages.dart';
 import '../theme/courses_theme.dart';
+import '../widgets/assignment_widgets.dart';
 import '../widgets/certificate_panel.dart';
-import '../widgets/content_viewer.dart';
-import 'evaluation_page.dart';
 import '../widgets/course_widgets.dart';
+import '../widgets/lesson_reader.dart';
 
-/// Aula virtual: esquema por modulos, lector de lecciones con avance,
-/// evaluaciones y certificado. Mantiene el nombre y constructor originales.
+/// Aula virtual: esquema por modulos con barras de avance, lector de
+/// lecciones que detecta lo que el alumno ve, apuntes, evaluaciones y
+/// certificado. Mantiene el nombre y constructor originales.
 class CourseClassroomPage extends StatefulWidget {
   const CourseClassroomPage({super.key, required this.course});
 
@@ -21,6 +22,7 @@ class CourseClassroomPage extends StatefulWidget {
 
 class _CourseClassroomPageState extends State<CourseClassroomPage> {
   CourseLesson? _selected;
+  bool _resumeChecked = false;
 
   LocalCourse get _course => widget.course;
 
@@ -29,15 +31,22 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
           for (final l in m.lessons) l,
       ];
 
-  void _toggle(CourseLesson lesson) {
-    final store = LocalCourseStore.instance;
-    store.toggleLesson(_course, lesson.id);
-    if (store.isLessonDone(_course, lesson.id) &&
-        store.percentFor(_course) == 100) {
+  void _open(CourseLesson l) {
+    if (!LocalCourseStore.instance.isLessonUnlocked(_course, l)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Completaste todas las lecciones.')),
+        const SnackBar(
+          content: Text('Completa la leccion anterior para abrir esta.'),
+        ),
       );
+      return;
     }
+    setState(() => _selected = l);
+  }
+
+  @override
+  void dispose() {
+    LocalCourseStore.instance.flushProgress(_course);
+    super.dispose();
   }
 
   @override
@@ -48,10 +57,21 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
         animation: LocalCourseStore.instance,
         builder: (context, _) {
           final store = LocalCourseStore.instance;
+
+          // Al entrar, retoma la leccion donde se quedo el alumno.
+          if (!_resumeChecked && store.isEnrolled(_course)) {
+            _resumeChecked = true;
+            final id = store.lastLessonId(_course);
+            for (final l in _lessons) {
+              if (l.id == id && store.isLessonUnlocked(_course, l)) {
+                _selected = l;
+              }
+            }
+          }
           final selected = _lessons.contains(_selected) ? _selected : null;
 
           return DefaultTabController(
-            length: 3,
+            length: 5,
             child: Scaffold(
               appBar: AppBar(
                 title: Text(
@@ -75,6 +95,8 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                   tabs: [
                     Tab(text: 'Contenido'),
                     Tab(text: 'Evaluaciones'),
+                    Tab(text: 'Tareas'),
+                    Tab(text: 'Apuntes'),
                     Tab(text: 'Certificado'),
                   ],
                 ),
@@ -87,6 +109,8 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                       children: [
                         _contentTab(store, selected),
                         _evaluationsTab(),
+                        _assignmentsTab(store),
+                        _notesTab(store),
                         _certificateTab(),
                       ],
                     ),
@@ -116,7 +140,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                 CourseProgressBar(
                   value: percent / 100,
                   label:
-                      '$percent% completado (${store.completedLessons(_course)} de ${_course.lessonCount} lecciones)',
+                      'Avance del curso: $percent% (${store.completedLessons(_course)} de ${_course.lessonCount} lecciones)',
                 ),
                 const SizedBox(height: 8),
                 if (_course.certificate)
@@ -159,15 +183,43 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
           const VerticalDivider(width: 1, color: CoursesColors.line),
           Expanded(
             child: selected == null
-                ? _welcome()
-                : _lessonView(store, selected, showBack: false),
+                ? _welcome(store)
+                : _reader(store, selected, showBack: false),
           ),
         ],
       );
     }
     return selected == null
         ? _outline(store, null)
-        : _lessonView(store, selected, showBack: true);
+        : _reader(store, selected, showBack: true);
+  }
+
+  Widget _reader(
+    LocalCourseStore store,
+    CourseLesson lesson, {
+    required bool showBack,
+  }) {
+    final lessons = _lessons;
+    final index = lessons.indexOf(lesson);
+    CourseModule? module;
+    for (final m in _course.modules) {
+      if (m.lessons.contains(lesson)) module = m;
+    }
+    return LessonReader(
+      key: ValueKey(lesson.id),
+      course: _course,
+      lesson: lesson,
+      moduleTitle: module?.title ?? '',
+      lessonNumber: module == null ? 0 : module.lessons.indexOf(lesson) + 1,
+      lessonTotal: module?.lessons.length ?? 0,
+      track: store.isEnrolled(_course) && store.canEnroll,
+      onBack: showBack ? () => setState(() => _selected = null) : null,
+      previous: index > 0 ? lessons[index - 1] : null,
+      next: index >= 0 && index < lessons.length - 1
+          ? lessons[index + 1]
+          : null,
+      onOpenLesson: _open,
+    );
   }
 
   Widget _outline(LocalCourseStore store, CourseLesson? selected) {
@@ -218,29 +270,24 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                       color: CoursesColors.ink,
                     ),
                   ),
-                  subtitle: Text(
-                    enrolled
-                        ? '${m.lessons.where((l) => store.isLessonDone(_course, l.id)).length} de ${m.lessons.length} lecciones'
-                        : '${m.lessons.length} lecciones',
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        enrolled
+                            ? '${store.completedInModule(_course, m)} de ${m.lessons.length} lecciones'
+                            : '${m.lessons.length} lecciones',
+                      ),
+                      if (enrolled) ...[
+                        const SizedBox(height: 6),
+                        CourseProgressBar(
+                          value: store.percentInModule(_course, m) / 100,
+                        ),
+                      ],
+                    ],
                   ),
                   children: [
-                    for (final l in m.lessons)
-                      ListTile(
-                        dense: true,
-                        selected: selected?.id == l.id,
-                        selectedTileColor: CoursesColors.green50,
-                        leading: Icon(
-                          enrolled && store.isLessonDone(_course, l.id)
-                              ? Icons.check_circle_rounded
-                              : Icons.play_circle_outline,
-                          color: enrolled && store.isLessonDone(_course, l.id)
-                              ? CoursesColors.green600
-                              : CoursesColors.gray400,
-                        ),
-                        title: Text(l.title),
-                        subtitle: Text(l.duration),
-                        onTap: () => setState(() => _selected = l),
-                      ),
+                    for (final l in m.lessons) _lessonTile(store, l, selected),
                   ],
                 ),
               ),
@@ -250,7 +297,35 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
     );
   }
 
-  Widget _welcome() {
+  Widget _lessonTile(
+    LocalCourseStore store,
+    CourseLesson l,
+    CourseLesson? selected,
+  ) {
+    final enrolled = store.isEnrolled(_course);
+    final done = enrolled && store.isLessonDone(_course, l.id);
+    final locked = enrolled && !store.isLessonUnlocked(_course, l);
+    return ListTile(
+      dense: true,
+      selected: selected?.id == l.id,
+      selectedTileColor: CoursesColors.green50,
+      leading: Icon(
+        done
+            ? Icons.check_circle_rounded
+            : (locked ? Icons.lock_outline : Icons.play_circle_outline),
+        color: done ? CoursesColors.green600 : CoursesColors.gray400,
+      ),
+      title: Text(l.title),
+      subtitle: Text(
+        locked ? 'Completa la leccion anterior' : l.duration,
+      ),
+      onTap: () => _open(l),
+    );
+  }
+
+  Widget _welcome(LocalCourseStore store) {
+    final enrolled = store.isEnrolled(_course) && store.canEnroll;
+    final pending = enrolled ? store.nextPendingLesson(_course) : null;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -276,139 +351,189 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
               style: const TextStyle(color: CoursesColors.muted),
             ),
             const SizedBox(height: 18),
-            const Text(
-              'Selecciona una leccion del esquema para comenzar.',
-              style: TextStyle(
-                color: CoursesColors.green700,
-                fontWeight: FontWeight.w600,
+            if (pending != null)
+              FilledButton.icon(
+                onPressed: () => _open(pending),
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: Text('Continuar: ${pending.title}'),
+              )
+            else
+              const Text(
+                'Selecciona una leccion del esquema para comenzar.',
+                style: TextStyle(
+                  color: CoursesColors.green700,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _lessonView(
-    LocalCourseStore store,
-    CourseLesson lesson, {
-    required bool showBack,
-  }) {
-    final lessons = _lessons;
-    final index = lessons.indexOf(lesson);
-    final enrolled = store.isEnrolled(_course);
-    final done = enrolled && store.isLessonDone(_course, lesson.id);
+  // -------------------------------------------------------------- apuntes
 
+  Widget _notesTab(LocalCourseStore store) {
+    if (!store.isEnrolled(_course)) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: Text(
+            'Inscribete al curso para guardar tus apuntes.',
+            style: TextStyle(color: CoursesColors.muted),
+          ),
+        ),
+      );
+    }
+    final withNotes = _lessons
+        .where((l) => store.noteFor(_course, l.id).trim().isNotEmpty)
+        .toList();
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        if (showBack)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => setState(() => _selected = null),
-              icon: const Icon(Icons.arrow_back_rounded, size: 18),
-              label: const Text('Esquema del curso'),
-            ),
-          ),
-        Text(
-          lesson.title,
-          style: const TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w800,
-            color: CoursesColors.ink,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          children: [
-            CoursePill(
-              text: lesson.duration,
-              icon: Icons.schedule_outlined,
-              background: CoursesColors.gray100,
-              foreground: CoursesColors.gray700,
-            ),
-            if (done)
-              const CoursePill(
-                text: 'Completada',
-                icon: Icons.check_circle_rounded,
+        CoursePanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Row(
+                children: [
+                  Icon(Icons.edit_note_rounded, color: CoursesColors.green700),
+                  SizedBox(width: 8),
+                  Text(
+                    'Apuntes rapidos del curso',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: CoursesColors.ink,
+                    ),
+                  ),
+                ],
               ),
-          ],
-        ),
-        if (lesson.description.trim().isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Text(
-            lesson.description,
-            style: const TextStyle(color: CoursesColors.muted, height: 1.4),
+              const SizedBox(height: 10),
+              NoteField(
+                key: const ValueKey('note_general'),
+                initial: store.noteFor(_course, kGeneralNoteKey),
+                hint: 'Ideas, dudas o pendientes del curso...',
+                onChanged: (v) => store.setNote(_course, kGeneralNoteKey, v),
+              ),
+            ],
           ),
-        ],
-        const SizedBox(height: 16),
-        if (lesson.blocks.isEmpty)
+        ),
+        const CourseSectionTitle('Apuntes por leccion'),
+        if (withNotes.isEmpty)
           const Text(
-            'Esta leccion aun no tiene contenido.',
+            'Aun no tienes apuntes en lecciones. Abre una leccion y usa "Mis apuntes".',
             style: TextStyle(color: CoursesColors.muted),
           ),
-        for (final b in lesson.blocks)
+        for (final l in withNotes)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: ContentBlockView(block: b),
-          ),
-        const SizedBox(height: 8),
-        SizedBox(
-          width: double.infinity,
-          child: done
-              ? OutlinedButton.icon(
-                  onPressed: () => _toggle(lesson),
-                  icon: const Icon(Icons.undo_rounded),
-                  label: const Text('Marcar como pendiente'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    foregroundColor: CoursesColors.green800,
-                    side: const BorderSide(color: CoursesColors.green300),
+            child: CoursePanel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: CoursesColors.ink,
+                    ),
                   ),
-                )
-              : FilledButton.icon(
-                  onPressed: enrolled ? () => _toggle(lesson) : null,
-                  icon: const Icon(Icons.check_rounded),
-                  label: const Text('Marcar como completada'),
-                ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: index > 0
-                    ? () => setState(() => _selected = lessons[index - 1])
-                    : null,
-                icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                label: const Text('Anterior'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                ),
+                  const SizedBox(height: 8),
+                  NoteField(
+                    key: ValueKey('note_${l.id}'),
+                    initial: store.noteFor(_course, l.id),
+                    minLines: 2,
+                    onChanged: (v) => store.setNote(_course, l.id, v),
+                  ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Builder(
+                      builder: (tabContext) => TextButton(
+                        onPressed: () {
+                          _open(l);
+                          DefaultTabController.of(tabContext).animateTo(0);
+                        },
+                        child: const Text('Abrir leccion'),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: index >= 0 && index < lessons.length - 1
-                    ? () => setState(() => _selected = lessons[index + 1])
-                    : null,
-                icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                label: const Text('Siguiente'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
       ],
     );
   }
 
   // --------------------------------------------------------- evaluaciones
+
+  Widget _assignmentsTab(LocalCourseStore store) {
+    if (_course.assignments.isEmpty) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: Text(
+            'Este curso no tiene tareas.',
+            style: TextStyle(color: CoursesColors.muted),
+          ),
+        ),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        for (final a in _course.assignments)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: CoursePanel(
+              padding: EdgeInsets.zero,
+              child: ListTile(
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                leading: const Icon(Icons.assignment_outlined,
+                    color: CoursesColors.green700),
+                title: Text(
+                  a.title,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      CoursePill(
+                        text: a.dueAt > 0
+                            ? 'Vence ${fmtDateTime(a.dueAt)}'
+                            : 'Sin fecha',
+                        icon: Icons.event_outlined,
+                        background: CoursesColors.gray100,
+                        foreground: CoursesColors.gray700,
+                      ),
+                      if (a.required)
+                        const CoursePill(
+                          text: 'Requerida',
+                          icon: Icons.workspace_premium_outlined,
+                        ),
+                      if (store.canEnroll)
+                        AssignmentStatusPill(course: _course, assignment: a),
+                    ],
+                  ),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        AssignmentPage(course: _course, assignment: a),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 
   Widget _evaluationsTab() {
     if (_course.evaluations.isEmpty) {
@@ -462,11 +587,45 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                             ],
                             const SizedBox(height: 4),
                             Text(
-                              '${e.questionCount} preguntas - aprueba con ${e.passingScore}%',
+                              '${e.validItems.length} preguntas - aprueba con ${e.passingScore}%',
                               style: const TextStyle(
                                 color: CoursesColors.muted,
                                 fontSize: 13,
                               ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                if (e.timeLimitMinutes > 0)
+                                  CoursePill(
+                                    text: '${e.timeLimitMinutes} min',
+                                    icon: Icons.timer_outlined,
+                                    background: CoursesColors.gray100,
+                                    foreground: CoursesColors.gray700,
+                                  ),
+                                CoursePill(
+                                  text: store.attemptsLeft(_course, e) == null
+                                      ? 'Intentos ilimitados'
+                                      : 'Intentos: ${store.attemptsUsed(_course, e)} de ${e.maxAttempts}',
+                                  icon: Icons.repeat_rounded,
+                                  background: CoursesColors.gray100,
+                                  foreground: CoursesColors.gray700,
+                                ),
+                                if (e.rubric.isNotEmpty)
+                                  const CoursePill(
+                                    text: 'Con rubrica',
+                                    icon: Icons.fact_check_outlined,
+                                    background: CoursesColors.gray100,
+                                    foreground: CoursesColors.gray700,
+                                  ),
+                                if (e.proctored)
+                                  const CoursePill(
+                                    text: 'Supervisada',
+                                    icon: Icons.shield_outlined,
+                                  ),
+                              ],
                             ),
                           ],
                         ),
@@ -482,7 +641,9 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                     children: [
                       Expanded(child: _evalStatus(store, e)),
                       FilledButton(
-                        onPressed: enrolled && e.items.isNotEmpty
+                        onPressed: enrolled &&
+                                e.validItems.isNotEmpty &&
+                                store.attemptsLeft(_course, e) != 0
                             ? () => Navigator.push(
                                   context,
                                   MaterialPageRoute(
@@ -494,9 +655,11 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                                 )
                             : null,
                         child: Text(
-                          store.bestScore(_course, e) == null
-                              ? 'Resolver'
-                              : 'Repetir',
+                          store.attemptsLeft(_course, e) == 0
+                              ? 'Sin intentos'
+                              : (store.attemptsUsed(_course, e) == 0
+                                  ? 'Comenzar'
+                                  : 'Nuevo intento'),
                         ),
                       ),
                     ],

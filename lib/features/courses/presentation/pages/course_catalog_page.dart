@@ -79,9 +79,7 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
         if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
           allCourses = snapshot.data!.docs.map((doc) {
             final data = doc.data() as Map<String, dynamic>;
-            final video = (data['videoUrl'] != null && data['videoUrl'].toString().isNotEmpty)
-                ? data['videoUrl'].toString()
-                : 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
+            final video = (data['videoUrl'] ?? '').toString();
             final banner = (data['bannerUrl'] != null && data['bannerUrl'].toString().isNotEmpty)
                 ? data['bannerUrl'].toString()
                 : 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800';
@@ -150,41 +148,31 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
             ),
             actions: [
               Padding(
-                padding: const EdgeInsets.only(right: 12.0),
+                padding: const EdgeInsets.only(right: 16),
                 child: Center(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => CourseClipsFeedPage(courses: allCourses),
-                        ),
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: AppTheme.surfaceLight,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppTheme.borderLight),
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CourseClipsFeedPage(courses: allCourses),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.movie_filter_rounded, size: 16, color: AppTheme.primaryTurquoise),
-                          const SizedBox(width: 6),
-                          Text(
-                            'CLIPS 🎬',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.primaryTurquoise,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ],
+                    ),
+                    icon: const Icon(Icons.movie_filter_rounded, size: 18),
+                    label: Text(
+                      'Clips',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.2,
                       ),
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppTheme.nexusGreenLight,
+                      foregroundColor: AppTheme.nexusGreen,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                      side: BorderSide(color: AppTheme.nexusGreen.withValues(alpha: 0.22)),
                     ),
                   ),
                 ),
@@ -329,7 +317,7 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
                               backgroundColor: AppTheme.bgWhite,
                               selectedColor: AppTheme.nexusGreenLight,
                               side: BorderSide(color: isSelected ? AppTheme.nexusGreen : AppTheme.borderLight),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                               labelStyle: GoogleFonts.plusJakartaSans(
                                 color: isSelected ? Colors.black : AppTheme.textPrimaryLight,
                                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
@@ -366,7 +354,7 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
                                   selectedColor: AppTheme.nexusGreenLight,
                                   checkmarkColor: Colors.black,
                                   side: BorderSide(color: isSelected ? AppTheme.nexusGreen : AppTheme.borderLight),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                                   labelStyle: GoogleFonts.plusJakartaSans(
                                     color: isSelected ? Colors.black : AppTheme.textPrimaryLight,
                                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
@@ -416,12 +404,14 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
                           const SizedBox(height: 20),
                           ElevatedButton.icon(
                             onPressed: _clearFilters,
-                            icon: const Icon(Icons.refresh_rounded, size: 18, color: Colors.black),
-                            label: Text('Limpiar Búsqueda', style: GoogleFonts.plusJakartaSans(color: Colors.black, fontWeight: FontWeight.w600)),
+                            icon: const Icon(Icons.refresh_rounded, size: 18),
+                            label: Text('Limpiar búsqueda', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600)),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppTheme.nexusGreenLight,
-                              foregroundColor: Colors.black,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              foregroundColor: AppTheme.nexusGreen,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                             ),
                           ),
                         ],
@@ -668,7 +658,7 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
                               ),
                               child: Text(
                                 'Cotizar',
-                                style: GoogleFonts.plusJakartaSans(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold),
+                                style: GoogleFonts.plusJakartaSans(color: AppTheme.nexusGreen, fontSize: 11, fontWeight: FontWeight.bold),
                               ),
                             ),
                           ),

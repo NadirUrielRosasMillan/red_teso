@@ -87,6 +87,7 @@ class _CertificatePanelState extends State<CertificatePanel> {
     final evals = _course.requiredEvaluations;
     final needsEvals =
         _course.certificateRequiresEvaluations && evals.isNotEmpty;
+    final reqTasks = _course.assignments.where((a) => a.required).length;
     final met = state == CertificateState.eligible ||
         state == CertificateState.issued;
     final data = store.certificateDataFor(_course);
@@ -135,6 +136,13 @@ class _CertificatePanelState extends State<CertificatePanel> {
           evals.length == 1
               ? 'Aprobar la evaluacion requerida'
               : 'Aprobar las ${evals.length} evaluaciones requeridas',
+        ),
+      if (reqTasks > 0)
+        _requirement(
+          met,
+          reqTasks == 1
+              ? 'Entregar la tarea requerida y obtener 60% o mas'
+              : 'Entregar las $reqTasks tareas requeridas y obtener 60% o mas',
         ),
     ];
 

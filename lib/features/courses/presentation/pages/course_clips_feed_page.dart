@@ -7,6 +7,7 @@ import 'package:red_teso/core/theme/app_theme.dart';
 import 'package:red_teso/features/courses/domain/models/course_model.dart';
 import 'package:red_teso/features/courses/presentation/pages/course_detail_page.dart';
 import 'package:red_teso/features/courses/presentation/pages/course_xray_player_page.dart';
+import 'package:red_teso/features/courses/presentation/widgets/ethical_hacking_reel_scene.dart';
 import 'package:red_teso/features/company/presentation/pages/student_detail_view_page.dart';
 
 /// Feed de Cortos / Clips verticales estilo TikTok / Netflix Fast Laughs
@@ -109,6 +110,7 @@ class _SingleClipVideoWidget extends StatefulWidget {
 class _SingleClipVideoWidgetState extends State<_SingleClipVideoWidget> {
   VideoPlayerController? _videoController;
   bool _isInitialized = false;
+  bool _showEthicalHackingScene = false;
 
   @override
   void initState() {
@@ -119,15 +121,19 @@ class _SingleClipVideoWidgetState extends State<_SingleClipVideoWidget> {
   Future<void> _initVideo() async {
     final url = widget.item.clip.videoUrl;
 
+    if (url.trim().isEmpty) {
+      if (mounted) setState(() => _showEthicalHackingScene = true);
+      return;
+    }
+
     try {
       if (url.startsWith('http://') || url.startsWith('https://')) {
         _videoController = VideoPlayerController.networkUrl(Uri.parse(url));
       } else if (!kIsWeb && url.isNotEmpty && File(url).existsSync()) {
         _videoController = VideoPlayerController.file(File(url));
       } else {
-        _videoController = VideoPlayerController.networkUrl(
-          Uri.parse('https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4'),
-        );
+        if (mounted) setState(() => _showEthicalHackingScene = true);
+        return;
       }
 
       await _videoController!.initialize();
@@ -143,6 +149,9 @@ class _SingleClipVideoWidgetState extends State<_SingleClipVideoWidget> {
       }
     } catch (e) {
       debugPrint('Error inicializando video en clip: $e');
+      await _videoController?.dispose();
+      _videoController = null;
+      if (mounted) setState(() => _showEthicalHackingScene = true);
     }
   }
 
@@ -183,7 +192,9 @@ class _SingleClipVideoWidgetState extends State<_SingleClipVideoWidget> {
                     child: VideoPlayer(_videoController!),
                   ),
                 )
-              : _buildFallbackThumbnail(clip.thumbnailUrl),
+              : _showEthicalHackingScene
+                  ? EthicalHackingReelScene(title: clip.title)
+                  : _buildFallbackThumbnail(clip.thumbnailUrl),
         ),
 
         // 2. DEGRADADO OSCURO INFERIOR Y SUPERIOR TIPO TIKTOK

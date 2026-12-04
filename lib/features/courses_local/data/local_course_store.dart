@@ -3,24 +3,40 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_core/firebase_core.dart' show FirebaseException;
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:flutter/foundation.dart';
 
 import '../models/local_course.dart';
+import '../models/inline_question.dart';
+import 'certificate_pdf.dart';
+import 'exam_engine.dart';
 
-/// Resultado de resolver una evaluacion.
+/// Resultado de entregar una evaluacion.
 class EvaluationResult {
   const EvaluationResult({
     required this.correct,
     required this.total,
     required this.score,
     required this.passed,
+    required this.fractions,
+    this.auto = false,
+    this.violations = 0,
   });
 
+  /// Preguntas totalmente correctas y total de preguntas.
   final int correct;
   final int total;
+
+  /// Calificacion de 0 a 100.
   final int score;
   final bool passed;
+
+  /// Fraccion de acierto (0 a 1) de cada pregunta, por id.
+  final Map<String, double> fractions;
+
+  /// true si se entrego sola (tiempo agotado o demasiadas salidas).
+  final bool auto;
+  final int violations;
 }
 
 /// Estado compartido del modulo de cursos, guardado en Firebase.
@@ -41,6 +57,7 @@ class LocalCourseStore extends ChangeNotifier {
   static const String coursesCol = 'learning_courses';
   static const String enrollCol = 'learning_enrollments';
   static const String certCol = 'learning_certificates';
+  static const String subCol = 'learning_submissions';
 
   FirebaseFirestore get _db => FirebaseFirestore.instance;
 
@@ -121,10 +138,36 @@ class LocalCourseStore extends ChangeNotifier {
           .snapshots()
           .listen(_onEnrollments, onError: _onError),
     );
+    final subs = _db.collection(subCol);
+    if (r == 'alumno') {
+      _subs.add(
+        subs
+            .where('userId', isEqualTo: uid)
+            .snapshots()
+            .listen(_onMySubmissions, onError: _onError),
+      );
+    } else if (isAdmin) {
+      _subs.add(subs.snapshots().listen(_onTeacherSubmissions, onError: _onError));
+    } else if (r == 'profesor') {
+      _subs.add(
+        subs
+            .where('ownerId', isEqualTo: uid)
+            .snapshots()
+            .listen(_onTeacherSubmissions, onError: _onError),
+      );
+    }
   }
 
   /// Cierra las suscripciones y limpia los datos (cierre de sesion).
   Future<void> detach() async {
+    final pendingProgress = _progressTimers.keys.toList();
+    for (final t in _progressTimers.values) {
+      t.cancel();
+    }
+    _progressTimers.clear();
+    for (final id in pendingProgress) {
+      await _saveProgress(id);
+    }
     if (_syncTimer?.isActive ?? false) {
       _syncTimer!.cancel();
       await _syncNow();
@@ -135,6 +178,8 @@ class LocalCourseStore extends ChangeNotifier {
     _subs.clear();
     courses.clear();
     _progress.clear();
+    _mySubs.clear();
+    _teacherSubs.clear();
     _lastSaved.clear();
     _idsBySource.clear();
     _remoteIds.clear();
@@ -228,7 +273,8 @@ class LocalCourseStore extends ChangeNotifier {
       final p = CourseProgress.fromMap(d.data());
       if (p.courseId.isEmpty) continue;
       // Los cambios locales aun pendientes mandan sobre el servidor.
-      if (d.metadata.hasPendingWrites && _progress.containsKey(p.courseId)) {
+      if ((d.metadata.hasPendingWrites || _progressTimers.containsKey(p.courseId)) &&
+          _progress.containsKey(p.courseId)) {
         next[p.courseId] = _progress[p.courseId]!;
       } else {
         next[p.courseId] = p;
@@ -238,6 +284,132 @@ class LocalCourseStore extends ChangeNotifier {
       ..clear()
       ..addAll(next);
     notifyListeners();
+  }
+
+  // ----------------------------------------------------------------- tareas
+
+  void _onMySubmissions(QuerySnapshot<Map<String, dynamic>> snap) {
+    _mySubs.clear();
+    for (final d in snap.docs) {
+      final s = AssignmentSubmission.fromMap(d.data(), d.id);
+      _mySubs['${s.courseId}|${s.assignmentId}'] = s;
+    }
+    notifyListeners();
+  }
+
+  void _onTeacherSubmissions(QuerySnapshot<Map<String, dynamic>> snap) {
+    _teacherSubs
+      ..clear()
+      ..addAll([
+        for (final d in snap.docs) AssignmentSubmission.fromMap(d.data(), d.id),
+      ]);
+    notifyListeners();
+  }
+
+  /// Entrega del alumno actual para una tarea (o null si no ha entregado).
+  AssignmentSubmission? mySubmission(LocalCourse c, CourseAssignment a) =>
+      _mySubs['${c.id}|${a.id}'];
+
+  /// Entregas de una tarea (vista del profesor), las mas recientes primero.
+  List<AssignmentSubmission> submissionsOf(LocalCourse c, CourseAssignment a) {
+    final list = _teacherSubs
+        .where((s) => s.courseId == c.id && s.assignmentId == a.id)
+        .toList();
+    list.sort((x, y) => y.submittedAt.compareTo(x.submittedAt));
+    return list;
+  }
+
+  /// Entregas del curso que esperan calificacion.
+  int pendingGrading(LocalCourse c, [CourseAssignment? a]) => _teacherSubs
+      .where((s) =>
+          s.courseId == c.id &&
+          s.status == 'submitted' &&
+          (a == null || s.assignmentId == a.id))
+      .length;
+
+  bool isPastDue(CourseAssignment a) =>
+      a.dueAt > 0 && DateTime.now().millisecondsSinceEpoch > a.dueAt;
+
+  /// Entrega (o vuelve a entregar) una tarea. Devuelve null si salio bien o
+  /// el motivo del error.
+  Future<String?> submitAssignment(
+    LocalCourse c,
+    CourseAssignment a, {
+    String text = '',
+    String link = '',
+    List<SubmittedFile> files = const [],
+  }) async {
+    if (!canEnroll || _uid == null) return 'Solo los alumnos pueden entregar tareas.';
+    if (!isEnrolled(c)) return 'Inscribete al curso para entregar tareas.';
+    final existing = mySubmission(c, a);
+    if (existing != null && existing.isGraded) {
+      return 'Esta tarea ya fue calificada.';
+    }
+    final late = isPastDue(a);
+    if (late && !a.allowLate) return 'La fecha de entrega ya paso.';
+    if (text.trim().isEmpty && link.trim().isEmpty && files.isEmpty) {
+      return 'Agrega texto, un enlace o un archivo.';
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final name = userName.isEmpty ? 'Alumno' : userName;
+    final id = '${c.id}_${a.id}_$_uid';
+    try {
+      final ref = _db.collection(subCol).doc(id);
+      if (existing == null) {
+        await ref.set(
+          AssignmentSubmission(
+            id: id,
+            courseId: c.id,
+            assignmentId: a.id,
+            userId: _uid!,
+            userName: name,
+            ownerId: c.ownerId,
+            text: text.trim(),
+            link: link.trim(),
+            files: files,
+            submittedAt: now,
+            status: 'submitted',
+            late: late,
+          ).toMap(),
+        );
+      } else {
+        await ref.update({
+          'text': text.trim(),
+          'link': link.trim(),
+          'files': [for (final f in files) f.toMap()],
+          'submittedAt': now,
+          'status': 'submitted',
+          'late': late,
+          'userName': name,
+        });
+      }
+      return null;
+    } on FirebaseException catch (e) {
+      return 'No se pudo entregar la tarea (${e.code}).';
+    }
+  }
+
+  /// El profesor califica una entrega, o la devuelve para que se corrija.
+  Future<String?> gradeSubmission(
+    AssignmentSubmission s, {
+    required double score,
+    required Map<String, int> rubricScores,
+    required String feedback,
+    required bool returned,
+  }) async {
+    if (!isTeacher) return 'Solo el profesor puede calificar.';
+    try {
+      await _db.collection(subCol).doc(s.id).update({
+        'score': score,
+        'rubricScores': rubricScores,
+        'feedback': feedback,
+        'status': returned ? 'returned' : 'graded',
+        'gradedAt': DateTime.now().millisecondsSinceEpoch,
+      });
+      return null;
+    } on FirebaseException catch (e) {
+      return 'No se pudo guardar la calificacion (${e.code}).';
+    }
   }
 
   // ------------------------------------------------------ cursos (escritura)
@@ -388,7 +560,7 @@ class LocalCourseStore extends ChangeNotifier {
       await _db
           .collection(enrollCol)
           .doc(_enrollId(c.id))
-          .set(p.toMap(_uid!, userName));
+          .set(p.toMap(_uid!, userName, userEmail: _myEmail));
       await _db
           .collection(coursesCol)
           .doc(c.id)
@@ -406,25 +578,236 @@ class LocalCourseStore extends ChangeNotifier {
       await _db
           .collection(enrollCol)
           .doc(_enrollId(courseId))
-          .set(p.toMap(_uid!, userName), SetOptions(merge: true));
+          .set(p.toMap(_uid!, userName, userEmail: _myEmail),
+              SetOptions(merge: true));
     } on FirebaseException catch (e) {
       error = 'No se pudo guardar tu avance (${e.code}).';
       notifyListeners();
     }
   }
 
+  /// Avisos del curso que el alumno aun no ha visto.
+  int unreadNews(LocalCourse c) {
+    final p = _progress[c.id];
+    if (p == null) return 0;
+    return c.news.where((n) => n.createdAt > p.newsSeenAt).length;
+  }
+
+  int newsSeenAt(LocalCourse c) => _progress[c.id]?.newsSeenAt ?? 0;
+
+  /// Marca todos los avisos de los cursos inscritos como vistos.
+  void markAllNewsSeen() {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    for (final c in courses) {
+      final p = _progress[c.id];
+      if (p == null || c.news.isEmpty) continue;
+      if (c.news.every((n) => n.createdAt <= p.newsSeenAt)) continue;
+      p.newsSeenAt = now;
+      _scheduleProgressSave(c.id);
+    }
+    notifyListeners();
+  }
+
   bool isLessonDone(LocalCourse c, String lessonId) =>
       _progress[c.id]?.completedLessonIds.contains(lessonId) ?? false;
 
-  /// Marca o desmarca una leccion. Solo aplica si el estudiante esta inscrito.
-  void toggleLesson(LocalCourse c, String lessonId) {
+  // ---------------------------------------- seguimiento automatico
+
+  final Map<String, Timer> _progressTimers = {};
+  final Map<String, AssignmentSubmission> _mySubs = {};
+  final List<AssignmentSubmission> _teacherSubs = [];
+
+  void _scheduleProgressSave(String courseId) {
+    _progressTimers[courseId]?.cancel();
+    _progressTimers[courseId] = Timer(const Duration(seconds: 4), () {
+      _progressTimers.remove(courseId);
+      _saveProgress(courseId);
+    });
+  }
+
+  /// Guarda ya el avance pendiente (por ejemplo al salir del aula).
+  Future<void> flushProgress(LocalCourse c) async {
+    final t = _progressTimers.remove(c.id);
+    if (t == null) return;
+    t.cancel();
+    await _saveProgress(c.id);
+  }
+
+  /// Seguimiento de una leccion, o null si el usuario no esta inscrito.
+  LessonProgress? lessonProgress(LocalCourse c, String lessonId) {
     final p = _progress[c.id];
-    if (p == null) return;
-    if (!p.completedLessonIds.remove(lessonId)) {
-      p.completedLessonIds.add(lessonId);
-    }
+    if (p == null) return null;
+    return p.lessons.putIfAbsent(lessonId, () => LessonProgress());
+  }
+
+  /// Avisa que el seguimiento cambio y debe guardarse (con retraso).
+  void markProgressDirty(LocalCourse c) {
+    if (_progress.containsKey(c.id)) _scheduleProgressSave(c.id);
+  }
+
+  /// La completa el sistema cuando detecta que el alumno vio el contenido.
+  /// No hay boton para marcarla a mano.
+  bool completeLesson(LocalCourse c, String lessonId) {
+    final p = _progress[c.id];
+    if (p == null || p.completedLessonIds.contains(lessonId)) return false;
+    p.completedLessonIds.add(lessonId);
+    _progressTimers.remove(c.id)?.cancel();
     notifyListeners();
     _saveProgress(c.id);
+    return true;
+  }
+
+  // ------------------------------------ preguntas dentro de las lecciones
+
+  /// Respuesta guardada de una pregunta de leccion (o null si no la abrio).
+  Map<String, dynamic>? inlineAnswer(
+    LocalCourse c,
+    String lessonId,
+    String blockId,
+  ) =>
+      _progress[c.id]?.lessons[lessonId]?.answers[blockId];
+
+  /// Marca el momento en que el alumno abrio una pregunta con tiempo.
+  void openInlineQuestion(LocalCourse c, String lessonId, String blockId) {
+    final lp = lessonProgress(c, lessonId);
+    if (lp == null) return;
+    final entry = lp.answers.putIfAbsent(blockId, () => <String, dynamic>{});
+    if (entry['op'] == null) {
+      entry['op'] = DateTime.now().millisecondsSinceEpoch;
+      _progressTimers.remove(c.id)?.cancel();
+      _saveProgress(c.id);
+    }
+  }
+
+  /// Registra una respuesta. Devuelve la fraccion de acierto de este intento
+  /// (null en respuesta abierta, que no se califica sola).
+  double? submitInlineAnswer(
+    LocalCourse c,
+    String lessonId,
+    String blockId,
+    InlineQuestion iq,
+    Object? answer, {
+    bool timedOut = false,
+  }) {
+    final lp = lessonProgress(c, lessonId);
+    if (lp == null) return null;
+    final q = iq.question;
+    final entry = lp.answers.putIfAbsent(blockId, () => <String, dynamic>{});
+    final tries = (entry['n'] is num ? (entry['n'] as num).toInt() : 0) + 1;
+    final double? fraction = q.type == 'open' ? null : gradeQuestion(q, answer);
+
+    entry['n'] = tries;
+    entry['v'] = encodeAnswer(q.type, answer);
+    entry['t'] = DateTime.now().millisecondsSinceEpoch;
+    entry['to'] = timedOut;
+    if (fraction != null) {
+      final best = entry['f'] is num ? (entry['f'] as num).toDouble() : 0.0;
+      entry['f'] = fraction > best ? fraction : best;
+    }
+    entry.remove('op');
+
+    _progressTimers.remove(c.id)?.cancel();
+    notifyListeners();
+    _saveProgress(c.id);
+    return fraction;
+  }
+
+  /// Puntos obtenidos y posibles en las preguntas con valor del curso.
+  ({double earned, int possible}) inlinePoints(LocalCourse c) {
+    var earned = 0.0;
+    var possible = 0;
+    for (final m in c.modules) {
+      for (final l in m.lessons) {
+        for (final b in l.blocks) {
+          if (b.kind != ContentKind.question) continue;
+          final iq = InlineQuestion.fromBlock(b);
+          if (!iq.graded || !iq.question.isValid) continue;
+          possible += iq.points;
+          final f = inlineAnswer(c, l.id, b.id)?['f'];
+          if (f is num) earned += f.toDouble() * iq.points;
+        }
+      }
+    }
+    return (earned: earned, possible: possible);
+  }
+
+  List<CourseLesson> _flatLessons(LocalCourse c) => [
+        for (final m in c.modules)
+          for (final l in m.lessons) l,
+      ];
+
+  /// Con avance secuencial, una leccion se abre cuando la anterior esta
+  /// completa. Sin inscripcion (vista del profesor) todo esta abierto.
+  bool isLessonUnlocked(LocalCourse c, CourseLesson lesson) {
+    if (!c.sequential || !isEnrolled(c)) return true;
+    final all = _flatLessons(c);
+    final index = all.indexOf(lesson);
+    for (var i = 0; i < index; i++) {
+      if (!isLessonDone(c, all[i].id)) return false;
+    }
+    return true;
+  }
+
+  /// Primera leccion que el alumno aun no completa.
+  CourseLesson? nextPendingLesson(LocalCourse c) {
+    for (final l in _flatLessons(c)) {
+      if (!isLessonDone(c, l.id)) return l;
+    }
+    return null;
+  }
+
+  int completedInModule(LocalCourse c, CourseModule m) =>
+      m.lessons.where((l) => isLessonDone(c, l.id)).length;
+
+  /// Avance del modulo de 0 a 100.
+  int percentInModule(LocalCourse c, CourseModule m) {
+    if (m.lessons.isEmpty) return 0;
+    return (completedInModule(c, m) * 100 / m.lessons.length).floor();
+  }
+
+  // ------------------------------------------------------ reanudar
+
+  String? lastLessonId(LocalCourse c) {
+    final id = _progress[c.id]?.lastLessonId;
+    return (id == null || id.isEmpty) ? null : id;
+  }
+
+  void setLastLesson(LocalCourse c, String lessonId) {
+    final p = _progress[c.id];
+    if (p == null || p.lastLessonId == lessonId) return;
+    p.lastLessonId = lessonId;
+    _scheduleProgressSave(c.id);
+  }
+
+  double scrollOffset(LocalCourse c, String lessonId) =>
+      _progress[c.id]?.scrollOffsets[lessonId] ?? 0;
+
+  void saveScroll(LocalCourse c, String lessonId, double offset) {
+    final p = _progress[c.id];
+    if (p == null) return;
+    p.scrollOffsets[lessonId] = offset;
+    _scheduleProgressSave(c.id);
+  }
+
+  int videoPosition(LocalCourse c, String blockId) =>
+      _progress[c.id]?.videoPositions[blockId] ?? 0;
+
+  void saveVideoPosition(LocalCourse c, String blockId, int ms) {
+    final p = _progress[c.id];
+    if (p == null) return;
+    p.videoPositions[blockId] = ms;
+    _scheduleProgressSave(c.id);
+  }
+
+  // ------------------------------------------------------ apuntes
+
+  String noteFor(LocalCourse c, String key) => _progress[c.id]?.notes[key] ?? '';
+
+  void setNote(LocalCourse c, String key, String text) {
+    final p = _progress[c.id];
+    if (p == null) return;
+    p.notes[key] = text;
+    _scheduleProgressSave(c.id);
   }
 
   int completedLessons(LocalCourse c) {
@@ -453,34 +836,63 @@ class LocalCourseStore extends ChangeNotifier {
   bool isEvaluationPassed(LocalCourse c, CourseEvaluation e) =>
       _progress[c.id]?.passedEvaluationIds.contains(e.id) ?? false;
 
-  /// Califica las respuestas (id de pregunta -> indice elegido) y guarda el
-  /// mejor resultado. La calificacion se calcula en el dispositivo.
-  EvaluationResult submitEvaluation(
+  /// Intentos del alumno en una evaluacion.
+  List<AttemptRecord> attemptsOf(LocalCourse c, CourseEvaluation e) =>
+      List<AttemptRecord>.of(_progress[c.id]?.attempts[e.id] ?? const []);
+
+  int attemptsUsed(LocalCourse c, CourseEvaluation e) =>
+      _progress[c.id]?.attempts[e.id]?.length ?? 0;
+
+  /// Intentos que le quedan, o null si son ilimitados.
+  int? attemptsLeft(LocalCourse c, CourseEvaluation e) {
+    if (e.maxAttempts <= 0) return null;
+    final left = e.maxAttempts - attemptsUsed(c, e);
+    return left < 0 ? 0 : left;
+  }
+
+  /// Califica el intento, guarda el mejor resultado y la bitacora (salidas de
+  /// pantalla incluidas). La calificacion se calcula en el dispositivo.
+  EvaluationResult submitExam(
     LocalCourse c,
     CourseEvaluation e,
-    Map<String, int> answers,
-  ) {
-    var correct = 0;
-    for (final q in e.items) {
-      if (answers[q.id] == q.correctIndex) correct++;
-    }
-    final total = e.items.length;
-    final score = total == 0 ? 0 : (correct * 100 / total).round();
-    final passed = total > 0 && score >= e.passingScore;
+    ExamSession session,
+    Map<String, Object?> answers, {
+    required int startedAt,
+    int violations = 0,
+    bool auto = false,
+    List<String> log = const [],
+  }) {
+    final grade = gradeExam(session, answers);
+    final passed =
+        session.questions.isNotEmpty && grade.score >= e.passingScore;
 
     final p = _progress[c.id];
     if (p != null) {
       final best = p.evaluationScores[e.id] ?? -1;
-      if (score > best) p.evaluationScores[e.id] = score;
+      if (grade.score > best) p.evaluationScores[e.id] = grade.score;
       if (passed) p.passedEvaluationIds.add(e.id);
+      p.attempts.putIfAbsent(e.id, () => <AttemptRecord>[]).add(
+            AttemptRecord(
+              score: grade.score,
+              startedAt: startedAt,
+              endedAt: DateTime.now().millisecondsSinceEpoch,
+              violations: violations,
+              auto: auto,
+              log: log.take(25).toList(),
+            ),
+          );
+      _progressTimers.remove(c.id)?.cancel();
       notifyListeners();
       _saveProgress(c.id);
     }
     return EvaluationResult(
-      correct: correct,
-      total: total,
-      score: score,
+      correct: grade.fullyCorrect,
+      total: session.questions.length,
+      score: grade.score,
       passed: passed,
+      fractions: grade.fractions,
+      auto: auto,
+      violations: violations,
     );
   }
 
@@ -494,6 +906,13 @@ class LocalCourseStore extends ChangeNotifier {
       for (final e in c.requiredEvaluations) {
         if (!p.passedEvaluationIds.contains(e.id)) return false;
       }
+    }
+    // Las tareas requeridas deben estar calificadas con al menos el 60%.
+    for (final a in c.assignments) {
+      if (!a.required) continue;
+      final sub = mySubmission(c, a);
+      if (sub == null || !sub.isGraded || a.points <= 0) return false;
+      if ((sub.score ?? 0) < a.points * 0.6) return false;
     }
     return true;
   }
@@ -548,12 +967,90 @@ class LocalCourseStore extends ChangeNotifier {
       p.certificateIssuedAt = now;
       notifyListeners();
       await _saveProgress(c.id);
+      await _queueCertificateEmail(c);
       return folio;
     } on FirebaseException catch (e) {
       error = 'No se pudo emitir el certificado (${e.code}).';
       notifyListeners();
       return null;
     }
+  }
+
+  String get _myEmail {
+    try {
+      return FirebaseAuth.instance.currentUser?.email ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /// Escribe en la coleccion `mail` el correo con el certificado. Lo envia la
+  /// extension "Trigger Email" de Firebase (requiere plan Blaze). Si la
+  /// extension no esta instalada, el documento queda sin procesar y no pasa
+  /// nada mas. Nunca interrumpe la emision del certificado.
+  Future<void> _queueCertificateEmail(LocalCourse c) async {
+    final to = _myEmail;
+    final data = certificateDataFor(c);
+    if (to.isEmpty || data == null) return;
+    try {
+      final message = <String, dynamic>{
+        'subject': 'Tu certificado de ${c.title}',
+        'text':
+            'Felicidades ${data.studentName}. Concluiste el curso "${c.title}". '
+            'Tu folio es ${data.folio}. Puedes descargar el certificado en PDF desde la app, '
+            'en la pestana Certificado del curso.',
+        'html': '<p>Felicidades <b>${_esc(data.studentName)}</b>.</p>'
+            '<p>Concluiste el curso <b>${_esc(c.title)}</b>.</p>'
+            '<p>Folio: <b>${data.folio}</b></p>'
+            '<p>Tambien lo encuentras en la app, en la pestana Certificado del curso.</p>',
+      };
+      try {
+        final bytes = await CertificatePdf.build(data);
+        if (bytes.length < 600 * 1024) {
+          message['attachments'] = [
+            {
+              'filename': 'certificado-${data.folio}.pdf',
+              'content': base64Encode(bytes),
+              'encoding': 'base64',
+              'contentType': 'application/pdf',
+            },
+          ];
+        }
+      } catch (e) {
+        debugPrint('No se pudo adjuntar el PDF: $e');
+      }
+      await _db.collection('mail').add({
+        'to': [to],
+        'userId': _uid,
+        'message': message,
+      });
+    } catch (e) {
+      debugPrint('No se pudo encolar el correo: $e');
+    }
+  }
+
+  static String _esc(String s) => s
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;');
+
+  // ------------------------------------------------ panel del profesor
+
+  /// Alumnos inscritos en un curso con su avance. Solo profesor dueno o admin.
+  Future<List<CourseProgress>> loadRoster(LocalCourse c) async {
+    if (!canEdit(c)) return const [];
+    final q = await _db
+        .collection(enrollCol)
+        .where('courseId', isEqualTo: c.id)
+        .get();
+    final out = <CourseProgress>[];
+    for (final d in q.docs) {
+      final m = d.data();
+      final p = CourseProgress.fromMap(m);
+      if (p.userId.isEmpty) p.userId = (m['userId'] ?? '').toString();
+      out.add(p);
+    }
+    return out;
   }
 
   /// Busca un certificado por folio. Devuelve null si no existe.

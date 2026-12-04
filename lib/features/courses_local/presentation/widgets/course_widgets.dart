@@ -260,6 +260,10 @@ class CoursePanel extends StatelessWidget {
 /// Icono y nombre de cada tipo de bloque de contenido.
 IconData contentKindIcon(ContentKind k) {
   switch (k) {
+    case ContentKind.rich:
+      return Icons.article_outlined;
+    case ContentKind.question:
+      return Icons.help_outline_rounded;
     case ContentKind.text:
       return Icons.text_fields;
     case ContentKind.image:
@@ -277,6 +281,10 @@ IconData contentKindIcon(ContentKind k) {
 
 String contentKindLabel(ContentKind k) {
   switch (k) {
+    case ContentKind.rich:
+      return 'Contenido enriquecido';
+    case ContentKind.question:
+      return 'Pregunta';
     case ContentKind.text:
       return 'Texto';
     case ContentKind.image:

@@ -309,74 +309,6 @@ class _VacancyDetailPageState extends State<VacancyDetailPage> {
 
             const SizedBox(height: 20),
 
-            // Chips resumen de modalidad y apoyo
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _buildBadgeChip(Icons.category_rounded, tipo, AppTheme.nexusGreen),
-                _buildBadgeChip(Icons.monetization_on_rounded, '\$$apoyo MXN/mes', AppTheme.nexusGreenSecondary),
-                _buildBadgeChip(Icons.grade_rounded, 'GPA Mín: $gpa', AppTheme.nexusGreen),
-                if (ingles) _buildBadgeChip(Icons.translate_rounded, 'Inglés Requerido', AppTheme.nexusGreenSecondary),
-              ],
-            ),
-
-            const SizedBox(height: 24),
-
-            // Tarjeta con Mapa Interactivo de la Ubicación y tiempo desde TESOEM
-            VacancyLocationMapWidget(
-              locationName: ubicacion,
-              distanceKm: distanceKm,
-              commuteMinutes: commuteMinutes,
-              transportTip: transportTip,
-              locationCoordinates: LatLng(
-                (v['lat'] ?? 19.3621).toDouble(),
-                (v['lng'] ?? -98.9806).toDouble(),
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            // Sección Descripción
-            Text('Descripción del Puesto', style: GoogleFonts.outfit(fontSize: 17, fontWeight: FontWeight.bold, color: mainText)),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(16),
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: cardBackground,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: borderColor),
-              ),
-              child: Text(
-                v['descripcion'] ?? 'Sin descripción disponible.',
-                style: GoogleFonts.inter(fontSize: 13.5, height: 1.5, color: mutedText),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Sección Requisitos
-            Text('Habilidades y Requisitos', style: GoogleFonts.outfit(fontSize: 17, fontWeight: FontWeight.bold, color: mainText)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: requisitos.map((req) {
-                return Chip(
-                  avatar: const Icon(Icons.check_circle_rounded, size: 16, color: AppTheme.accentColor),
-                  label: Text(req, style: GoogleFonts.inter(fontSize: 12, color: mainText)),
-                  backgroundColor: cardBackground,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: borderColor),
-                  ),
-                );
-              }).toList(),
-            ),
-
-            const SizedBox(height: 36),
-
             // Botón Acción de Postulación / Cancelar Postulación
             if (_hasApplied)
               Column(
@@ -439,6 +371,79 @@ class _VacancyDetailPageState extends State<VacancyDetailPage> {
                   ),
                 ),
               ),
+
+
+            const SizedBox(height: 24),
+
+            // Chips resumen de modalidad y apoyo
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _buildBadgeChip(Icons.category_rounded, tipo, AppTheme.nexusGreen),
+                _buildBadgeChip(Icons.monetization_on_rounded, '\$$apoyo MXN/mes', AppTheme.nexusGreenSecondary),
+                _buildBadgeChip(Icons.grade_rounded, 'GPA Mín: $gpa', AppTheme.nexusGreen),
+                if (ingles) _buildBadgeChip(Icons.translate_rounded, 'Inglés Requerido', AppTheme.nexusGreenSecondary),
+              ],
+            ),
+
+            const SizedBox(height: 24),
+
+
+            // Sección Descripción
+            Text('Descripción del Puesto', style: GoogleFonts.outfit(fontSize: 17, fontWeight: FontWeight.bold, color: mainText)),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(16),
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: AppTheme.nexusGreenLight.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppTheme.nexusGreenLight.withValues(alpha: 0.55)),
+              ),
+              child: Text(
+                v['descripcion'] ?? 'Sin descripción disponible.',
+                style: GoogleFonts.inter(fontSize: 13.5, height: 1.5, color: mutedText),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // Sección Requisitos
+            Text('Habilidades y Requisitos', style: GoogleFonts.outfit(fontSize: 17, fontWeight: FontWeight.bold, color: mainText)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: requisitos.map((req) {
+                return Chip(
+                  avatar: const Icon(Icons.check_circle_rounded, size: 16, color: AppTheme.accentColor),
+                  label: Text(req, style: GoogleFonts.inter(fontSize: 12, color: mainText)),
+                  backgroundColor: cardBackground,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(color: borderColor),
+                  ),
+                );
+              }).toList(),
+            ),
+
+            const SizedBox(height: 36),
+
+
+            // Tarjeta con Mapa Interactivo de la Ubicación y tiempo desde TESOEM
+            VacancyLocationMapWidget(
+              locationName: ubicacion,
+              distanceKm: distanceKm,
+              commuteMinutes: commuteMinutes,
+              transportTip: transportTip,
+              locationCoordinates: LatLng(
+                (v['lat'] ?? 19.3621).toDouble(),
+                (v['lng'] ?? -98.9806).toDouble(),
+              ),
+            ),
+
+            const SizedBox(height: 24),
 
               const SizedBox(height: 20),
               ],

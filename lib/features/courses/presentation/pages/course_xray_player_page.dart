@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 import 'package:red_teso/core/theme/app_theme.dart';
 import 'package:red_teso/features/courses/domain/models/course_model.dart';
 import 'package:red_teso/features/courses/presentation/widgets/course_quote_modal.dart';
+import 'package:red_teso/features/courses/presentation/widgets/ethical_hacking_reel_scene.dart';
 import 'package:red_teso/features/company/presentation/pages/student_detail_view_page.dart';
 
 /// Reproductor de Video Interactivo con interfaz X-Ray estilo Apple TV+
@@ -27,6 +28,7 @@ class _CourseXRayPlayerPageState extends State<CourseXRayPlayerPage> {
   bool _isInitialized = false;
   bool _isPlaying = true;
   bool _showXRay = true;
+  bool _showEthicalHackingScene = false;
 
   @override
   void initState() {
@@ -37,7 +39,12 @@ class _CourseXRayPlayerPageState extends State<CourseXRayPlayerPage> {
   Future<void> _initializeVideo() async {
     final videoPathOrUrl = widget.course.clips.isNotEmpty
         ? widget.course.clips.first.videoUrl
-        : 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
+        : '';
+
+    if (videoPathOrUrl.trim().isEmpty) {
+      if (mounted) setState(() => _showEthicalHackingScene = true);
+      return;
+    }
 
     try {
       if (videoPathOrUrl.startsWith('http://') || videoPathOrUrl.startsWith('https://')) {
@@ -45,9 +52,8 @@ class _CourseXRayPlayerPageState extends State<CourseXRayPlayerPage> {
       } else if (!kIsWeb && videoPathOrUrl.isNotEmpty && File(videoPathOrUrl).existsSync()) {
         _videoController = VideoPlayerController.file(File(videoPathOrUrl));
       } else {
-        _videoController = VideoPlayerController.networkUrl(
-          Uri.parse('https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4'),
-        );
+        if (mounted) setState(() => _showEthicalHackingScene = true);
+        return;
       }
 
       await _videoController!.initialize();
@@ -62,6 +68,9 @@ class _CourseXRayPlayerPageState extends State<CourseXRayPlayerPage> {
       }
     } catch (e) {
       debugPrint('Error al inicializar el reproductor de video: $e');
+      await _videoController?.dispose();
+      _videoController = null;
+      if (mounted) setState(() => _showEthicalHackingScene = true);
     }
   }
 
@@ -142,10 +151,12 @@ class _CourseXRayPlayerPageState extends State<CourseXRayPlayerPage> {
                             ),
                           ),
                         )
-                      : _buildFallbackBanner(),
+                      : _showEthicalHackingScene
+                          ? EthicalHackingReelScene(title: widget.course.title)
+                          : _buildFallbackBanner(),
 
                   // Overlay oscuro de reproducción
-                  Container(
+                  if (!_showEthicalHackingScene) Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
@@ -159,7 +170,7 @@ class _CourseXRayPlayerPageState extends State<CourseXRayPlayerPage> {
                   ),
 
                   // Botón central Play/Pause interactivo
-                  GestureDetector(
+                  if (!_showEthicalHackingScene) GestureDetector(
                     onTap: () {
                       if (_videoController != null && _isInitialized) {
                         setState(() {

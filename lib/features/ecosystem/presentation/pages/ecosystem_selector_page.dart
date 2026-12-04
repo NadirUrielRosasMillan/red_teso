@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:red_teso/features/auth/presentation/providers/auth_provider.dart';
-import 'package:red_teso/features/courses/presentation/pages/course_catalog_page.dart';
 import 'package:red_teso/features/student/presentation/pages/student_dashboard_page.dart';
 import 'package:red_teso/features/courses_local/presentation/local_courses_pages.dart';
 import 'package:red_teso/features/company/presentation/pages/company_dashboard_page.dart';
@@ -77,6 +76,11 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
 
   void _openExperience(_Experience experience, UserType userType) {
     if (!experience.available) return;
+    if (experience.id == 'talento' &&
+        userType != UserType.alumno &&
+        userType != UserType.empresa) {
+      return;
+    }
 
     final Widget destination;
     if (experience.id == 'talento') {
@@ -84,11 +88,8 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
           ? const CompanyDashboardPage()
           : const StudentDashboardPage();
     } else if (experience.id == 'aprende') {
-      if (userType == UserType.profesor || userType == UserType.alumno) {
-        destination = const LearningHubPage();
-      } else {
-        destination = const CourseCatalogPage();
-      }
+      // Cada rol ve su propia vista dentro de AGORA Aprende (incluida la empresa).
+      destination = const LearningHubPage();
     } else if (experience.id == 'impulsa') {
       destination = const AgoraImpulsaPage();
     } else {
@@ -104,7 +105,10 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
     if (userType == UserType.empresa) {
       return _experiences.where((item) => item.id != 'impulsa').toList();
     }
-    if (userType == UserType.alumno || userType == UserType.profesor) {
+    if (userType == UserType.profesor) {
+      return _experiences.where((item) => item.id != 'talento').toList();
+    }
+    if (userType == UserType.alumno) {
       return _experiences;
     }
     return [];

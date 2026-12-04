@@ -410,7 +410,7 @@ class CoursePreviewPage extends StatelessWidget {
 
   List<Widget> _modulesSection() {
     final store = LocalCourseStore.instance;
-    final canMark = studentMode && store.isEnrolled(course);
+    final tracking = studentMode && store.isEnrolled(course);
     return [
       const CourseSectionTitle('Contenido del curso'),
       if (course.modules.isEmpty)
@@ -440,18 +440,33 @@ class CoursePreviewPage extends StatelessWidget {
                     color: CoursesColors.ink,
                   ),
                 ),
-                subtitle: Text(
-                  canMark
-                      ? '${m.lessons.where((l) => store.isLessonDone(course, l.id)).length} de ${m.lessons.length} lecciones'
-                      : '${m.lessons.length} lecciones',
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tracking
+                          ? '${store.completedInModule(course, m)} de ${m.lessons.length} lecciones'
+                          : '${m.lessons.length} lecciones',
+                    ),
+                    if (tracking) ...[
+                      const SizedBox(height: 6),
+                      CourseProgressBar(
+                        value: store.percentInModule(course, m) / 100,
+                      ),
+                    ],
+                  ],
                 ),
                 children: [
                   for (final l in m.lessons)
                     ListTile(
                       dense: true,
                       leading: Icon(
-                        Icons.play_circle_outline,
-                        color: store.isLessonDone(course, l.id) && canMark
+                        tracking && store.isLessonDone(course, l.id)
+                            ? Icons.check_circle_rounded
+                            : (tracking && !store.isLessonUnlocked(course, l)
+                                ? Icons.lock_outline
+                                : Icons.play_circle_outline),
+                        color: tracking && store.isLessonDone(course, l.id)
                             ? CoursesColors.green600
                             : CoursesColors.gray400,
                       ),
@@ -459,22 +474,8 @@ class CoursePreviewPage extends StatelessWidget {
                       subtitle: Text(
                         '${l.duration} - ${l.blocks.length} elementos',
                       ),
-                      trailing: canMark
-                          ? IconButton(
-                              tooltip: store.isLessonDone(course, l.id)
-                                  ? 'Marcar como pendiente'
-                                  : 'Marcar como completada',
-                              icon: Icon(
-                                store.isLessonDone(course, l.id)
-                                    ? Icons.check_circle_rounded
-                                    : Icons.radio_button_unchecked,
-                                color: store.isLessonDone(course, l.id)
-                                    ? CoursesColors.green600
-                                    : CoursesColors.gray400,
-                              ),
-                              onPressed: () =>
-                                  store.toggleLesson(course, l.id),
-                            )
+                      trailing: tracking && store.isLessonDone(course, l.id)
+                          ? const CoursePill(text: 'Completada')
                           : null,
                     ),
                 ],
