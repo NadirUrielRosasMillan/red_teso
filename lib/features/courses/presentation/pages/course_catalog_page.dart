@@ -59,77 +59,113 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
     });
   }
 
+  CourseModel _mapDocToCourse(QueryDocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    final video = (data['videoUrl'] != null && data['videoUrl'].toString().isNotEmpty)
+        ? data['videoUrl'].toString()
+        : 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
+    final rawBanner = data['bannerUrl'] ?? data['coverUrl'];
+    final banner = (rawBanner != null && rawBanner.toString().isNotEmpty)
+        ? rawBanner.toString()
+        : 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800';
+
+    String formattedPrice = 'Por cotizar';
+    final rawPrice = data['price'];
+    if (rawPrice is num) {
+      formattedPrice = rawPrice == 0
+          ? 'Gratis'
+          : '\$${rawPrice.toStringAsFixed(0)} ${data['currency'] ?? 'MXN'}';
+    } else if (rawPrice != null && rawPrice.toString().trim().isNotEmpty) {
+      formattedPrice = rawPrice.toString();
+    }
+
+    final rawDesc = (data['description'] ?? '').toString().trim();
+    final rawSummary = (data['summary'] ?? '').toString().trim();
+    final description = rawDesc.isNotEmpty
+        ? rawDesc
+        : (rawSummary.isNotEmpty
+            ? rawSummary
+            : 'Programa oficial de capacitación universitaria.');
+
+    final rawRating = data['rating'];
+    final rating = (rawRating is num && rawRating > 0) ? rawRating.toDouble() : 5.0;
+
+    return CourseModel(
+      id: doc.id,
+      title: (data['title'] ?? 'Curso TESOEM').toString(),
+      category: (data['category'] ?? 'Sistemas').toString(),
+      description: description,
+      price: formattedPrice,
+      duration: (data['duration'] ?? '40 Horas').toString(),
+      level: (data['level'] ?? 'Avanzado').toString(),
+      bannerUrl: banner,
+      rating: rating,
+      featuredStudents: [],
+      clips: [
+        CourseClip(
+          id: 'clip_${doc.id}',
+          title: 'Demo de ${data['title'] ?? 'Curso'}',
+          subtitle: description,
+          videoUrl: video,
+          thumbnailUrl: banner,
+          courseId: doc.id,
+          courseTitle: (data['title'] ?? 'Curso TESOEM').toString(),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('courses').snapshots(),
-      builder: (context, snapshot) {
-        // ====== DIAGNÓSTICO ======
-        debugPrint('=== CURSOS STREAM ===');
-        debugPrint('Estado: ${snapshot.connectionState}');
-        debugPrint('hasData: ${snapshot.hasData}');
-        debugPrint('hasError: ${snapshot.hasError}');
-        debugPrint('Error: ${snapshot.error}');
-        debugPrint('Docs recibidos: ${snapshot.data?.docs.length ?? 0}');
-        debugPrint('=======================');
-        // =========================
+      stream: FirebaseFirestore.instance.collection('learning_courses').snapshots(),
+      builder: (context, learningSnapshot) {
+        return StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance.collection('courses').snapshots(),
+          builder: (context, snapshot) {
+            List<CourseModel> allCourses = [];
+            final seenIds = <String>{};
 
-        List<CourseModel> allCourses = [];
+            // 1. Cursos creados por el profesor en NEXUS Aprende (learning_courses)
+            if (learningSnapshot.hasData && learningSnapshot.data!.docs.isNotEmpty) {
+              for (final doc in learningSnapshot.data!.docs) {
+                final data = doc.data() as Map<String, dynamic>;
+                final isPublished = data['published'] != false;
+                if (isPublished && seenIds.add(doc.id)) {
+                  allCourses.add(_mapDocToCourse(doc));
+                }
+              }
+            }
 
-        if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
-          allCourses = snapshot.data!.docs.map((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-            final video = (data['videoUrl'] ?? '').toString();
-            final banner = (data['bannerUrl'] != null && data['bannerUrl'].toString().isNotEmpty)
-                ? data['bannerUrl'].toString()
-                : 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800';
+            // 2. Cursos corporativos en la colección 'courses'
+            if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
+              for (final doc in snapshot.data!.docs) {
+                if (seenIds.add(doc.id)) {
+                  allCourses.add(_mapDocToCourse(doc));
+                }
+              }
+            }
 
-            return CourseModel(
-              id: doc.id,
-              title: data['title'] ?? 'Curso TESOEM',
-              category: data['category'] ?? 'Sistemas',
-              description: data['description'] ?? 'Programa oficial de capacitación universitaria.',
-              price: data['price'] ?? 'Por cotizar',
-              duration: data['duration'] ?? '40 Horas',
-              level: data['level'] ?? 'Avanzado',
-              bannerUrl: banner,
-              rating: 5.0,
-              featuredStudents: [],
-              clips: [
-                CourseClip(
-                  id: 'clip_${doc.id}',
-                  title: 'Demo de ${data['title'] ?? 'Curso'}',
-                  subtitle: data['description'] ?? 'Muestra ejecutiva del programa académico.',
-                  videoUrl: video,
-                  thumbnailUrl: banner,
-                  courseId: doc.id,
-                  courseTitle: data['title'] ?? 'Curso TESOEM',
-                ),
-              ],
-            );
-          }).toList();
-        }
+            // Si Firestore viene vacío o no tiene cursos, usar MockCoursesData como respaldo
+            if (allCourses.isEmpty) {
+              allCourses = List.from(MockCoursesData.sampleCourses);
+            }
 
-        // Si Firestore viene vacío o no tiene cursos, usar MockCoursesData como respaldo
-        if (allCourses.isEmpty) {
-          allCourses = List.from(MockCoursesData.sampleCourses);
-        }
+            debugPrint('>>> allCourses.length: ${allCourses.length}');
 
-        debugPrint('>>> allCourses.length: ${allCourses.length}');
+            final filteredCourses = allCourses.where((course) {
+              final matchesSearch = _searchQuery.isEmpty ||
+                  course.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+                  course.description.toLowerCase().contains(_searchQuery.toLowerCase());
 
-        final filteredCourses = allCourses.where((course) {
-          final matchesSearch = _searchQuery.isEmpty ||
-              course.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-              course.description.toLowerCase().contains(_searchQuery.toLowerCase());
+              final matchesCategory = _selectedCategory == 'Todos' ||
+                  course.category.toLowerCase().contains(_selectedCategory.toLowerCase());
 
-          final matchesCategory = _selectedCategory == 'Todos' ||
-              course.category.toLowerCase().contains(_selectedCategory.toLowerCase());
+              final matchesLevel = _selectedLevel == 'Todos' ||
+                  course.level.toLowerCase().contains(_selectedLevel.toLowerCase());
 
-          final matchesLevel = _selectedLevel == 'Todos' ||
-              course.level.toLowerCase().contains(_selectedLevel.toLowerCase());
-
-          return matchesSearch && matchesCategory && matchesLevel;
-        }).toList();
+              return matchesSearch && matchesCategory && matchesLevel;
+            }).toList();
 
         return Scaffold(
           backgroundColor: Colors.white,
@@ -148,31 +184,41 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
             ),
             actions: [
               Padding(
-                padding: const EdgeInsets.only(right: 16),
+                padding: const EdgeInsets.only(right: 12.0),
                 child: Center(
-                  child: FilledButton.icon(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => CourseClipsFeedPage(courses: allCourses),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => CourseClipsFeedPage(courses: allCourses),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: AppTheme.surfaceLight,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppTheme.borderLight),
                       ),
-                    ),
-                    icon: const Icon(Icons.movie_filter_rounded, size: 18),
-                    label: Text(
-                      'Clips',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.2,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.movie_filter_rounded, size: 16, color: AppTheme.primaryTurquoise),
+                          const SizedBox(width: 6),
+                          Text(
+                            'CLIPS 🎬',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.primaryTurquoise,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppTheme.nexusGreenLight,
-                      foregroundColor: AppTheme.nexusGreen,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                      side: BorderSide(color: AppTheme.nexusGreen.withValues(alpha: 0.22)),
                     ),
                   ),
                 ),
@@ -317,7 +363,7 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
                               backgroundColor: AppTheme.bgWhite,
                               selectedColor: AppTheme.nexusGreenLight,
                               side: BorderSide(color: isSelected ? AppTheme.nexusGreen : AppTheme.borderLight),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                               labelStyle: GoogleFonts.plusJakartaSans(
                                 color: isSelected ? Colors.black : AppTheme.textPrimaryLight,
                                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
@@ -354,7 +400,7 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
                                   selectedColor: AppTheme.nexusGreenLight,
                                   checkmarkColor: Colors.black,
                                   side: BorderSide(color: isSelected ? AppTheme.nexusGreen : AppTheme.borderLight),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                   labelStyle: GoogleFonts.plusJakartaSans(
                                     color: isSelected ? Colors.black : AppTheme.textPrimaryLight,
                                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
@@ -404,14 +450,12 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
                           const SizedBox(height: 20),
                           ElevatedButton.icon(
                             onPressed: _clearFilters,
-                            icon: const Icon(Icons.refresh_rounded, size: 18),
-                            label: Text('Limpiar búsqueda', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600)),
+                            icon: const Icon(Icons.refresh_rounded, size: 18, color: Colors.black),
+                            label: Text('Limpiar Búsqueda', style: GoogleFonts.plusJakartaSans(color: Colors.black, fontWeight: FontWeight.w600)),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppTheme.nexusGreenLight,
-                              foregroundColor: AppTheme.nexusGreen,
-                              elevation: 0,
-                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                              foregroundColor: Colors.black,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                             ),
                           ),
                         ],
@@ -466,6 +510,8 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
             ],
           ),
         );
+      },
+    );
       },
     );
   }
@@ -658,7 +704,7 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
                               ),
                               child: Text(
                                 'Cotizar',
-                                style: GoogleFonts.plusJakartaSans(color: AppTheme.nexusGreen, fontSize: 11, fontWeight: FontWeight.bold),
+                                style: GoogleFonts.plusJakartaSans(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold),
                               ),
                             ),
                           ),

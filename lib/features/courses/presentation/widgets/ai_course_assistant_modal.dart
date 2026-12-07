@@ -149,20 +149,42 @@ class _AiCourseAssistantModalState extends State<AiCourseAssistantModal>
         courses: coursesMap,
       );
 
-      final matchedFromGemini = widget.courses
-          .where((c) => geminiRes.recommendedIds.contains(c.id))
-          .toList();
+      if (geminiRes.isGenerative) {
+        final matchedFromGemini = widget.courses
+            .where((c) => geminiRes.recommendedIds.contains(c.id))
+            .toList();
+
+        if (mounted) {
+          setState(() {
+            _isAnalyzing = false;
+            _chatMessages.add(
+              CourseChatMessage(
+                text: geminiRes.explanation,
+                isUser: false,
+                courseCards: matchedFromGemini,
+              ),
+            );
+          });
+          _scrollToBottom();
+        }
+        return;
+      }
+    }
+
+    if (isGreeting || isWhoAreYou || isThanks) {
+      String response = '';
+      if (isGreeting) {
+        response = '¡Hola! 👋 Soy tu Asesor Virtual de Cursos TESOEM. ¿En qué área o tecnología te gustaría consultar capacitaciones hoy?';
+      } else if (isWhoAreYou) {
+        response = '🤖 ¡Hola! Soy el Asistente IA de Cursos TESOEM.\n\nPuedo analizar la oferta de capacitaciones corporativas y recomendarte diplomados o certificaciones en Cloud, IA, Ciberseguridad o Desarrollo Móvil.\n\n¡Prueba preguntando "Quiero un curso de Ciberseguridad"!';
+      } else {
+        response = '¡Un placer atenderte! 😊 Si deseas cotizar o consultar información de algún curso, estoy a tus órdenes.';
+      }
 
       if (mounted) {
         setState(() {
           _isAnalyzing = false;
-          _chatMessages.add(
-            CourseChatMessage(
-              text: geminiRes.explanation,
-              isUser: false,
-              courseCards: matchedFromGemini,
-            ),
-          );
+          _chatMessages.add(CourseChatMessage(text: response, isUser: false));
         });
         _scrollToBottom();
       }
