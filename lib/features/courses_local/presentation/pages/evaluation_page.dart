@@ -254,8 +254,8 @@ class _EvaluationPageState extends State<EvaluationPage> {
     return CoursePill(
       text: text,
       icon: icon,
-      background: strong ? CoursesColors.green200 : CoursesColors.gray100,
-      foreground: strong ? CoursesColors.green900 : CoursesColors.gray700,
+      background: strong ? CoursesColors.wine200 : CoursesColors.gray100,
+      foreground: strong ? CoursesColors.wine900 : CoursesColors.gray700,
     );
   }
 
@@ -365,11 +365,11 @@ class _EvaluationPageState extends State<EvaluationPage> {
                         dense: true,
                         leading: CircleAvatar(
                           radius: 16,
-                          backgroundColor: CoursesColors.green100,
+                          backgroundColor: CoursesColors.wine100,
                           child: Text(
                             '${i + 1}',
                             style: const TextStyle(
-                              color: CoursesColors.green800,
+                              color: CoursesColors.wine800,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -422,7 +422,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(Icons.shield_outlined,
-              size: 18, color: CoursesColors.green700),
+              size: 18, color: CoursesColors.wine700),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -485,9 +485,9 @@ class _EvaluationPageState extends State<EvaluationPage> {
               text: _mmss(_remaining),
               icon: Icons.timer_outlined,
               background:
-                  _remaining < 60 ? CoursesColors.ink : CoursesColors.green100,
+                  _remaining < 60 ? CoursesColors.ink : CoursesColors.wine100,
               foreground:
-                  _remaining < 60 ? CoursesColors.white : CoursesColors.green900,
+                  _remaining < 60 ? CoursesColors.white : CoursesColors.wine900,
             ),
           ],
           if (_e.proctored) ...[
@@ -496,10 +496,10 @@ class _EvaluationPageState extends State<EvaluationPage> {
               text: 'Salidas $_violations/${_e.maxViolations}',
               icon: Icons.shield_outlined,
               background: _violations == 0
-                  ? CoursesColors.green100
+                  ? CoursesColors.wine100
                   : CoursesColors.gray100,
               foreground: _violations == 0
-                  ? CoursesColors.green900
+                  ? CoursesColors.wine900
                   : CoursesColors.ink,
             ),
           ],
@@ -536,7 +536,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: isAnswered(s.questions[i], _answers[s.questions[i].id])
-                              ? CoursesColors.green600
+                              ? CoursesColors.wine600
                               : CoursesColors.white,
                           shape: BoxShape.circle,
                           border: Border.all(
@@ -676,7 +676,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
                       fontSize: 56,
                       fontWeight: FontWeight.w800,
                       color: r.passed
-                          ? CoursesColors.green600
+                          ? CoursesColors.wine600
                           : CoursesColors.gray700,
                     ),
                   ),
@@ -687,7 +687,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
                         ? Icons.check_circle_rounded
                         : Icons.info_outline,
                     background:
-                        r.passed ? CoursesColors.green600 : CoursesColors.gray100,
+                        r.passed ? CoursesColors.wine600 : CoursesColors.gray100,
                     foreground:
                         r.passed ? CoursesColors.white : CoursesColors.gray700,
                   ),
@@ -780,8 +780,8 @@ class _EvaluationPageState extends State<EvaluationPage> {
               CoursePill(
                 text: '$label - $earnedText/${q.points}',
                 icon: ok ? Icons.check_circle_rounded : Icons.cancel_outlined,
-                background: ok ? CoursesColors.green100 : CoursesColors.gray100,
-                foreground: ok ? CoursesColors.green800 : CoursesColors.gray700,
+                background: ok ? CoursesColors.wine100 : CoursesColors.gray100,
+                foreground: ok ? CoursesColors.wine800 : CoursesColors.gray700,
               ),
             ],
           ),

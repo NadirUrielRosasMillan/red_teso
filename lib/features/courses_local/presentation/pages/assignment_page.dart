@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 
 import '../../data/learning_storage.dart';
 import '../../data/local_course_store.dart';
@@ -132,7 +133,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
                         expand: true,
                         onPressed: () => Navigator.push(
                           context,
-                          MaterialPageRoute(
+                          NexusPageRoute(
                             builder: (_) => SubmissionsPage(
                               course: _course,
                               assignment: _a,
@@ -241,7 +242,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
                 style: const TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
-                  color: CoursesColors.green700,
+                  color: CoursesColors.wine700,
                 ),
               ),
             if (sub.isGraded && _a.rubric.isNotEmpty) ...[
@@ -271,7 +272,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: CoursesColors.green50,
+                  color: CoursesColors.wine50,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -352,7 +353,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
                 dense: true,
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.attach_file,
-                    color: CoursesColors.green700),
+                    color: CoursesColors.wine700),
                 title: Text(_files[i].name),
                 onTap: () => openLink(context, _files[i].url),
                 trailing: IconButton(

@@ -52,7 +52,7 @@ class AssignmentStatusPill extends StatelessWidget {
         return CoursePill(
           text: 'Calificada: ${fmtScore(sub.score ?? 0)}/${assignment.points}',
           icon: Icons.check_circle_rounded,
-          background: CoursesColors.green600,
+          background: CoursesColors.wine600,
           foreground: CoursesColors.white,
         );
       case 'returned':
@@ -66,8 +66,8 @@ class AssignmentStatusPill extends StatelessWidget {
         return CoursePill(
           text: sub.late ? 'Entregada con retraso' : 'Entregada',
           icon: Icons.task_alt_rounded,
-          background: CoursesColors.green100,
-          foreground: CoursesColors.green800,
+          background: CoursesColors.wine100,
+          foreground: CoursesColors.wine800,
         );
     }
   }

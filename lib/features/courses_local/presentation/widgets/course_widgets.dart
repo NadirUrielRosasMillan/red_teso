@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import '../../models/local_course.dart';
 import '../theme/courses_theme.dart';
+import 'nexus_motion.dart';
 
 /// Etiqueta redondeada pequena.
 class CoursePill extends StatelessWidget {
   const CoursePill({
     super.key,
     required this.text,
-    this.background = CoursesColors.green100,
-    this.foreground = CoursesColors.green800,
+    this.background = CoursesColors.wine100,
+    this.foreground = CoursesColors.wine800,
     this.icon,
   });
 
@@ -74,17 +75,51 @@ class CourseProgressBar extends StatelessWidget {
           ),
           const SizedBox(height: 6),
         ],
-        ClipRRect(
+        _AnimatedBar(value: v),
+      ],
+    );
+  }
+}
+
+class _AnimatedBar extends StatelessWidget {
+  const _AnimatedBar({required this.value});
+
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: value),
+      duration: nexusReduceMotion(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 1100),
+      curve: NexusCurves.out,
+      builder: (context, v, _) => Container(
+        height: 8,
+        decoration: BoxDecoration(
+          color: CoursesColors.wine100,
           borderRadius: BorderRadius.circular(8),
-          child: LinearProgressIndicator(
-            value: v,
-            minHeight: 8,
-            backgroundColor: CoursesColors.green100,
-            valueColor:
-                const AlwaysStoppedAnimation<Color>(CoursesColors.green600),
+        ),
+        alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(
+          widthFactor: v.clamp(0.0, 1.0),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              gradient: const LinearGradient(
+                colors: [CoursesColors.wine800, CoursesColors.wine500],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: CoursesColors.wine600.withValues(alpha: 0.35),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -101,8 +136,8 @@ class CertificateBadge extends StatelessWidget {
     return CoursePill(
       text: 'Con certificado',
       icon: Icons.workspace_premium_rounded,
-      background: onDark ? CoursesColors.white : CoursesColors.green100,
-      foreground: CoursesColors.green800,
+      background: onDark ? CoursesColors.white : CoursesColors.wine100,
+      foreground: CoursesColors.wine800,
     );
   }
 }
@@ -134,14 +169,14 @@ class CertificateStatusChip extends StatelessWidget {
         return const CoursePill(
           text: 'Certificado disponible',
           icon: Icons.verified_outlined,
-          background: CoursesColors.green200,
-          foreground: CoursesColors.green900,
+          background: CoursesColors.wine200,
+          foreground: CoursesColors.wine900,
         );
       case CertificateState.issued:
         return const CoursePill(
           text: 'Certificado obtenido',
           icon: Icons.verified_rounded,
-          background: CoursesColors.green600,
+          background: CoursesColors.wine600,
           foreground: CoursesColors.white,
         );
     }
@@ -149,7 +184,7 @@ class CertificateStatusChip extends StatelessWidget {
 }
 
 /// Portada del curso. Con coverUrl muestra la imagen; si esta vacia o falla,
-/// genera un degradado verde o gris segun la categoria.
+/// genera un degradado guinda o gris segun la categoria.
 class CourseCover extends StatelessWidget {
   const CourseCover({super.key, required this.course, this.height});
 
@@ -157,10 +192,10 @@ class CourseCover extends StatelessWidget {
   final double? height;
 
   static const List<List<Color>> _gradients = [
-    [CoursesColors.green900, CoursesColors.green600],
-    [CoursesColors.green800, CoursesColors.green500],
-    [Color(0xFF1F2933), CoursesColors.green700],
-    [CoursesColors.gray700, CoursesColors.green600],
+    [CoursesColors.wine900, CoursesColors.wine600],
+    [CoursesColors.wine800, CoursesColors.wine500],
+    [Color(0xFF232023), CoursesColors.wine700],
+    [CoursesColors.gray700, CoursesColors.wine600],
   ];
 
   List<Color> get _colors {
@@ -180,15 +215,47 @@ class CourseCover extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
       ),
-      child: const Center(
-        child: Icon(
-          Icons.school_rounded,
-          size: 64,
-          color: CoursesColors.green200,
-        ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned(
+            right: -40,
+            top: -40,
+            child: _ring(160),
+          ),
+          Positioned(
+            right: -10,
+            top: -10,
+            child: _ring(100),
+          ),
+          Positioned(
+            left: -30,
+            bottom: -50,
+            child: _ring(140),
+          ),
+          const Center(
+            child: Icon(
+              Icons.school_rounded,
+              size: 58,
+              color: CoursesColors.wine200,
+            ),
+          ),
+        ],
       ),
     );
   }
+
+  Widget _ring(double size) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: CoursesColors.white.withValues(alpha: 0.1),
+            width: 1.2,
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -217,14 +284,34 @@ class CourseSectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 22, bottom: 10),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w800,
-          color: CoursesColors.ink,
-        ),
+      padding: const EdgeInsets.only(top: 24, bottom: 12),
+      child: Row(
+        children: [
+          Container(
+            width: 4,
+            height: 20,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(4),
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [CoursesColors.wine500, CoursesColors.wine800],
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: CoursesColors.ink,
+                letterSpacing: -0.2,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -249,8 +336,9 @@ class CoursePanel extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: CoursesColors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: CoursesColors.line),
+        boxShadow: CoursesColors.depth(0.12),
       ),
       child: child,
     );
@@ -334,7 +422,7 @@ class CourseErrorBanner extends StatelessWidget {
   }
 }
 
-/// Boton principal con degradado verde y sombra suave.
+/// Boton principal con degradado guinda, sombra profunda y rebote al tocar.
 class CoursePrimaryButton extends StatelessWidget {
   const CoursePrimaryButton({
     super.key,
@@ -361,21 +449,22 @@ class CoursePrimaryButton extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [CoursesColors.green700, CoursesColors.green500],
+              colors: [CoursesColors.wine800, CoursesColors.wine600],
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
-                color: CoursesColors.green600.withValues(alpha: 0.28),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
+                color: CoursesColors.wine700.withValues(alpha: 0.32),
+                blurRadius: 16,
+                offset: const Offset(0, 8),
+                spreadRadius: -4,
               ),
             ],
           ),
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             onTap: onPressed,
             child: Padding(
               padding: EdgeInsets.symmetric(
@@ -409,6 +498,9 @@ class CoursePrimaryButton extends StatelessWidget {
         ),
       ),
     );
-    return expand ? SizedBox(width: double.infinity, child: button) : button;
+    final pressable = NexusPressable(scale: 0.96, haptic: true, child: button);
+    return expand
+        ? SizedBox(width: double.infinity, child: pressable)
+        : pressable;
   }
 }

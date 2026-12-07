@@ -62,7 +62,7 @@ class _InlineQuestionEditorState extends State<InlineQuestionEditor> {
             label: Text(label(v)),
             selected: selected == v,
             showCheckmark: false,
-            selectedColor: CoursesColors.green200,
+            selectedColor: CoursesColors.wine200,
             onSelected: (_) => onPick(v),
           ),
       ],

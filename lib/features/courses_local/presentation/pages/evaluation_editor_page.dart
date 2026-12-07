@@ -81,7 +81,7 @@ class _EvaluationEditorPageState extends State<EvaluationEditorPage> {
             label: Text(label(v)),
             selected: selected == v,
             showCheckmark: false,
-            selectedColor: CoursesColors.green200,
+            selectedColor: CoursesColors.wine200,
             onSelected: (_) => onPick(v),
           ),
       ],
@@ -463,7 +463,7 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
                   label: Text(en.value),
                   selected: _q.type == en.key,
                   showCheckmark: false,
-                  selectedColor: CoursesColors.green200,
+                  selectedColor: CoursesColors.wine200,
                   onSelected: (_) => _setType(en.key),
                 ),
             ],
@@ -483,7 +483,7 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
                   label: Text('$p'),
                   selected: _q.points == p,
                   showCheckmark: false,
-                  selectedColor: CoursesColors.green200,
+                  selectedColor: CoursesColors.wine200,
                   onSelected: (_) {
                     setState(() => _q.points = p);
                     widget.onChanged();
@@ -540,7 +540,7 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
                 label: Text(i == 0 ? 'Verdadero' : 'Falso'),
                 selected: _q.correctIndex == i,
                 showCheckmark: false,
-                selectedColor: CoursesColors.green200,
+                selectedColor: CoursesColors.wine200,
                 onSelected: (_) {
                   setState(() => _q.correctIndex = i);
                   widget.onChanged();
@@ -582,7 +582,7 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
                       ? Icons.check_circle_rounded
                       : Icons.radio_button_unchecked,
                   color: _q.correctIndex == i
-                      ? CoursesColors.green600
+                      ? CoursesColors.wine600
                       : CoursesColors.gray400,
                 ),
                 onPressed: () {

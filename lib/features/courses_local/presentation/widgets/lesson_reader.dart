@@ -204,14 +204,14 @@ class _NoteFieldState extends State<NoteField> {
       decoration: InputDecoration(
         hintText: widget.hint,
         filled: true,
-        fillColor: CoursesColors.green50,
+        fillColor: CoursesColors.wine50,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: CoursesColors.green200),
+          borderSide: const BorderSide(color: CoursesColors.wine200),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: CoursesColors.green200),
+          borderSide: const BorderSide(color: CoursesColors.wine200),
         ),
       ),
     );
@@ -511,9 +511,9 @@ class _LessonReaderState extends State<LessonReader>
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
-            CoursesColors.green900,
-            CoursesColors.green700,
-            CoursesColors.green600,
+            CoursesColors.wine900,
+            CoursesColors.wine700,
+            CoursesColors.wine600,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -526,7 +526,7 @@ class _LessonReaderState extends State<LessonReader>
           Text(
             where,
             style: const TextStyle(
-              color: CoursesColors.green200,
+              color: CoursesColors.wine200,
               fontSize: 12,
               fontWeight: FontWeight.w700,
               letterSpacing: 1,
@@ -546,7 +546,7 @@ class _LessonReaderState extends State<LessonReader>
             const SizedBox(height: 8),
             Text(
               l.description,
-              style: const TextStyle(color: CoursesColors.green100, height: 1.4),
+              style: const TextStyle(color: CoursesColors.wine100, height: 1.4),
             ),
           ],
           const SizedBox(height: 14),
@@ -565,7 +565,7 @@ class _LessonReaderState extends State<LessonReader>
                   text: 'Completada',
                   icon: Icons.check_circle_rounded,
                   background: CoursesColors.white,
-                  foreground: CoursesColors.green800,
+                  foreground: CoursesColors.wine800,
                 ),
             ],
           ),
@@ -584,7 +584,7 @@ class _LessonReaderState extends State<LessonReader>
             children: [
               Icon(
                 done ? Icons.check_circle_rounded : Icons.timelapse_rounded,
-                color: done ? CoursesColors.green600 : CoursesColors.green700,
+                color: done ? CoursesColors.wine600 : CoursesColors.wine700,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -600,7 +600,7 @@ class _LessonReaderState extends State<LessonReader>
                 '${(overall * 100).round()}%',
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
-                  color: CoursesColors.green700,
+                  color: CoursesColors.wine700,
                 ),
               ),
             ],
@@ -620,18 +620,18 @@ class _LessonReaderState extends State<LessonReader>
                         ? Icons.check_circle_rounded
                         : Icons.hourglass_empty_rounded,
                     background:
-                        b.done ? CoursesColors.green100 : CoursesColors.gray100,
+                        b.done ? CoursesColors.wine100 : CoursesColors.gray100,
                     foreground:
-                        b.done ? CoursesColors.green800 : CoursesColors.gray700,
+                        b.done ? CoursesColors.wine800 : CoursesColors.gray700,
                   ),
                 CoursePill(
                   text:
                       'Tiempo ${_fmt(s.seconds > s.minSeconds ? s.minSeconds : s.seconds)} de ${_fmt(s.minSeconds)}',
                   icon: Icons.timer_outlined,
                   background:
-                      s.timeDone ? CoursesColors.green100 : CoursesColors.gray100,
+                      s.timeDone ? CoursesColors.wine100 : CoursesColors.gray100,
                   foreground:
-                      s.timeDone ? CoursesColors.green800 : CoursesColors.gray700,
+                      s.timeDone ? CoursesColors.wine800 : CoursesColors.gray700,
                 ),
               ],
             ),
@@ -662,7 +662,7 @@ class _LessonReaderState extends State<LessonReader>
           shape: const Border(),
           collapsedShape: const Border(),
           leading: const Icon(Icons.edit_note_rounded,
-              color: CoursesColors.green700),
+              color: CoursesColors.wine700),
           title: const Text(
             'Mis apuntes',
             style: TextStyle(fontWeight: FontWeight.w700),

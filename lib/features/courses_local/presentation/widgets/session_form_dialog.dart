@@ -139,7 +139,7 @@ class _SessionFormState extends State<_SessionForm> {
       label: Text(value),
       selected: selected,
       showCheckmark: false,
-      selectedColor: CoursesColors.green200,
+      selectedColor: CoursesColors.wine200,
       onSelected: (_) => setState(() => _mode = value),
     );
   }

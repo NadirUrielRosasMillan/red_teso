@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 import '../../data/local_course_store.dart';
 import '../../models/local_course.dart';
 import '../local_courses_pages.dart';
@@ -85,7 +86,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                     icon: const Icon(Icons.videocam_outlined),
                     onPressed: () => Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      NexusPageRoute(
                         builder: (_) => LiveSessionsPage(course: _course),
                       ),
                     ),
@@ -308,12 +309,12 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
     return ListTile(
       dense: true,
       selected: selected?.id == l.id,
-      selectedTileColor: CoursesColors.green50,
+      selectedTileColor: CoursesColors.wine50,
       leading: Icon(
         done
             ? Icons.check_circle_rounded
             : (locked ? Icons.lock_outline : Icons.play_circle_outline),
-        color: done ? CoursesColors.green600 : CoursesColors.gray400,
+        color: done ? CoursesColors.wine600 : CoursesColors.gray400,
       ),
       title: Text(l.title),
       subtitle: Text(
@@ -333,7 +334,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.school_outlined,
-                size: 60, color: CoursesColors.green500),
+                size: 60, color: CoursesColors.wine500),
             const SizedBox(height: 16),
             Text(
               _course.title,
@@ -361,7 +362,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
               const Text(
                 'Selecciona una leccion del esquema para comenzar.',
                 style: TextStyle(
-                  color: CoursesColors.green700,
+                  color: CoursesColors.wine700,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -397,7 +398,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.edit_note_rounded, color: CoursesColors.green700),
+                  Icon(Icons.edit_note_rounded, color: CoursesColors.wine700),
                   SizedBox(width: 8),
                   Text(
                     'Apuntes rapidos del curso',
@@ -491,7 +492,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 leading: const Icon(Icons.assignment_outlined,
-                    color: CoursesColors.green700),
+                    color: CoursesColors.wine700),
                 title: Text(
                   a.title,
                   style: const TextStyle(fontWeight: FontWeight.w700),
@@ -523,7 +524,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  NexusPageRoute(
                     builder: (_) =>
                         AssignmentPage(course: _course, assignment: a),
                   ),
@@ -563,7 +564,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Icon(Icons.quiz_outlined,
-                          color: CoursesColors.green700),
+                          color: CoursesColors.wine700),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -646,7 +647,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                                 store.attemptsLeft(_course, e) != 0
                             ? () => Navigator.push(
                                   context,
-                                  MaterialPageRoute(
+                                  NexusPageRoute(
                                     builder: (_) => EvaluationPage(
                                       course: _course,
                                       evaluation: e,
@@ -691,7 +692,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
         child: CoursePill(
           text: 'Aprobada ($best%)',
           icon: Icons.check_circle_rounded,
-          background: CoursesColors.green600,
+          background: CoursesColors.wine600,
           foreground: CoursesColors.white,
         ),
       );

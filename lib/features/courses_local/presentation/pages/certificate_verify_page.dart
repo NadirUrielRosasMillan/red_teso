@@ -129,7 +129,7 @@ class _CertificateVerifyPageState extends State<CertificateVerifyPage> {
           const CoursePill(
             text: 'Certificado valido',
             icon: Icons.verified_rounded,
-            background: CoursesColors.green600,
+            background: CoursesColors.wine600,
             foreground: CoursesColors.white,
           ),
           const SizedBox(height: 14),

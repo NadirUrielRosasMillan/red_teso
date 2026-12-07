@@ -26,7 +26,7 @@ class RubricTable extends StatelessWidget {
           );
       return TableRow(
         decoration: BoxDecoration(
-          color: head ? CoursesColors.green700 : CoursesColors.white,
+          color: head ? CoursesColors.wine700 : CoursesColors.white,
         ),
         children: [cell(a), cell(b), cell(c, align: TextAlign.center)],
       );
@@ -129,7 +129,7 @@ class _RubricEditorState extends State<RubricEditor> {
                 'Total: $total puntos',
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
-                  color: CoursesColors.green700,
+                  color: CoursesColors.wine700,
                 ),
               ),
             ),

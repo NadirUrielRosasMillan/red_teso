@@ -263,7 +263,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: active ? CoursesColors.green100 : null,
+              color: active ? CoursesColors.wine100 : null,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
@@ -271,7 +271,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
               size: 20,
               color: onTap == null
                   ? CoursesColors.gray400
-                  : (active ? CoursesColors.green800 : CoursesColors.gray700),
+                  : (active ? CoursesColors.wine800 : CoursesColors.gray700),
             ),
           ),
         ),
@@ -562,7 +562,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
           color: CoursesColors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: active ? CoursesColors.green600 : CoursesColors.line,
+            color: active ? CoursesColors.wine600 : CoursesColors.line,
             width: active ? 2 : 1,
           ),
         ),
@@ -686,7 +686,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
                 label: Text(en.value),
                 selected: e.hr == en.key,
                 showCheckmark: false,
-                selectedColor: CoursesColors.green200,
+                selectedColor: CoursesColors.wine200,
                 onSelected: (_) {
                   setState(() => e.hr = en.key);
                   _persist();
@@ -717,7 +717,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
                 label: Text(en.value),
                 selected: e.callout == en.key,
                 showCheckmark: false,
-                selectedColor: CoursesColors.green200,
+                selectedColor: CoursesColors.wine200,
                 onSelected: (_) {
                   setState(() => e.callout = en.key);
                   _persist();
@@ -815,14 +815,14 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
               label: const Text('Encabezado'),
               selected: e.header,
               showCheckmark: false,
-              selectedColor: CoursesColors.green200,
+              selectedColor: CoursesColors.wine200,
               onSelected: (v) => change(() => e.header = v),
             ),
             FilterChip(
               label: const Text('Filas alternadas'),
               selected: e.striped,
               showCheckmark: false,
-              selectedColor: CoursesColors.green200,
+              selectedColor: CoursesColors.wine200,
               onSelected: (v) => change(() => e.striped = v),
             ),
             small('Color del encabezado', () async {
@@ -845,7 +845,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
                         width: 150,
                         decoration: BoxDecoration(
                           color: (e.header && r == 0)
-                              ? CoursesColors.green100
+                              ? CoursesColors.wine100
                               : CoursesColors.white,
                           border: Border.all(color: CoursesColors.line),
                         ),

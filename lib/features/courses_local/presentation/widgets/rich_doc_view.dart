@@ -30,8 +30,8 @@ CalloutLook calloutLook(String kind) {
       return const CalloutLook(
         Icons.priority_high_rounded,
         'Importante',
-        CoursesColors.green800,
-        CoursesColors.green100,
+        CoursesColors.wine800,
+        CoursesColors.wine100,
       );
     case 'example':
       return const CalloutLook(
@@ -44,8 +44,8 @@ CalloutLook calloutLook(String kind) {
       return const CalloutLook(
         Icons.tips_and_updates_outlined,
         'Consejo',
-        CoursesColors.green600,
-        CoursesColors.green50,
+        CoursesColors.wine600,
+        CoursesColors.wine50,
       );
     case 'warning':
       return const CalloutLook(
@@ -58,8 +58,8 @@ CalloutLook calloutLook(String kind) {
       return const CalloutLook(
         Icons.info_outline_rounded,
         'Informacion',
-        CoursesColors.green600,
-        CoursesColors.green50,
+        CoursesColors.wine600,
+        CoursesColors.wine50,
       );
   }
 }
@@ -158,7 +158,7 @@ class RichDocView extends StatelessWidget {
         line = Container(
           height: 4,
           decoration: BoxDecoration(
-            color: CoursesColors.green600,
+            color: CoursesColors.wine600,
             borderRadius: BorderRadius.circular(2),
           ),
         );
@@ -168,7 +168,7 @@ class RichDocView extends StatelessWidget {
           child: Text(
             '\u2022   \u2022   \u2022',
             style: TextStyle(
-              color: CoursesColors.green500,
+              color: CoursesColors.wine500,
               fontSize: 18,
               letterSpacing: 4,
             ),
@@ -211,7 +211,7 @@ class RichDocView extends StatelessWidget {
           final Color bg = isHeader
               ? headColor
               : (e.striped && body.isOdd
-                  ? CoursesColors.green50
+                  ? CoursesColors.wine50
                   : CoursesColors.white);
           rows.add(
             TableRow(

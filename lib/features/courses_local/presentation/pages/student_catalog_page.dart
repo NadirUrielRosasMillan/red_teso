@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 import '../../data/local_course_store.dart';
 import '../../models/local_course.dart';
 import '../local_courses_pages.dart';
@@ -228,12 +229,12 @@ class _StudentCoursesPageState extends State<StudentCoursesPage> {
                 label: Text(entry.value),
                 selected: selected == entry.key,
                 showCheckmark: false,
-                selectedColor: CoursesColors.green200,
+                selectedColor: CoursesColors.wine200,
                 backgroundColor: CoursesColors.white,
                 side: const BorderSide(color: CoursesColors.line),
                 labelStyle: TextStyle(
                   color: selected == entry.key
-                      ? CoursesColors.green900
+                      ? CoursesColors.wine900
                       : CoursesColors.gray700,
                   fontWeight: FontWeight.w600,
                 ),
@@ -273,7 +274,7 @@ class _StudentCoursesPageState extends State<StudentCoursesPage> {
                   icon: const Icon(Icons.verified_outlined),
                   onPressed: () => Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    NexusPageRoute(
                       builder: (_) => const CertificateVerifyPage(),
                     ),
                   ),
@@ -284,7 +285,7 @@ class _StudentCoursesPageState extends State<StudentCoursesPage> {
                     icon: const Icon(Icons.school_outlined),
                     onPressed: () => Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      NexusPageRoute(
                         builder: (_) => const TeacherCoursesPage(),
                       ),
                     ),
@@ -306,7 +307,7 @@ class _StudentCoursesPageState extends State<StudentCoursesPage> {
                       CourseErrorBanner(
                         message: LocalCourseStore.instance.error!,
                       ),
-                    _hero(),
+                    _hero(all),
                     const SizedBox(height: 14),
                     Row(
                       children: [
@@ -349,62 +350,165 @@ class _StudentCoursesPageState extends State<StudentCoursesPage> {
     );
   }
 
-  Widget _hero() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            CoursesColors.green900,
-            CoursesColors.green700,
-            CoursesColors.green600,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Aprende con AGORA',
-            style: TextStyle(
-              color: CoursesColors.white,
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Busca por nombre o elige una categoria.',
-            style: TextStyle(color: CoursesColors.green100),
-          ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: _query,
-            onChanged: (_) => setState(() {}),
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: 'Buscar por titulo, descripcion o docente',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _query.text.isEmpty
-                  ? null
-                  : IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () {
-                        _query.clear();
-                        setState(() {});
-                      },
+  Widget _hero(List<LocalCourse> all) {
+    final store = LocalCourseStore.instance;
+    final published = all.where((c) => c.published).toList();
+    final mine = published.where(store.isEnrolled).length;
+    final certs = published.where((c) => c.certificate).length;
+    return NexusReveal(
+      child: NexusHeroHeader(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            NexusReveal(
+              delay: const Duration(milliseconds: 120),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: CoursesColors.white.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(
+                    color: CoursesColors.white.withValues(alpha: 0.18),
+                  ),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.auto_awesome_rounded,
+                        size: 14, color: CoursesColors.wine200),
+                    SizedBox(width: 6),
+                    Text(
+                      'NEXUS APRENDE',
+                      style: TextStyle(
+                        color: CoursesColors.wine100,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.6,
+                      ),
                     ),
-              filled: true,
-              fillColor: CoursesColors.white,
-              contentPadding: const EdgeInsets.symmetric(vertical: 14),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide.none,
+                  ],
+                ),
               ),
             ),
+            const SizedBox(height: 14),
+            const NexusReveal(
+              delay: Duration(milliseconds: 200),
+              child: NexusShineText(
+                'Aprende sin limites',
+                style: TextStyle(
+                  color: CoursesColors.white,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.8,
+                  height: 1.1,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            const NexusReveal(
+              delay: Duration(milliseconds: 280),
+              child: Text(
+                'Busca por nombre o elige una categoria.',
+                style: TextStyle(color: CoursesColors.wine100, fontSize: 15),
+              ),
+            ),
+            const SizedBox(height: 18),
+            NexusReveal(
+              delay: const Duration(milliseconds: 360),
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  _heroStat(published.length, 'cursos'),
+                  _heroStat(mine, 'inscritos'),
+                  _heroStat(certs, 'con certificado'),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            NexusReveal(
+              delay: const Duration(milliseconds: 440),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: CoursesColors.ink.withValues(alpha: 0.25),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                      spreadRadius: -6,
+                    ),
+                  ],
+                ),
+                child: TextField(
+                  controller: _query,
+                  onChanged: (_) => setState(() {}),
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: 'Buscar por titulo, descripcion o docente',
+                    prefixIcon: const Icon(Icons.search_rounded,
+                        color: CoursesColors.wine700),
+                    suffixIcon: _query.text.isEmpty
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () {
+                              _query.clear();
+                              setState(() {});
+                            },
+                          ),
+                    filled: true,
+                    fillColor: CoursesColors.white,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(
+                          color: CoursesColors.wine300, width: 2),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _heroStat(int value, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: CoursesColors.white.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: CoursesColors.white.withValues(alpha: 0.14)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          NexusCountUp(
+            value: value,
+            style: const TextStyle(
+              color: CoursesColors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(color: CoursesColors.wine100, fontSize: 12),
           ),
         ],
       ),
@@ -415,18 +519,51 @@ class _StudentCoursesPageState extends State<StudentCoursesPage> {
     final selected = _category == value;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
-        label: Text(label),
-        selected: selected,
-        showCheckmark: false,
-        selectedColor: CoursesColors.green600,
-        backgroundColor: CoursesColors.white,
-        side: const BorderSide(color: CoursesColors.line),
-        labelStyle: TextStyle(
-          color: selected ? CoursesColors.white : CoursesColors.gray700,
-          fontWeight: FontWeight.w600,
+      child: NexusPressable(
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(30),
+            onTap: () => setState(() => _category = value),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 320),
+              curve: NexusCurves.out,
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(30),
+                gradient: selected
+                    ? const LinearGradient(
+                        colors: [CoursesColors.wine800, CoursesColors.wine600],
+                      )
+                    : null,
+                color: selected ? null : CoursesColors.white,
+                border: Border.all(
+                  color: selected ? Colors.transparent : CoursesColors.line,
+                ),
+                boxShadow: selected
+                    ? [
+                        BoxShadow(
+                          color: CoursesColors.wine700.withValues(alpha: 0.3),
+                          blurRadius: 12,
+                          offset: const Offset(0, 6),
+                          spreadRadius: -3,
+                        ),
+                      ]
+                    : null,
+              ),
+              child: AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 220),
+                style: TextStyle(
+                  color: selected ? CoursesColors.white : CoursesColors.gray700,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+                child: Text(label),
+              ),
+            ),
+          ),
         ),
-        onSelected: (_) => setState(() => _category = value),
       ),
     );
   }
@@ -438,9 +575,13 @@ class _StudentCoursesPageState extends State<StudentCoursesPage> {
       icon: const Icon(Icons.tune_rounded, size: 18),
       label: Text(n == 0 ? 'Filtros' : 'Filtros ($n)'),
       style: OutlinedButton.styleFrom(
-        foregroundColor: CoursesColors.green800,
-        side: const BorderSide(color: CoursesColors.green300),
+        foregroundColor: CoursesColors.wine800,
+        backgroundColor: n == 0 ? CoursesColors.white : CoursesColors.wine50,
+        side: BorderSide(
+          color: n == 0 ? CoursesColors.line : CoursesColors.wine300,
+        ),
         minimumSize: const Size(48, 44),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       ),
     );
   }
@@ -458,8 +599,17 @@ class _StudentCoursesPageState extends State<StudentCoursesPage> {
         spacing: gap,
         runSpacing: gap,
         children: [
-          for (final c in courses)
-            SizedBox(width: cardWidth, child: CourseCatalogCard(course: c)),
+          for (var i = 0; i < courses.length; i++)
+            SizedBox(
+              width: cardWidth,
+              child: NexusReveal(
+                key: ValueKey('reveal-${courses[i].id}'),
+                index: i,
+                child: NexusTiltCard(
+                  child: CourseCatalogCard(course: courses[i]),
+                ),
+              ),
+            ),
         ],
       );
     });
@@ -476,7 +626,7 @@ class CourseCatalogCard extends StatelessWidget {
   void _open(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
+      NexusPageRoute(
         builder: (_) => CoursePreviewPage(course: course, studentMode: true),
       ),
     );
@@ -492,7 +642,7 @@ class CourseCatalogCard extends StatelessWidget {
       color: CoursesColors.white,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         side: const BorderSide(color: CoursesColors.line),
       ),
       child: InkWell(
@@ -502,18 +652,31 @@ class CourseCatalogCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: 150,
+              height: 168,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  CourseCover(course: course),
+                  Hero(
+                    tag: 'nexus-cover-${course.id}',
+                    child: CourseCover(course: course),
+                  ),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x00000000), Color(0x66140A0E)],
+                        stops: [0.45, 1],
+                      ),
+                    ),
+                  ),
                   Positioned(
                     left: 12,
                     top: 12,
                     child: CoursePill(
                       text: course.level,
                       background: CoursesColors.white,
-                      foreground: CoursesColors.green900,
+                      foreground: CoursesColors.wine900,
                     ),
                   ),
                   if (course.certificate)
@@ -560,7 +723,7 @@ class CourseCatalogCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: CoursesColors.green700,
+                        color: CoursesColors.wine700,
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
                       ),
@@ -606,13 +769,17 @@ class CourseCatalogCard extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
-                            color: CoursesColors.green700,
+                            color: CoursesColors.wine700,
                           ),
                         ),
                       ),
-                      FilledButton(
+                      CoursePrimaryButton(
+                        small: true,
+                        icon: enrolled
+                            ? Icons.play_arrow_rounded
+                            : Icons.arrow_forward_rounded,
+                        label: enrolled ? 'Continuar' : 'Ver curso',
                         onPressed: () => _open(context),
-                        child: Text(enrolled ? 'Continuar' : 'Ver curso'),
                       ),
                     ],
                   ),
@@ -629,7 +796,7 @@ class CourseCatalogCard extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 16, color: CoursesColors.muted),
+        Icon(icon, size: 16, color: CoursesColors.wine600),
         const SizedBox(width: 4),
         Text(
           text,
@@ -655,19 +822,9 @@ class _EmptyCatalog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.all(40),
-      child: Column(
-        children: [
-          Icon(Icons.search_off, size: 48, color: CoursesColors.gray400),
-          SizedBox(height: 10),
-          Text(
-            'No encontramos cursos con esos filtros.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: CoursesColors.muted),
-          ),
-        ],
-      ),
+    return const NexusEmptyState(
+      icon: Icons.search_off_rounded,
+      message: 'No encontramos cursos con esos filtros.',
     );
   }
 }

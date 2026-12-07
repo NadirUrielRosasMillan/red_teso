@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 
 import '../../data/local_course_store.dart';
 import '../../models/local_course.dart';
@@ -143,7 +144,7 @@ class _AssignmentEditorPageState extends State<AssignmentEditorPage> {
                               label: Text('$p'),
                               selected: _a.points == p,
                               showCheckmark: false,
-                              selectedColor: CoursesColors.green200,
+                              selectedColor: CoursesColors.wine200,
                               onSelected: (_) {
                                 _a.points = p;
                                 _changed();
@@ -227,7 +228,7 @@ class _AssignmentEditorPageState extends State<AssignmentEditorPage> {
                   expand: true,
                   onPressed: () => Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    NexusPageRoute(
                       builder: (_) => SubmissionsPage(
                         course: widget.course,
                         assignment: _a,

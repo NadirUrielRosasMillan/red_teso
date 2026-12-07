@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 
 import '../../data/local_course_store.dart';
 import '../../models/local_course.dart';
@@ -51,10 +52,10 @@ class SubmissionsPage extends StatelessWidget {
                           text: '$pending por calificar',
                           icon: Icons.pending_actions_outlined,
                           background: pending > 0
-                              ? CoursesColors.green200
+                              ? CoursesColors.wine200
                               : CoursesColors.gray100,
                           foreground: pending > 0
-                              ? CoursesColors.green900
+                              ? CoursesColors.wine900
                               : CoursesColors.gray700,
                         ),
                         CoursePill(
@@ -78,13 +79,13 @@ class SubmissionsPage extends StatelessWidget {
                           padding: EdgeInsets.zero,
                           child: ListTile(
                             leading: CircleAvatar(
-                              backgroundColor: CoursesColors.green100,
+                              backgroundColor: CoursesColors.wine100,
                               child: Text(
                                 s.userName.isEmpty
                                     ? '?'
                                     : s.userName.trim()[0].toUpperCase(),
                                 style: const TextStyle(
-                                  color: CoursesColors.green800,
+                                  color: CoursesColors.wine800,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -102,7 +103,7 @@ class SubmissionsPage extends StatelessWidget {
                                       ? 'Devuelta'
                                       : 'Por calificar'),
                               background: s.isGraded
-                                  ? CoursesColors.green600
+                                  ? CoursesColors.wine600
                                   : CoursesColors.gray100,
                               foreground: s.isGraded
                                   ? CoursesColors.white
@@ -110,7 +111,7 @@ class SubmissionsPage extends StatelessWidget {
                             ),
                             onTap: () => Navigator.push(
                               context,
-                              MaterialPageRoute(
+                              NexusPageRoute(
                                 builder: (_) => GradeSubmissionPage(
                                   assignment: assignment,
                                   submission: s,
@@ -261,7 +262,7 @@ class _GradeSubmissionPageState extends State<GradeSubmissionPage> {
                           dense: true,
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.attach_file,
-                              color: CoursesColors.green700),
+                              color: CoursesColors.wine700),
                           title: Text(f.name),
                           onTap: () => openLink(context, f.url),
                         ),
@@ -335,7 +336,7 @@ class _GradeSubmissionPageState extends State<GradeSubmissionPage> {
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: CoursesColors.green700,
+                          color: CoursesColors.wine700,
                         ),
                       ),
                       const SizedBox(height: 14),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 
 import '../../data/local_course_store.dart';
 import '../../data/reminders.dart';
@@ -26,7 +27,7 @@ class NotificationBell extends StatelessWidget {
           tooltip: 'Recordatorios y avisos',
           onPressed: () => Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => const NotificationsPage()),
+            NexusPageRoute(builder: (_) => const NotificationsPage()),
           ),
           icon: Stack(
             clipBehavior: Clip.none,
@@ -40,7 +41,7 @@ class NotificationBell extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(
-                      color: CoursesColors.green600,
+                      color: CoursesColors.wine600,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -97,7 +98,7 @@ class NotificationsPage extends StatelessWidget {
         page = SubmissionsPage(course: r.course, assignment: r.assignment!);
         break;
     }
-    Navigator.push(context, MaterialPageRoute(builder: (_) => page!));
+    Navigator.push(context, NexusPageRoute(builder: (_) => page!));
   }
 
   @override
@@ -150,13 +151,13 @@ class NotificationsPage extends StatelessWidget {
                                   ),
                                   leading: CircleAvatar(
                                     backgroundColor: r.urgent
-                                        ? CoursesColors.green600
-                                        : CoursesColors.green100,
+                                        ? CoursesColors.wine600
+                                        : CoursesColors.wine100,
                                     child: Icon(
                                       _icon(r.kind),
                                       color: r.urgent
                                           ? CoursesColors.white
-                                          : CoursesColors.green800,
+                                          : CoursesColors.wine800,
                                     ),
                                   ),
                                   title: Text(

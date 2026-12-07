@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 import '../../data/local_course_store.dart';
 import '../../models/local_course.dart';
 import '../local_courses_pages.dart';
@@ -60,7 +61,7 @@ class TeacherCoursesPage extends StatelessWidget {
                   icon: const Icon(Icons.visibility_outlined),
                   onPressed: () => Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    NexusPageRoute(
                       builder: (_) => const StudentCoursesPage(),
                     ),
                   ),
@@ -68,11 +69,11 @@ class TeacherCoursesPage extends StatelessWidget {
               ],
             ),
             floatingActionButton: FloatingActionButton.extended(
-              backgroundColor: CoursesColors.green600,
+              backgroundColor: CoursesColors.wine700,
               foregroundColor: CoursesColors.white,
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const CourseEditorPage()),
+                NexusPageRoute(builder: (_) => const CourseEditorPage()),
               ),
               icon: const Icon(Icons.add),
               label: const Text('Crear curso'),
@@ -92,16 +93,50 @@ class TeacherCoursesPage extends StatelessWidget {
                       CourseErrorBanner(
                         message: LocalCourseStore.instance.error!,
                       ),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        _stat('${courses.length}', 'Cursos'),
-                        _stat('$published', 'Publicados'),
-                        _stat('${courses.length - published}', 'Borradores'),
-                        _stat('$lessons', 'Lecciones'),
-                        _stat('$enrolled', 'Inscritos'),
-                      ],
+                    NexusReveal(
+                      child: NexusHeroHeader(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const NexusShineText(
+                              'Tu estudio de cursos',
+                              style: TextStyle(
+                                color: CoursesColors.white,
+                                fontSize: 26,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -0.6,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Crea, publica y sigue el avance de tus alumnos.',
+                              style: TextStyle(
+                                color: CoursesColors.wine100,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            LayoutBuilder(builder: (context, box) {
+                              const gap = 10.0;
+                              final cols = box.maxWidth >= 600 ? 5 : 3;
+                              final w =
+                                  (box.maxWidth - gap * (cols - 1)) / cols;
+                              return Wrap(
+                                spacing: gap,
+                                runSpacing: gap,
+                                children: [
+                                  _stat(courses.length, 'Cursos', w),
+                                  _stat(published, 'Publicados', w),
+                                  _stat(courses.length - published,
+                                      'Borradores', w),
+                                  _stat(lessons, 'Lecciones', w),
+                                  _stat(enrolled, 'Inscritos', w),
+                                ],
+                              );
+                            }),
+                          ],
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 18),
                     if (courses.isEmpty)
@@ -115,10 +150,18 @@ class TeacherCoursesPage extends StatelessWidget {
                           spacing: gap,
                           runSpacing: gap,
                           children: [
-                            for (final c in courses)
+                            for (var i = 0; i < courses.length; i++)
                               SizedBox(
                                 width: w,
-                                child: _courseCard(context, c),
+                                child: NexusReveal(
+                                  key: ValueKey('t-${courses[i].id}'),
+                                  index: i + 1,
+                                  child: NexusTiltCard(
+                                    maxTilt: 0.03,
+                                    lift: 4,
+                                    child: _courseCard(context, courses[i]),
+                                  ),
+                                ),
                               ),
                           ],
                         );
@@ -133,29 +176,31 @@ class TeacherCoursesPage extends StatelessWidget {
     );
   }
 
-  Widget _stat(String value, String label) {
+  Widget _stat(int value, String label, double width) {
     return Container(
-      width: 104,
+      width: width,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: CoursesColors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: CoursesColors.line),
+        color: CoursesColors.white.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: CoursesColors.white.withValues(alpha: 0.16)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            value,
+          NexusCountUp(
+            value: value,
             style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: CoursesColors.green700,
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              color: CoursesColors.white,
             ),
           ),
           Text(
             label,
-            style: const TextStyle(color: CoursesColors.muted, fontSize: 12),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: CoursesColors.wine100, fontSize: 12),
           ),
         ],
       ),
@@ -210,7 +255,7 @@ class TeacherCoursesPage extends StatelessWidget {
                         CoursePill(
                           text: c.published ? 'Publicado' : 'Borrador',
                           background: c.published
-                              ? CoursesColors.green600
+                              ? CoursesColors.wine600
                               : CoursesColors.gray100,
                           foreground: c.published
                               ? CoursesColors.white
@@ -232,7 +277,7 @@ class TeacherCoursesPage extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  NexusPageRoute(
                     builder: (_) => CourseEditorPage(course: c),
                   ),
                 ),
@@ -240,14 +285,14 @@ class TeacherCoursesPage extends StatelessWidget {
                 label: const Text('Editar'),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(48, 44),
-                  foregroundColor: CoursesColors.green800,
-                  side: const BorderSide(color: CoursesColors.green300),
+                  foregroundColor: CoursesColors.wine800,
+                  side: const BorderSide(color: CoursesColors.wine300),
                 ),
               ),
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  NexusPageRoute(
                     builder: (_) => CourseStatsPage(course: c),
                   ),
                 ),
@@ -255,14 +300,14 @@ class TeacherCoursesPage extends StatelessWidget {
                 label: const Text('Seguimiento'),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(48, 44),
-                  foregroundColor: CoursesColors.green800,
-                  side: const BorderSide(color: CoursesColors.green300),
+                  foregroundColor: CoursesColors.wine800,
+                  side: const BorderSide(color: CoursesColors.wine300),
                 ),
               ),
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  NexusPageRoute(
                     builder: (_) => CoursePreviewPage(course: c),
                   ),
                 ),
@@ -281,7 +326,7 @@ class TeacherCoursesPage extends StatelessWidget {
             children: [
               Switch(
                 value: c.published,
-                activeTrackColor: CoursesColors.green600,
+                activeTrackColor: CoursesColors.wine600,
                 onChanged: (v) {
                   c.published = v;
                   store.changed();
@@ -315,20 +360,9 @@ class _EmptyTeacher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.all(40),
-      child: Column(
-        children: [
-          Icon(Icons.library_books_outlined,
-              size: 48, color: CoursesColors.gray400),
-          SizedBox(height: 10),
-          Text(
-            'Aun no tienes cursos. Crea el primero con el boton "Crear curso".',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: CoursesColors.muted),
-          ),
-        ],
-      ),
+    return const NexusEmptyState(
+      icon: Icons.library_books_outlined,
+      message: 'Aun no tienes cursos. Crea el primero con el boton "Crear curso".',
     );
   }
 }

@@ -82,12 +82,12 @@ class _SessionCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: const BoxDecoration(
-                  color: CoursesColors.green100,
+                  color: CoursesColors.wine100,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   online ? Icons.videocam : Icons.place_outlined,
-                  color: CoursesColors.green700,
+                  color: CoursesColors.wine700,
                 ),
               ),
               const SizedBox(width: 12),
@@ -135,7 +135,7 @@ class _SessionCard extends StatelessWidget {
             SelectableText(
               session.url,
               style: const TextStyle(
-                color: CoursesColors.green700,
+                color: CoursesColors.wine700,
                 fontSize: 13,
               ),
             ),
@@ -158,8 +158,8 @@ class _SessionCard extends StatelessWidget {
               label: const Text('Unirme a la sesion'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(48, 44),
-                foregroundColor: CoursesColors.green800,
-                side: const BorderSide(color: CoursesColors.green300),
+                foregroundColor: CoursesColors.wine800,
+                side: const BorderSide(color: CoursesColors.wine300),
               ),
             ),
           ],

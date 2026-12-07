@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 import 'package:flutter/services.dart';
 
 import '../../data/course_stats.dart';
@@ -148,7 +149,7 @@ class _CourseStatsPageState extends State<CourseStatsPage> {
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w800,
-                color: CoursesColors.green700,
+                color: CoursesColors.wine700,
               ),
             ),
             Text(
@@ -225,7 +226,7 @@ class _CourseStatsPageState extends State<CourseStatsPage> {
               label: Text(f),
               selected: _filter == f,
               showCheckmark: false,
-              selectedColor: CoursesColors.green200,
+              selectedColor: CoursesColors.wine200,
               onSelected: (_) => setState(() => _filter = f),
             ),
         ],
@@ -276,7 +277,7 @@ class _CourseStatsPageState extends State<CourseStatsPage> {
                         CoursePill(
                           text: r.status,
                           background: r.status == 'terminado'
-                              ? CoursesColors.green600
+                              ? CoursesColors.wine600
                               : CoursesColors.gray100,
                           foreground: r.status == 'terminado'
                               ? CoursesColors.white
@@ -302,7 +303,7 @@ class _CourseStatsPageState extends State<CourseStatsPage> {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(
+                NexusPageRoute(
                   builder: (_) => StudentDetailPage(course: _course, row: r),
                 ),
               ),
@@ -415,7 +416,7 @@ class StudentDetailPage extends StatelessWidget {
                         Text(
                           'Certificado ${p.certificateFolio}',
                           style: const TextStyle(
-                            color: CoursesColors.green700,
+                            color: CoursesColors.wine700,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -436,7 +437,7 @@ class StudentDetailPage extends StatelessWidget {
                                   ? Icons.check_circle_rounded
                                   : Icons.radio_button_unchecked,
                               color: p.completedLessonIds.contains(l.id)
-                                  ? CoursesColors.green600
+                                  ? CoursesColors.wine600
                                   : CoursesColors.gray400,
                             ),
                             title: Text(l.title),
@@ -551,7 +552,7 @@ class StudentDetailPage extends StatelessWidget {
                       ? '${fmtScore(sub.score ?? 0)}/${a.points}'
                       : 'Por calificar'),
               background:
-                  sub != null && sub.isGraded ? CoursesColors.green600 : CoursesColors.gray100,
+                  sub != null && sub.isGraded ? CoursesColors.wine600 : CoursesColors.gray100,
               foreground:
                   sub != null && sub.isGraded ? CoursesColors.white : CoursesColors.gray700,
             ),

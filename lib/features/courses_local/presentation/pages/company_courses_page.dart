@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 import 'package:red_teso/features/courses/domain/models/course_model.dart'
     as legacy;
 import 'package:red_teso/features/courses/presentation/pages/course_catalog_page.dart'
@@ -90,7 +91,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                     icon: const Icon(Icons.verified_outlined),
                     onPressed: () => Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      NexusPageRoute(
                         builder: (_) => const CertificateVerifyPage(),
                       ),
                     ),
@@ -100,7 +101,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                     icon: const Icon(Icons.video_library_outlined),
                     onPressed: () => Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      NexusPageRoute(
                         builder: (_) => const legacy_catalog.CourseCatalogPage(),
                       ),
                     ),
@@ -207,8 +208,15 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                   spacing: gap,
                   runSpacing: gap,
                   children: [
-                    for (final c in courses)
-                      SizedBox(width: w, child: _card(c)),
+                    for (var i = 0; i < courses.length; i++)
+                      SizedBox(
+                        width: w,
+                        child: NexusReveal(
+                          key: ValueKey('e-${courses[i].id}'),
+                          index: i,
+                          child: NexusTiltCard(child: _card(courses[i])),
+                        ),
+                      ),
                   ],
                 );
               }),
@@ -224,41 +232,30 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
           label: Text(label),
           selected: selected,
           showCheckmark: false,
-          selectedColor: CoursesColors.green200,
+          selectedColor: CoursesColors.wine200,
           onSelected: (_) => onTap(),
         ),
       );
 
   Widget _hero() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            CoursesColors.green900,
-            CoursesColors.green700,
-            CoursesColors.green600,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-      ),
+    return NexusReveal(
+      child: NexusHeroHeader(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          const NexusShineText(
             'Capacita a tu equipo con TESOEM',
             style: TextStyle(
               color: CoursesColors.white,
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
+              fontSize: 26,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.6,
             ),
           ),
           const SizedBox(height: 4),
           const Text(
             'Revisa el contenido de cada curso y solicita una cotizacion para tus empleados.',
-            style: TextStyle(color: CoursesColors.green100),
+            style: TextStyle(color: CoursesColors.wine100),
           ),
           const SizedBox(height: 14),
           TextField(
@@ -266,7 +263,8 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               hintText: 'Buscar curso, tema o docente',
-              prefixIcon: const Icon(Icons.search),
+              prefixIcon: const Icon(Icons.search_rounded,
+                  color: CoursesColors.wine700),
               suffixIcon: _query.text.isEmpty
                   ? null
                   : IconButton(
@@ -280,12 +278,17 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
               fillColor: CoursesColors.white,
               contentPadding: const EdgeInsets.symmetric(vertical: 14),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide.none,
               ),
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -362,7 +365,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: CoursesColors.green700,
+                    color: CoursesColors.wine700,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -372,14 +375,14 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                       child: OutlinedButton(
                         onPressed: () => Navigator.push(
                           context,
-                          MaterialPageRoute(
+                          NexusPageRoute(
                             builder: (_) => CoursePreviewPage(course: c),
                           ),
                         ),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(48, 46),
-                          foregroundColor: CoursesColors.green800,
-                          side: const BorderSide(color: CoursesColors.green300),
+                          foregroundColor: CoursesColors.wine800,
+                          side: const BorderSide(color: CoursesColors.wine300),
                         ),
                         child: const Text('Ver contenido'),
                       ),
@@ -520,7 +523,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                 CoursePill(
                   text: status,
                   background:
-                      done ? CoursesColors.green600 : CoursesColors.gray100,
+                      done ? CoursesColors.wine600 : CoursesColors.gray100,
                   foreground:
                       done ? CoursesColors.white : CoursesColors.gray700,
                 ),

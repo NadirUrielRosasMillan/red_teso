@@ -206,7 +206,7 @@ class ContentBlockView extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(contentKindIcon(b.kind), color: CoursesColors.green700),
+              Icon(contentKindIcon(b.kind), color: CoursesColors.wine700),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -309,7 +309,7 @@ class _YoutubeCard extends StatelessWidget {
                   text: 'Ver en YouTube',
                   icon: Icons.open_in_new,
                   background: CoursesColors.white,
-                  foreground: CoursesColors.green900,
+                  foreground: CoursesColors.wine900,
                 ),
               ),
             ],
@@ -338,13 +338,13 @@ class _FileCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: CoursesColors.green50,
+        color: CoursesColors.wine50,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: CoursesColors.green200),
+        border: Border.all(color: CoursesColors.wine200),
       ),
       child: Row(
         children: [
-          Icon(icon, color: CoursesColors.green700, size: 30),
+          Icon(icon, color: CoursesColors.wine700, size: 30),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -503,7 +503,7 @@ class _NetworkVideoPlayerState extends State<NetworkVideoPlayer> {
               c,
               allowScrubbing: true,
               colors: const VideoProgressColors(
-                playedColor: CoursesColors.green500,
+                playedColor: CoursesColors.wine500,
                 bufferedColor: CoursesColors.gray400,
                 backgroundColor: CoursesColors.gray700,
               ),

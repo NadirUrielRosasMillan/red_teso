@@ -96,7 +96,7 @@ class _CertificatePanelState extends State<CertificatePanel> {
       const Row(
         children: [
           Icon(Icons.workspace_premium_rounded,
-              color: CoursesColors.green700),
+              color: CoursesColors.wine700),
           SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -170,7 +170,7 @@ class _CertificatePanelState extends State<CertificatePanel> {
         const Text(
           'Cumples los requisitos para obtener tu certificado.',
           style: TextStyle(
-            color: CoursesColors.green800,
+            color: CoursesColors.wine800,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -191,7 +191,7 @@ class _CertificatePanelState extends State<CertificatePanel> {
         const Text(
           'Tu certificado ya fue obtenido.',
           style: TextStyle(
-            color: CoursesColors.green800,
+            color: CoursesColors.wine800,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -229,7 +229,7 @@ class _CertificatePanelState extends State<CertificatePanel> {
           Icon(
             done ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
             size: 20,
-            color: done ? CoursesColors.green600 : CoursesColors.gray400,
+            color: done ? CoursesColors.wine600 : CoursesColors.gray400,
           ),
           const SizedBox(width: 8),
           Expanded(
