@@ -25,6 +25,13 @@ const List<String> kCourseCategories = [
   'Habilidades Blandas',
   'Idiomas',
   'Ingenieria y Energias Renovables',
+  'Gastronomia y Cocina',
+  'Manufactura y Calidad',
+  'Seguridad e Higiene',
+  'Contabilidad y Finanzas',
+  'Medio Ambiente y Sustentabilidad',
+  'Automotriz y Mecanica',
+  'Diseno y Comunicacion',
 ];
 
 const List<String> kCourseCareers = [

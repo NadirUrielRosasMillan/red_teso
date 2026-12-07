@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../models/careers.dart';
 import '../../models/local_course.dart';
 import '../theme/courses_theme.dart';
 import 'nexus_motion.dart';
@@ -207,6 +208,35 @@ class CourseCover extends StatelessWidget {
   }
 
   Widget _fallback() {
+    final asset = careerAssetFor(course);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          asset,
+          fit: BoxFit.cover,
+          alignment: const Alignment(0, -0.35),
+          cacheWidth: 640,
+          errorBuilder: (context, error, stack) => _gradientCover(),
+        ),
+        // Velo guinda para unificar las ilustraciones con la paleta.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                CoursesColors.wine900.withValues(alpha: 0.05),
+                CoursesColors.wine900.withValues(alpha: 0.35),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _gradientCover() {
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(

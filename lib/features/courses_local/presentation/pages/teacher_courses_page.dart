@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/nexus_motion.dart';
+import '../../data/demo_courses.dart';
 import '../../data/local_course_store.dart';
 import '../../models/local_course.dart';
 import '../local_courses_pages.dart';
@@ -56,6 +57,41 @@ class TeacherCoursesPage extends StatelessWidget {
               title: const Text('Panel del profesor'),
               actions: [
                 const NotificationBell(),
+                PopupMenuButton<String>(
+                  tooltip: 'Cursos de prueba',
+                  icon: const Icon(Icons.science_outlined),
+                  onSelected: (v) {
+                    final store = LocalCourseStore.instance;
+                    final n = v == 'load'
+                        ? loadDemoCourses(store)
+                        : removeDemoCourses(store);
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(v == 'load'
+                          ? (n == 0
+                              ? 'Los cursos de prueba ya estaban cargados.'
+                              : 'Se agregaron $n cursos de prueba.')
+                          : 'Se quitaron $n cursos de prueba.'),
+                    ));
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(
+                      value: 'load',
+                      child: ListTile(
+                        leading: Icon(Icons.playlist_add_rounded),
+                        title: Text('Cargar cursos de prueba'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'remove',
+                      child: ListTile(
+                        leading: Icon(Icons.delete_sweep_outlined),
+                        title: Text('Quitar cursos de prueba'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                  ],
+                ),
                 IconButton(
                   tooltip: 'Vista alumno',
                   icon: const Icon(Icons.visibility_outlined),
