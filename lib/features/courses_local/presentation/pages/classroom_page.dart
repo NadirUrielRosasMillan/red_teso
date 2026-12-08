@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 import '../../data/local_course_store.dart';
 import '../../models/local_course.dart';
 import '../local_courses_pages.dart';
@@ -54,7 +55,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
     return Theme(
       data: coursesTheme(),
       child: AnimatedBuilder(
-        animation: LocalCourseStore.instance,
+        animation: kNexusUi,
         builder: (context, _) {
           final store = LocalCourseStore.instance;
 
@@ -85,7 +86,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                     icon: const Icon(Icons.videocam_outlined),
                     onPressed: () => Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      NexusPageRoute(
                         builder: (_) => LiveSessionsPage(course: _course),
                       ),
                     ),
@@ -151,7 +152,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
             )
           : Row(
               children: [
-                const Icon(Icons.info_outline,
+                Icon(Icons.info_outline,
                     size: 18, color: CoursesColors.muted),
                 const SizedBox(width: 8),
                 Expanded(
@@ -159,7 +160,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                     store.canEnroll
                         ? 'No estas inscrito: tu avance no se registra.'
                         : 'Vista de consulta: el avance solo lo registran los alumnos.',
-                    style: const TextStyle(color: CoursesColors.muted),
+                    style: TextStyle(color: CoursesColors.muted),
                   ),
                 ),
                 if (store.canEnroll)
@@ -180,7 +181,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
       return Row(
         children: [
           SizedBox(width: 360, child: _outline(store, selected)),
-          const VerticalDivider(width: 1, color: CoursesColors.line),
+          VerticalDivider(width: 1, color: CoursesColors.line),
           Expanded(
             child: selected == null
                 ? _welcome(store)
@@ -224,7 +225,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
 
   Widget _outline(LocalCourseStore store, CourseLesson? selected) {
     if (_course.modules.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(32),
           child: Text(
@@ -238,7 +239,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Text(
+        Text(
           'ESQUEMA DEL CURSO',
           style: TextStyle(
             color: CoursesColors.muted,
@@ -265,7 +266,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                   collapsedShape: const Border(),
                   title: Text(
                     m.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: CoursesColors.ink,
                     ),
@@ -308,12 +309,12 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
     return ListTile(
       dense: true,
       selected: selected?.id == l.id,
-      selectedTileColor: CoursesColors.green50,
+      selectedTileColor: CoursesColors.wine50,
       leading: Icon(
         done
             ? Icons.check_circle_rounded
             : (locked ? Icons.lock_outline : Icons.play_circle_outline),
-        color: done ? CoursesColors.green600 : CoursesColors.gray400,
+        color: done ? CoursesColors.wine600 : CoursesColors.gray400,
       ),
       title: Text(l.title),
       subtitle: Text(
@@ -332,13 +333,13 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.school_outlined,
-                size: 60, color: CoursesColors.green500),
+            Icon(Icons.school_outlined,
+                size: 60, color: CoursesColors.wine500),
             const SizedBox(height: 16),
             Text(
               _course.title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w800,
                 color: CoursesColors.ink,
@@ -348,7 +349,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
             Text(
               _course.description,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: CoursesColors.muted),
+              style: TextStyle(color: CoursesColors.muted),
             ),
             const SizedBox(height: 18),
             if (pending != null)
@@ -358,10 +359,10 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                 label: Text('Continuar: ${pending.title}'),
               )
             else
-              const Text(
+              Text(
                 'Selecciona una leccion del esquema para comenzar.',
                 style: TextStyle(
-                  color: CoursesColors.green700,
+                  color: CoursesColors.wine700,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -375,7 +376,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
 
   Widget _notesTab(LocalCourseStore store) {
     if (!store.isEnrolled(_course)) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(32),
           child: Text(
@@ -395,9 +396,9 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.edit_note_rounded, color: CoursesColors.green700),
+                  Icon(Icons.edit_note_rounded, color: CoursesColors.wine700),
                   SizedBox(width: 8),
                   Text(
                     'Apuntes rapidos del curso',
@@ -420,7 +421,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
         ),
         const CourseSectionTitle('Apuntes por leccion'),
         if (withNotes.isEmpty)
-          const Text(
+          Text(
             'Aun no tienes apuntes en lecciones. Abre una leccion y usa "Mis apuntes".',
             style: TextStyle(color: CoursesColors.muted),
           ),
@@ -433,7 +434,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                 children: [
                   Text(
                     l.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: CoursesColors.ink,
                     ),
@@ -469,7 +470,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
 
   Widget _assignmentsTab(LocalCourseStore store) {
     if (_course.assignments.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(32),
           child: Text(
@@ -490,8 +491,8 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
               child: ListTile(
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                leading: const Icon(Icons.assignment_outlined,
-                    color: CoursesColors.green700),
+                leading: Icon(Icons.assignment_outlined,
+                    color: CoursesColors.wine700),
                 title: Text(
                   a.title,
                   style: const TextStyle(fontWeight: FontWeight.w700),
@@ -523,7 +524,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  NexusPageRoute(
                     builder: (_) =>
                         AssignmentPage(course: _course, assignment: a),
                   ),
@@ -537,7 +538,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
 
   Widget _evaluationsTab() {
     if (_course.evaluations.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(32),
           child: Text(
@@ -562,8 +563,8 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.quiz_outlined,
-                          color: CoursesColors.green700),
+                      Icon(Icons.quiz_outlined,
+                          color: CoursesColors.wine700),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -571,7 +572,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                           children: [
                             Text(
                               e.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: CoursesColors.ink,
                               ),
@@ -580,7 +581,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                               const SizedBox(height: 4),
                               Text(
                                 e.description,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: CoursesColors.muted,
                                 ),
                               ),
@@ -588,7 +589,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                             const SizedBox(height: 4),
                             Text(
                               '${e.validItems.length} preguntas - aprueba con ${e.passingScore}%',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: CoursesColors.muted,
                                 fontSize: 13,
                               ),
@@ -614,7 +615,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                                   foreground: CoursesColors.gray700,
                                 ),
                                 if (e.rubric.isNotEmpty)
-                                  const CoursePill(
+                                  CoursePill(
                                     text: 'Con rubrica',
                                     icon: Icons.fact_check_outlined,
                                     background: CoursesColors.gray100,
@@ -646,7 +647,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                                 store.attemptsLeft(_course, e) != 0
                             ? () => Navigator.push(
                                   context,
-                                  MaterialPageRoute(
+                                  NexusPageRoute(
                                     builder: (_) => EvaluationPage(
                                       course: _course,
                                       evaluation: e,
@@ -665,7 +666,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                     ],
                   ),
                   if (!enrolled)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 8),
                       child: Text(
                         'Inscribete al curso para resolver las evaluaciones.',
@@ -691,8 +692,8 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
         child: CoursePill(
           text: 'Aprobada ($best%)',
           icon: Icons.check_circle_rounded,
-          background: CoursesColors.green600,
-          foreground: CoursesColors.white,
+          background: CoursesColors.wine600,
+          foreground: CoursesColors.onBrand,
         ),
       );
     }
@@ -706,7 +707,7 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
         ),
       );
     }
-    return const Align(
+    return Align(
       alignment: Alignment.centerLeft,
       child: CoursePill(
         text: 'Sin intentar',

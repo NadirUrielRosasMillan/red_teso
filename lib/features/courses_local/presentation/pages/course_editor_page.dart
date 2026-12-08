@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 
 import '../../data/learning_storage.dart';
 import '../../data/local_course_store.dart';
@@ -6,6 +7,7 @@ import '../../models/local_course.dart';
 import '../theme/courses_theme.dart';
 import '../widgets/assignment_widgets.dart';
 import '../widgets/course_widgets.dart';
+import '../widgets/cover_picker.dart';
 import 'assignment_editor_page.dart';
 import '../widgets/session_form_dialog.dart';
 import 'course_detail_page.dart';
@@ -24,6 +26,13 @@ const List<String> kCourseCategories = [
   'Habilidades Blandas',
   'Idiomas',
   'Ingenieria y Energias Renovables',
+  'Gastronomia y Cocina',
+  'Manufactura y Calidad',
+  'Seguridad e Higiene',
+  'Contabilidad y Finanzas',
+  'Medio Ambiente y Sustentabilidad',
+  'Automotriz y Mecanica',
+  'Diseno y Comunicacion',
 ];
 
 const List<String> kCourseCareers = [
@@ -215,7 +224,29 @@ class _CourseEditorPageState extends State<CourseEditorPage>
     _say(err ?? 'Curso guardado en Firebase.');
   }
 
+  /// Elegir portada: predisenada, ilustracion TESOEM, enlace o subir archivo.
   Future<void> _pickCover() async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => Theme(
+        data: coursesTheme(),
+        child: CoverPickerSheet(course: _course),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    if (choice == '__upload__') {
+      await _uploadCover();
+      return;
+    }
+    setState(() => _course.coverUrl = choice);
+    _changed();
+    _say(_isNew
+        ? 'Portada lista. Pulsa Guardar cambios para crear el curso.'
+        : 'Portada actualizada.');
+  }
+
+  Future<void> _uploadCover() async {
     setState(() => _uploadingCover = true);
     try {
       final up = await LearningStorage.pickAndUpload(
@@ -255,7 +286,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: border(CoursesColors.line),
       enabledBorder: border(CoursesColors.line),
-      focusedBorder: border(CoursesColors.green600, 1.6),
+      focusedBorder: border(CoursesColors.wine600, 1.6),
     );
   }
 
@@ -263,7 +294,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 13,
             color: CoursesColors.ink,
@@ -275,7 +306,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
         padding: const EdgeInsets.only(top: 6),
         child: Text(
           text,
-          style: const TextStyle(color: CoursesColors.muted, fontSize: 12),
+          style: TextStyle(color: CoursesColors.muted, fontSize: 12),
         ),
       );
 
@@ -357,7 +388,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
                       color: CoursesColors.ink,
@@ -415,7 +446,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: CoursesColors.ink),
+            style: FilledButton.styleFrom(backgroundColor: CoursesColors.inkFixed),
             child: const Text('Eliminar'),
           ),
         ],
@@ -444,7 +475,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
                     _apply();
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      NexusPageRoute(
                         builder: (_) => CoursePreviewPage(course: _course),
                       ),
                     );
@@ -484,9 +515,9 @@ class _CourseEditorPageState extends State<CourseEditorPage>
                       controller: _tabs,
                       isScrollable: true,
                       tabAlignment: TabAlignment.start,
-                      labelColor: CoursesColors.green700,
+                      labelColor: CoursesColors.wine700,
                       unselectedLabelColor: CoursesColors.muted,
-                      indicatorColor: CoursesColors.green600,
+                      indicatorColor: CoursesColors.wine600,
                       dividerColor: Colors.transparent,
                       labelStyle: const TextStyle(fontWeight: FontWeight.w700),
                       tabs: const [
@@ -554,20 +585,20 @@ class _CourseEditorPageState extends State<CourseEditorPage>
                                     height: 12,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: CoursesColors.white,
+                                      color: CoursesColors.onBrand,
                                     ),
                                   )
                                 : const Icon(
                                     Icons.photo_camera_outlined,
                                     size: 14,
-                                    color: CoursesColors.white,
+                                    color: CoursesColors.onBrand,
                                   ),
                             if (wide) ...[
                               const SizedBox(width: 6),
                               const Text(
                                 'Cambiar portada',
                                 style: TextStyle(
-                                  color: CoursesColors.white,
+                                  color: CoursesColors.onBrand,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -589,7 +620,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
               children: [
                 Text(
                   _isNew ? 'Nuevo curso' : 'Editar curso',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: CoursesColors.muted,
                     fontSize: 13,
                   ),
@@ -610,9 +641,9 @@ class _CourseEditorPageState extends State<CourseEditorPage>
                 CoursePill(
                   text: _published ? 'Publicado' : 'Borrador',
                   background:
-                      _published ? CoursesColors.green100 : CoursesColors.gray100,
+                      _published ? CoursesColors.wine100 : CoursesColors.gray100,
                   foreground:
-                      _published ? CoursesColors.green800 : CoursesColors.gray700,
+                      _published ? CoursesColors.wine800 : CoursesColors.gray700,
                 ),
               ],
             ),
@@ -684,7 +715,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
-                    activeColor: CoursesColors.green600,
+                    activeColor: CoursesColors.wine600,
                     value: _careers.contains(career),
                     title: Text(career, style: const TextStyle(fontSize: 14)),
                     onChanged: (v) => setState(() {
@@ -801,7 +832,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
   }
 
   Widget _noLesson() {
-    return const CoursePanel(
+    return CoursePanel(
       padding: EdgeInsets.all(32),
       child: Column(
         children: [
@@ -878,7 +909,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Modulos del curso',
                   style: TextStyle(
@@ -897,7 +928,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
           ),
           const SizedBox(height: 14),
           if (modules.isEmpty)
-            const Text(
+            Text(
               'Aun no hay modulos. Agrega el primero para crear lecciones.',
               style: TextStyle(color: CoursesColors.muted),
             ),
@@ -934,7 +965,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
           ),
           subtitle: Text(
             '${m.lessons.length} lecciones',
-            style: const TextStyle(color: CoursesColors.muted, fontSize: 12),
+            style: TextStyle(color: CoursesColors.muted, fontSize: 12),
           ),
           trailing: PopupMenuButton<String>(
             tooltip: 'Opciones del modulo',
@@ -955,8 +986,8 @@ class _CourseEditorPageState extends State<CourseEditorPage>
               child: OutlinedButton(
                 onPressed: () => _addLesson(m),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: CoursesColors.green700,
-                  side: const BorderSide(color: CoursesColors.green300),
+                  foregroundColor: CoursesColors.wine700,
+                  side: BorderSide(color: CoursesColors.wine300),
                   minimumSize: const Size(48, 42),
                 ),
                 child: const Text('+ Agregar leccion'),
@@ -978,7 +1009,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
           decoration: BoxDecoration(
-            color: selected ? CoursesColors.green100 : null,
+            color: selected ? CoursesColors.wine100 : null,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Row(
@@ -989,7 +1020,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
                     : Icons.play_circle_outline,
                 size: 18,
                 color: selected
-                    ? CoursesColors.green700
+                    ? CoursesColors.wine700
                     : CoursesColors.gray400,
               ),
               const SizedBox(width: 10),
@@ -1002,7 +1033,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
                     fontSize: 14,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     color: selected
-                        ? CoursesColors.green900
+                        ? CoursesColors.wine900
                         : CoursesColors.gray700,
                   ),
                 ),
@@ -1026,11 +1057,11 @@ class _CourseEditorPageState extends State<CourseEditorPage>
 
   Widget _lessonEditor(CourseLesson lesson) {
     return CoursePanel(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Editar leccion',
             style: TextStyle(
               fontSize: 18,
@@ -1038,7 +1069,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
               color: CoursesColors.ink,
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           _label('Titulo de la leccion'),
           TextFormField(
             key: ValueKey('lesson_title_${lesson.id}'),
@@ -1049,10 +1080,10 @@ class _CourseEditorPageState extends State<CourseEditorPage>
               _changed();
             },
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
-            children: const [
+            children: [
               Text(
                 'Tipo de contenido ',
                 style: TextStyle(
@@ -1079,7 +1110,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
                   label: Text(contentKindLabel(k)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: CoursesColors.gray700,
-                    side: const BorderSide(color: CoursesColors.line),
+                    side: BorderSide(color: CoursesColors.line),
                     minimumSize: const Size(48, 46),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -1090,7 +1121,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
           ),
           const SizedBox(height: 16),
           if (lesson.blocks.isEmpty)
-            const Text(
+            Text(
               'Esta leccion aun no tiene contenido. Usa los botones de arriba para agregar texto, imagenes, videos o archivos.',
               style: TextStyle(color: CoursesColors.muted),
             ),
@@ -1126,7 +1157,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Opciones de la leccion',
             style: TextStyle(
               fontSize: 17,
@@ -1137,7 +1168,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
           const SizedBox(height: 14),
           Text(
             'Orden en el modulo (${index + 1} de ${module.lessons.length})',
-            style: const TextStyle(color: CoursesColors.green700, fontSize: 13),
+            style: TextStyle(color: CoursesColors.wine700, fontSize: 13),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -1237,21 +1268,21 @@ class _CourseEditorPageState extends State<CourseEditorPage>
         _card(
           'Evaluaciones del curso',
           [
-            const Text(
+            Text(
               'Crea cuestionarios de opcion multiple. Los alumnos los resuelven en el aula y se califican al enviar. Las marcadas como requeridas condicionan el certificado.',
               style: TextStyle(color: CoursesColors.muted),
             ),
             const SizedBox(height: 12),
             if (_course.evaluations.isEmpty)
-              const Text(
+              Text(
                 'Aun no hay evaluaciones.',
                 style: TextStyle(color: CoursesColors.gray700),
               ),
             for (final e in _course.evaluations)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.quiz_outlined,
-                    color: CoursesColors.green700),
+                leading: Icon(Icons.quiz_outlined,
+                    color: CoursesColors.wine700),
                 title: Text(e.title),
                 subtitle: Text(
                   '${e.questionCount} preguntas - aprueba con ${e.passingScore}%${e.required ? ' - Requerida' : ''}',
@@ -1259,7 +1290,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
                 onTap: () async {
                   await Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    NexusPageRoute(
                       builder: (_) => EvaluationEditorPage(
                         course: _course,
                         evaluation: e,
@@ -1300,7 +1331,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
                   if (!mounted) return;
                   await Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    NexusPageRoute(
                       builder: (_) => EvaluationEditorPage(
                         course: _course,
                         evaluation: e,
@@ -1326,7 +1357,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
     Future<void> open(CourseAssignment a) async {
       await Navigator.push(
         context,
-        MaterialPageRoute(
+        NexusPageRoute(
           builder: (_) => AssignmentEditorPage(course: _course, assignment: a),
         ),
       );
@@ -1339,21 +1370,21 @@ class _CourseEditorPageState extends State<CourseEditorPage>
         _card(
           'Tareas del curso',
           [
-            const Text(
+            Text(
               'Tareas tipo Classroom: el alumno entrega texto, enlace o archivos, tu las calificas con rubrica y comentarios. Las marcadas como requeridas condicionan el certificado.',
               style: TextStyle(color: CoursesColors.muted),
             ),
             const SizedBox(height: 12),
             if (_course.assignments.isEmpty)
-              const Text(
+              Text(
                 'Aun no hay tareas.',
                 style: TextStyle(color: CoursesColors.gray700),
               ),
             for (final a in _course.assignments)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.assignment_outlined,
-                    color: CoursesColors.green700),
+                leading: Icon(Icons.assignment_outlined,
+                    color: CoursesColors.wine700),
                 title: Text(a.title),
                 subtitle: Text(
                   '${a.points} puntos - ${a.dueAt > 0 ? 'vence ${fmtDateTime(a.dueAt)}' : 'sin fecha'}${a.required ? ' - Requerida' : ''}${store.pendingGrading(_course, a) > 0 ? ' - ${store.pendingGrading(_course, a)} por calificar' : ''}',
@@ -1410,21 +1441,21 @@ class _CourseEditorPageState extends State<CourseEditorPage>
         _card(
           'Sesiones en vivo',
           [
-            const Text(
+            Text(
               'Programa clases virtuales o presenciales. El alumno ve la agenda desde el aula y entra con el enlace.',
               style: TextStyle(color: CoursesColors.muted),
             ),
             const SizedBox(height: 12),
             if (_course.sessions.isEmpty)
-              const Text(
+              Text(
                 'Aun no hay sesiones programadas.',
                 style: TextStyle(color: CoursesColors.gray700),
               ),
             for (final s in _course.sessions)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.videocam,
-                    color: CoursesColors.green700),
+                leading: Icon(Icons.videocam,
+                    color: CoursesColors.wine700),
                 title: Text(s.title),
                 subtitle: Text('${s.date} - ${s.time} - ${s.mode}'),
                 onTap: () async {
@@ -1462,21 +1493,21 @@ class _CourseEditorPageState extends State<CourseEditorPage>
         _card(
           'Avisos del curso',
           [
-            const Text(
+            Text(
               'Publica novedades para tus alumnos. Les aparecen en la campana de recordatorios con la marca "Nuevo".',
               style: TextStyle(color: CoursesColors.muted),
             ),
             const SizedBox(height: 12),
             if (_course.news.isEmpty)
-              const Text(
+              Text(
                 'Aun no hay avisos.',
                 style: TextStyle(color: CoursesColors.gray700),
               ),
             for (final n in _course.news.reversed.toList())
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.campaign_outlined,
-                    color: CoursesColors.green700),
+                leading: Icon(Icons.campaign_outlined,
+                    color: CoursesColors.wine700),
                 title: Text(n.title),
                 subtitle: Text(
                   n.body,
@@ -1647,14 +1678,14 @@ class _CourseEditorPageState extends State<CourseEditorPage>
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
-            activeColor: CoursesColors.green600,
+            activeColor: CoursesColors.wine600,
             value: _sequential,
             title: const Text(
               'Bloquear la leccion siguiente hasta completar la anterior',
             ),
             onChanged: (v) => setState(() => _sequential = v ?? true),
           ),
-          const Text(
+          Text(
             'Las lecciones se marcan como completadas solas cuando el alumno ve el contenido: texto leido, videos vistos y archivos abiertos. No hay boton para saltarlas.',
             style: TextStyle(color: CoursesColors.gray700, height: 1.4),
           ),
@@ -1663,12 +1694,12 @@ class _CourseEditorPageState extends State<CourseEditorPage>
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
-            activeColor: CoursesColors.green600,
+            activeColor: CoursesColors.wine600,
             value: _certificate,
             title: const Text('Este curso emite certificado'),
             onChanged: (v) => setState(() => _certificate = v ?? false),
           ),
-          const Text(
+          Text(
             'El alumno recibe su certificado al completar el avance minimo y aprobar las evaluaciones que marques como requeridas (pestana Evaluaciones).',
             style: TextStyle(color: CoursesColors.gray700, height: 1.4),
           ),
@@ -1693,7 +1724,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
-              activeColor: CoursesColors.green600,
+              activeColor: CoursesColors.wine600,
               value: _requireEvals,
               title: const Text('Exigir las evaluaciones requeridas'),
               onChanged: (v) => setState(() => _requireEvals = v ?? true),
@@ -1712,7 +1743,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Zona de riesgo',
                   style: TextStyle(
                     fontSize: 17,
@@ -1721,7 +1752,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Retira el curso del catalogo. Los alumnos ya inscritos conservan su avance.',
                   style: TextStyle(color: CoursesColors.gray700, height: 1.4),
                 ),
@@ -1735,7 +1766,7 @@ class _CourseEditorPageState extends State<CourseEditorPage>
                       : null,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: CoursesColors.ink,
-                    side: const BorderSide(color: CoursesColors.gray400),
+                    side: BorderSide(color: CoursesColors.gray400),
                   ),
                   child: Text(
                     _published ? 'Retirar del catalogo' : 'Ya esta retirado',
@@ -1903,7 +1934,7 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: border(CoursesColors.line),
       enabledBorder: border(CoursesColors.line),
-      focusedBorder: border(CoursesColors.green600, 1.6),
+      focusedBorder: border(CoursesColors.wine600, 1.6),
     );
   }
 
@@ -1911,7 +1942,7 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
         padding: const EdgeInsets.only(bottom: 6, top: 10),
         child: Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 13,
             color: CoursesColors.ink,
@@ -1945,7 +1976,7 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
               child: Row(
                 children: [
                   Icon(contentKindIcon(kind),
-                      size: 18, color: CoursesColors.green700),
+                      size: 18, color: CoursesColors.wine700),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -1954,8 +1985,8 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
                           : '${contentKindLabel(kind)} - ${_title.text.trim()}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: CoursesColors.green800,
+                      style: TextStyle(
+                        color: CoursesColors.wine800,
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),
@@ -1987,7 +2018,7 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
             ),
           ),
           if (_open) ...[
-            const Divider(height: 1, color: CoursesColors.line),
+            Divider(height: 1, color: CoursesColors.line),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
               child: Column(
@@ -2040,9 +2071,9 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
                                     : 'Subir archivo'),
                           ),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: CoursesColors.green800,
-                            side: const BorderSide(
-                              color: CoursesColors.green300,
+                            foregroundColor: CoursesColors.wine800,
+                            side: BorderSide(
+                              color: CoursesColors.wine300,
                             ),
                             minimumSize: const Size(48, 44),
                           ),
@@ -2055,7 +2086,7 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: CoursesColors.green50,
+                          color: CoursesColors.wine50,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: ClipRRect(
@@ -2067,7 +2098,7 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
                             webHtmlElementStrategy:
                                 WebHtmlElementStrategy.fallback,
                             errorBuilder: (context, error, stack) =>
-                                const Padding(
+                                Padding(
                               padding: EdgeInsets.all(16),
                               child: Text(
                                 'No se pudo mostrar la vista previa.',
@@ -2087,9 +2118,9 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
                       clipBehavior: Clip.hardEdge,
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: CoursesColors.green50,
+                        color: CoursesColors.wine50,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: CoursesColors.green200),
+                        border: Border.all(color: CoursesColors.wine200),
                       ),
                       child: RichDoc.fromMap(_b.data).hasContent
                           ? SingleChildScrollView(
@@ -2099,7 +2130,7 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
                                 selectable: false,
                               ),
                             )
-                          : const Text(
+                          : Text(
                               'Aun no hay contenido. Abre el editor para escribir, dar formato e insertar tablas.',
                               style: TextStyle(color: CoursesColors.muted),
                             ),
@@ -2111,7 +2142,7 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
                       onPressed: () async {
                         await Navigator.push(
                           context,
-                          MaterialPageRoute(
+                          NexusPageRoute(
                             builder: (_) => RichDocEditorPage(
                               block: _b,
                               onChanged: widget.onChanged,

@@ -3,7 +3,10 @@ import 'package:provider/provider.dart';
 import 'package:red_teso/features/auth/presentation/providers/auth_provider.dart';
 
 import '../../data/local_course_store.dart';
+import '../../data/nexus_prefs.dart';
 import '../theme/courses_theme.dart';
+import '../widgets/nexus_motion.dart';
+import '../widgets/nexus_splash.dart';
 import 'company_courses_page.dart';
 import 'student_catalog_page.dart';
 import 'teacher_courses_page.dart';
@@ -31,6 +34,7 @@ class _LearningHubPageState extends State<LearningHubPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final store = LocalCourseStore.instance;
+      NexusPrefs.instance.load(uid: user?.uid ?? '');
       if (user == null || role == UserType.none) {
         store.detach();
       } else {
@@ -52,6 +56,14 @@ class _LearningHubPageState extends State<LearningHubPage> {
   @override
   Widget build(BuildContext context) {
     final auth = Provider.of<AuthProvider>(context);
+    final name = (auth.user?.displayName ?? '').trim().split(' ').first;
+    return NexusIntroSplash(
+      greeting: name.isEmpty ? null : 'Hola, $name',
+      child: _roleHome(auth),
+    );
+  }
+
+  Widget _roleHome(AuthProvider auth) {
     switch (auth.userType) {
       case UserType.profesor:
       case UserType.admin:
@@ -66,12 +78,9 @@ class _LearningHubPageState extends State<LearningHubPage> {
           child: Scaffold(
             appBar: AppBar(title: const Text('AGORA Aprende')),
             body: const Center(
-              child: Padding(
-                padding: EdgeInsets.all(32),
-                child: Text(
-                  'Inicia sesion para ver tus cursos.',
-                  style: TextStyle(color: CoursesColors.muted),
-                ),
+              child: NexusEmptyState(
+                icon: Icons.lock_outline_rounded,
+                message: 'Inicia sesion para ver tus cursos.',
               ),
             ),
           ),

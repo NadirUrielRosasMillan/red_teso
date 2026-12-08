@@ -24,11 +24,11 @@ Widget questionOptionTile({
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: background ??
-              (selected ? CoursesColors.green100 : CoursesColors.white),
+              (selected ? CoursesColors.wine100 : CoursesColors.white),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: border ??
-                (selected ? CoursesColors.green600 : CoursesColors.line),
+                (selected ? CoursesColors.wine600 : CoursesColors.line),
             width: selected ? 2 : 1,
           ),
         ),
@@ -41,13 +41,13 @@ Widget questionOptionTile({
                       : Icons.radio_button_unchecked),
               size: 20,
               color: iconColor ??
-                  (selected ? CoursesColors.green600 : CoursesColors.gray400),
+                  (selected ? CoursesColors.wine600 : CoursesColors.gray400),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 text,
-                style: const TextStyle(
+                style: TextStyle(
                   color: CoursesColors.gray700,
                   fontSize: 15,
                   height: 1.35,
@@ -198,7 +198,7 @@ class _QuestionAnswerFieldState extends State<QuestionAnswerField> {
               children: [
                 Text(
                   _q.pairs[i].left,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: CoursesColors.ink,
                   ),
@@ -227,12 +227,12 @@ class _QuestionAnswerFieldState extends State<QuestionAnswerField> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: answer.containsKey(i)
-                          ? CoursesColors.green100
+                          ? CoursesColors.wine100
                           : CoursesColors.white,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: answer.containsKey(i)
-                            ? CoursesColors.green600
+                            ? CoursesColors.wine600
                             : CoursesColors.line,
                       ),
                     ),
@@ -297,14 +297,14 @@ class _QuestionAnswerFieldState extends State<QuestionAnswerField> {
                     isDense: true,
                     hintText: 'Espacio ${idx + 1}',
                     filled: true,
-                    fillColor: CoursesColors.green50,
+                    fillColor: CoursesColors.wine50,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 10,
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: CoursesColors.green300),
+                      borderSide: BorderSide(color: CoursesColors.wine300),
                     ),
                   ),
                 ),
@@ -316,7 +316,7 @@ class _QuestionAnswerFieldState extends State<QuestionAnswerField> {
     }
     return Text.rich(
       TextSpan(
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 18,
           height: 1.9,
           color: CoursesColors.ink,
@@ -340,10 +340,10 @@ class _QuestionAnswerFieldState extends State<QuestionAnswerField> {
       decoration: InputDecoration(
         hintText: 'Escribe tu respuesta (minimo 5 caracteres)...',
         filled: true,
-        fillColor: CoursesColors.green50,
+        fillColor: CoursesColors.wine50,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: CoursesColors.green300),
+          borderSide: BorderSide(color: CoursesColors.wine300),
         ),
       ),
     );
@@ -377,12 +377,12 @@ class QuestionReview extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: CoursesColors.green50,
+              color: CoursesColors.wine50,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
               q.explanation,
-              style: const TextStyle(color: CoursesColors.gray700, height: 1.4),
+              style: TextStyle(color: CoursesColors.gray700, height: 1.4),
             ),
           ),
         ],
@@ -403,7 +403,7 @@ class QuestionReview extends StatelessWidget {
           ),
           child: Text(
             a is String && a.trim().isNotEmpty ? a : 'Sin respuesta',
-            style: const TextStyle(color: CoursesColors.gray700, height: 1.4),
+            style: TextStyle(color: CoursesColors.gray700, height: 1.4),
           ),
         );
       case 'match':
@@ -428,7 +428,7 @@ class QuestionReview extends StatelessWidget {
               parseFill(q.text)
                   .map((p) => p.isBlank ? '_____' : p.literal)
                   .join(),
-              style: const TextStyle(color: CoursesColors.gray700, height: 1.5),
+              style: TextStyle(color: CoursesColors.gray700, height: 1.5),
             ),
             const SizedBox(height: 8),
             for (var k = 0; k < blanks.length; k++)
@@ -466,10 +466,10 @@ class QuestionReview extends StatelessWidget {
       return questionOptionTile(
         text: text,
         selected: true,
-        background: CoursesColors.green100,
-        border: CoursesColors.green600,
+        background: CoursesColors.wine100,
+        border: CoursesColors.wine600,
         icon: Icons.check_circle_rounded,
-        iconColor: CoursesColors.green600,
+        iconColor: CoursesColors.wine600,
       );
     }
     if (chosen) {
@@ -494,13 +494,13 @@ class QuestionReview extends StatelessWidget {
           Icon(
             ok ? Icons.check_circle_rounded : Icons.cancel_outlined,
             size: 18,
-            color: ok ? CoursesColors.green600 : CoursesColors.gray700,
+            color: ok ? CoursesColors.wine600 : CoursesColors.gray700,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               correct == null ? text : '$text   (Correcto: $correct)',
-              style: const TextStyle(color: CoursesColors.gray700, height: 1.4),
+              style: TextStyle(color: CoursesColors.gray700, height: 1.4),
             ),
           ),
         ],

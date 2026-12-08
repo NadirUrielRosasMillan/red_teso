@@ -5,6 +5,7 @@ import 'package:red_teso/features/courses/presentation/widgets/ai_course_assista
 
 import '../../models/local_course.dart';
 import '../theme/courses_theme.dart';
+import 'nexus_motion.dart';
 
 /// Accesos al asistente de cursos y a sus reels para alumnos y empresas.
 class CourseDiscoveryActions extends StatelessWidget {
@@ -61,9 +62,9 @@ class CourseDiscoveryActions extends StatelessWidget {
             label: const Text('Asistente IA'),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
-              foregroundColor: CoursesColors.green800,
+              foregroundColor: CoursesColors.wine800,
               backgroundColor: CoursesColors.white,
-              side: const BorderSide(color: CoursesColors.green300),
+              side: BorderSide(color: CoursesColors.wine300),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -75,7 +76,7 @@ class CourseDiscoveryActions extends StatelessWidget {
           child: FilledButton.icon(
             onPressed: () => Navigator.push(
               context,
-              MaterialPageRoute<void>(
+              NexusPageRoute<void>(
                 builder: (_) => CourseClipsFeedPage(courses: legacyCourses),
               ),
             ),
@@ -83,8 +84,8 @@ class CourseDiscoveryActions extends StatelessWidget {
             label: const Text('Reels de cursos'),
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
-              backgroundColor: CoursesColors.green700,
-              foregroundColor: CoursesColors.white,
+              backgroundColor: CoursesColors.brand700,
+              foregroundColor: CoursesColors.onBrand,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),

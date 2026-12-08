@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 
 import '../../data/learning_storage.dart';
 import '../../data/local_course_store.dart';
@@ -90,7 +91,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
     return Theme(
       data: coursesTheme(),
       child: AnimatedBuilder(
-        animation: LocalCourseStore.instance,
+        animation: kNexusUi,
         builder: (context, _) {
           final store = LocalCourseStore.instance;
           final sub = store.mySubmission(_course, _a);
@@ -132,7 +133,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
                         expand: true,
                         onPressed: () => Navigator.push(
                           context,
-                          MaterialPageRoute(
+                          NexusPageRoute(
                             builder: (_) => SubmissionsPage(
                               course: _course,
                               assignment: _a,
@@ -160,7 +161,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
         children: [
           Text(
             _a.title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w800,
               color: CoursesColors.ink,
@@ -183,10 +184,10 @@ class _AssignmentPageState extends State<AssignmentPage> {
                     : 'Sin fecha limite',
                 icon: Icons.event_outlined,
                 background: store.isPastDue(_a)
-                    ? CoursesColors.ink
+                    ? CoursesColors.inkFixed
                     : CoursesColors.gray100,
                 foreground: store.isPastDue(_a)
-                    ? CoursesColors.white
+                    ? CoursesColors.onBrand
                     : CoursesColors.gray700,
               ),
               if (_a.required)
@@ -202,7 +203,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
             const SizedBox(height: 14),
             Text(
               _a.instructions,
-              style: const TextStyle(
+              style: TextStyle(
                 color: CoursesColors.gray700,
                 height: 1.55,
                 fontSize: 15,
@@ -221,11 +222,11 @@ class _AssignmentPageState extends State<AssignmentPage> {
         children: [
           Text(
             'Entregada el ${fmtDateTime(sub.submittedAt)}${sub.late ? ' (con retraso)' : ''}',
-            style: const TextStyle(color: CoursesColors.muted),
+            style: TextStyle(color: CoursesColors.muted),
           ),
           if (sub.status == 'returned') ...[
             const SizedBox(height: 10),
-            const Text(
+            Text(
               'Tu profesor la devolvio para que la corrijas. Puedes volver a entregarla.',
               style: TextStyle(
                 color: CoursesColors.gray700,
@@ -238,10 +239,10 @@ class _AssignmentPageState extends State<AssignmentPage> {
             if (sub.isGraded)
               Text(
                 '${fmtScore(sub.score ?? 0)} de ${_a.points} puntos',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
-                  color: CoursesColors.green700,
+                  color: CoursesColors.wine700,
                 ),
               ),
             if (sub.isGraded && _a.rubric.isNotEmpty) ...[
@@ -254,7 +255,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
                       Expanded(
                         child: Text(
                           r.title,
-                          style: const TextStyle(color: CoursesColors.gray700),
+                          style: TextStyle(color: CoursesColors.gray700),
                         ),
                       ),
                       Text(
@@ -271,12 +272,12 @@ class _AssignmentPageState extends State<AssignmentPage> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: CoursesColors.green50,
+                  color: CoursesColors.wine50,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   sub.feedback,
-                  style: const TextStyle(color: CoursesColors.gray700, height: 1.4),
+                  style: TextStyle(color: CoursesColors.gray700, height: 1.4),
                 ),
               ),
             ],
@@ -288,7 +289,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
 
   Widget _form(LocalCourseStore store, AssignmentSubmission? sub) {
     if (!store.isEnrolled(_course)) {
-      return const CoursePanel(
+      return CoursePanel(
         child: Text(
           'Inscribete al curso para entregar tareas.',
           style: TextStyle(color: CoursesColors.muted),
@@ -296,7 +297,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
       );
     }
     if (sub != null && sub.isGraded) {
-      return const CoursePanel(
+      return CoursePanel(
         child: Text(
           'La tarea ya fue calificada y no se puede modificar.',
           style: TextStyle(color: CoursesColors.muted),
@@ -304,7 +305,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
       );
     }
     if (store.isPastDue(_a) && !_a.allowLate) {
-      return const CoursePanel(
+      return CoursePanel(
         child: Text(
           'La fecha de entrega ya paso y esta tarea no acepta entregas tardias.',
           style: TextStyle(color: CoursesColors.muted),
@@ -318,7 +319,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (store.isPastDue(_a))
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 12),
               child: Text(
                 'Esta entrega se marcara como tardia.',
@@ -351,8 +352,8 @@ class _AssignmentPageState extends State<AssignmentPage> {
               ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.attach_file,
-                    color: CoursesColors.green700),
+                leading: Icon(Icons.attach_file,
+                    color: CoursesColors.wine700),
                 title: Text(_files[i].name),
                 onTap: () => openLink(context, _files[i].url),
                 trailing: IconButton(
@@ -372,7 +373,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
                   : const Icon(Icons.upload_file, size: 18),
               label: Text(_uploading ? 'Subiendo...' : 'Adjuntar archivo'),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 6),
               child: Text(
                 'Hasta 5 archivos de 25 MB.',

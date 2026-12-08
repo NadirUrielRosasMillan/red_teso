@@ -37,10 +37,10 @@ class AssignmentStatusPill extends StatelessWidget {
           ? const CoursePill(
               text: 'Vencida',
               icon: Icons.event_busy_outlined,
-              background: CoursesColors.ink,
-              foreground: CoursesColors.white,
+              background: CoursesColors.inkFixed,
+              foreground: CoursesColors.onBrand,
             )
-          : const CoursePill(
+          : CoursePill(
               text: 'Pendiente',
               icon: Icons.assignment_outlined,
               background: CoursesColors.gray100,
@@ -52,11 +52,11 @@ class AssignmentStatusPill extends StatelessWidget {
         return CoursePill(
           text: 'Calificada: ${fmtScore(sub.score ?? 0)}/${assignment.points}',
           icon: Icons.check_circle_rounded,
-          background: CoursesColors.green600,
-          foreground: CoursesColors.white,
+          background: CoursesColors.wine600,
+          foreground: CoursesColors.onBrand,
         );
       case 'returned':
-        return const CoursePill(
+        return CoursePill(
           text: 'Devuelta para corregir',
           icon: Icons.undo_rounded,
           background: CoursesColors.gray100,
@@ -66,8 +66,8 @@ class AssignmentStatusPill extends StatelessWidget {
         return CoursePill(
           text: sub.late ? 'Entregada con retraso' : 'Entregada',
           icon: Icons.task_alt_rounded,
-          background: CoursesColors.green100,
-          foreground: CoursesColors.green800,
+          background: CoursesColors.wine100,
+          foreground: CoursesColors.wine800,
         );
     }
   }

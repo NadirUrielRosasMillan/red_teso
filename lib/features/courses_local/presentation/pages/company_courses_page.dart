@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 import 'package:red_teso/features/courses/domain/models/course_model.dart'
     as legacy;
 import 'package:red_teso/features/courses/presentation/widgets/course_quote_modal.dart'
@@ -72,7 +73,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
       child: DefaultTabController(
         length: 2,
         child: AnimatedBuilder(
-          animation: LocalCourseStore.instance,
+          animation: kNexusUi,
           builder: (context, _) {
             final store = LocalCourseStore.instance;
             final all = store.courses.where((c) => c.published).toList();
@@ -89,7 +90,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                     icon: const Icon(Icons.verified_outlined),
                     onPressed: () => Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      NexusPageRoute(
                         builder: (_) => const CertificateVerifyPage(),
                       ),
                     ),
@@ -167,14 +168,14 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
             const SizedBox(height: 14),
             Text(
               '${courses.length} ${courses.length == 1 ? 'curso disponible' : 'cursos disponibles'}',
-              style: const TextStyle(
+              style: TextStyle(
                 color: CoursesColors.muted,
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 12),
             if (courses.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(40),
                 child: Column(
                   children: [
@@ -199,8 +200,15 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                   spacing: gap,
                   runSpacing: gap,
                   children: [
-                    for (final c in courses)
-                      SizedBox(width: w, child: _card(c)),
+                    for (var i = 0; i < courses.length; i++)
+                      SizedBox(
+                        width: w,
+                        child: NexusReveal(
+                          key: ValueKey('e-${courses[i].id}'),
+                          index: i,
+                          child: NexusTiltCard(child: _card(courses[i])),
+                        ),
+                      ),
                   ],
                 );
               }),
@@ -216,41 +224,30 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
           label: Text(label),
           selected: selected,
           showCheckmark: false,
-          selectedColor: CoursesColors.green200,
+          selectedColor: CoursesColors.wine200,
           onSelected: (_) => onTap(),
         ),
       );
 
   Widget _hero() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            CoursesColors.green900,
-            CoursesColors.green700,
-            CoursesColors.green600,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-      ),
+    return NexusReveal(
+      child: NexusHeroHeader(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          const NexusShineText(
             'Capacita a tu equipo con TESOEM',
             style: TextStyle(
-              color: CoursesColors.white,
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
+              color: CoursesColors.onBrand,
+              fontSize: 26,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.6,
             ),
           ),
           const SizedBox(height: 4),
           const Text(
             'Revisa el contenido de cada curso y solicita una cotizacion para tus empleados.',
-            style: TextStyle(color: CoursesColors.green100),
+            style: TextStyle(color: CoursesColors.brand100),
           ),
           const SizedBox(height: 14),
           TextField(
@@ -258,7 +255,8 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               hintText: 'Buscar curso, tema o docente',
-              prefixIcon: const Icon(Icons.search),
+              prefixIcon: Icon(Icons.search_rounded,
+                  color: CoursesColors.wine700),
               suffixIcon: _query.text.isEmpty
                   ? null
                   : IconButton(
@@ -272,12 +270,17 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
               fillColor: CoursesColors.white,
               contentPadding: const EdgeInsets.symmetric(vertical: 14),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide.none,
               ),
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -318,7 +321,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                   c.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
                     color: CoursesColors.ink,
@@ -329,7 +332,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                   c.summary.isNotEmpty ? c.summary : c.description,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: CoursesColors.gray700,
                     height: 1.4,
                   ),
@@ -351,10 +354,10 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                 const SizedBox(height: 12),
                 Text(
                   priceText,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: CoursesColors.green700,
+                    color: CoursesColors.wine700,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -364,14 +367,14 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                       child: OutlinedButton(
                         onPressed: () => Navigator.push(
                           context,
-                          MaterialPageRoute(
+                          NexusPageRoute(
                             builder: (_) => CoursePreviewPage(course: c),
                           ),
                         ),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(48, 46),
-                          foregroundColor: CoursesColors.green800,
-                          side: const BorderSide(color: CoursesColors.green300),
+                          foregroundColor: CoursesColors.wine800,
+                          side: BorderSide(color: CoursesColors.wine300),
                         ),
                         child: const Text('Ver contenido'),
                       ),
@@ -408,7 +411,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: CoursesColors.muted, fontSize: 12),
+              style: TextStyle(color: CoursesColors.muted, fontSize: 12),
             ),
           ),
         ],
@@ -418,7 +421,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
   Widget _requests(LocalCourseStore store) {
     final uid = store.uid;
     if (uid == null) {
-      return const Center(
+      return Center(
         child: Text(
           'Inicia sesion para ver tus solicitudes.',
           style: TextStyle(color: CoursesColors.muted),
@@ -454,7 +457,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
             return ym.compareTo(xm);
           });
         if (docs.isEmpty) {
-          return const Center(
+          return Center(
             child: Padding(
               padding: EdgeInsets.all(32),
               child: Text(
@@ -503,7 +506,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                 Expanded(
                   child: Text(
                     (m['courseTitle'] ?? 'Curso').toString(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: CoursesColors.ink,
                     ),
@@ -512,20 +515,20 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                 CoursePill(
                   text: status,
                   background:
-                      done ? CoursesColors.green600 : CoursesColors.gray100,
+                      done ? CoursesColors.wine600 : CoursesColors.gray100,
                   foreground:
-                      done ? CoursesColors.white : CoursesColors.gray700,
+                      done ? CoursesColors.onBrand : CoursesColors.gray700,
                 ),
               ],
             ),
             const SizedBox(height: 6),
             Text(
               '${m['employeeCount'] ?? '-'} empleados - ${m['modality'] ?? ''}',
-              style: const TextStyle(color: CoursesColors.gray700),
+              style: TextStyle(color: CoursesColors.gray700),
             ),
             Text(
               'Inicio estimado: ${m['estimatedStartDate'] ?? '-'}${date.isEmpty ? '' : ' - solicitada el $date'}',
-              style: const TextStyle(color: CoursesColors.muted, fontSize: 12),
+              style: TextStyle(color: CoursesColors.muted, fontSize: 12),
             ),
           ],
         ),

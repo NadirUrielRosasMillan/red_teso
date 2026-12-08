@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 
 import '../../data/local_course_store.dart';
 import '../../models/local_course.dart';
@@ -23,7 +24,7 @@ class SubmissionsPage extends StatelessWidget {
     return Theme(
       data: coursesTheme(),
       child: AnimatedBuilder(
-        animation: LocalCourseStore.instance,
+        animation: kNexusUi,
         builder: (context, _) {
           final store = LocalCourseStore.instance;
           final subs = store.submissionsOf(course, assignment);
@@ -51,10 +52,10 @@ class SubmissionsPage extends StatelessWidget {
                           text: '$pending por calificar',
                           icon: Icons.pending_actions_outlined,
                           background: pending > 0
-                              ? CoursesColors.green200
+                              ? CoursesColors.wine200
                               : CoursesColors.gray100,
                           foreground: pending > 0
-                              ? CoursesColors.green900
+                              ? CoursesColors.wine900
                               : CoursesColors.gray700,
                         ),
                         CoursePill(
@@ -65,7 +66,7 @@ class SubmissionsPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     if (subs.isEmpty)
-                      const CoursePanel(
+                      CoursePanel(
                         child: Text(
                           'Aun no hay entregas.',
                           style: TextStyle(color: CoursesColors.muted),
@@ -78,13 +79,13 @@ class SubmissionsPage extends StatelessWidget {
                           padding: EdgeInsets.zero,
                           child: ListTile(
                             leading: CircleAvatar(
-                              backgroundColor: CoursesColors.green100,
+                              backgroundColor: CoursesColors.wine100,
                               child: Text(
                                 s.userName.isEmpty
                                     ? '?'
                                     : s.userName.trim()[0].toUpperCase(),
-                                style: const TextStyle(
-                                  color: CoursesColors.green800,
+                                style: TextStyle(
+                                  color: CoursesColors.wine800,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -102,15 +103,15 @@ class SubmissionsPage extends StatelessWidget {
                                       ? 'Devuelta'
                                       : 'Por calificar'),
                               background: s.isGraded
-                                  ? CoursesColors.green600
+                                  ? CoursesColors.wine600
                                   : CoursesColors.gray100,
                               foreground: s.isGraded
-                                  ? CoursesColors.white
+                                  ? CoursesColors.onBrand
                                   : CoursesColors.gray700,
                             ),
                             onTap: () => Navigator.push(
                               context,
-                              MaterialPageRoute(
+                              NexusPageRoute(
                                 builder: (_) => GradeSubmissionPage(
                                   assignment: assignment,
                                   submission: s,
@@ -232,13 +233,13 @@ class _GradeSubmissionPageState extends State<GradeSubmissionPage> {
                     children: [
                       Text(
                         'Entregada el ${fmtDateTime(_s.submittedAt)}${_s.late ? ' (con retraso)' : ''}',
-                        style: const TextStyle(color: CoursesColors.muted),
+                        style: TextStyle(color: CoursesColors.muted),
                       ),
                       if (_s.text.trim().isNotEmpty) ...[
                         const SizedBox(height: 12),
                         SelectableText(
                           _s.text,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: CoursesColors.gray700,
                             height: 1.5,
                           ),
@@ -260,8 +261,8 @@ class _GradeSubmissionPageState extends State<GradeSubmissionPage> {
                         ListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.attach_file,
-                              color: CoursesColors.green700),
+                          leading: Icon(Icons.attach_file,
+                              color: CoursesColors.wine700),
                           title: Text(f.name),
                           onTap: () => openLink(context, f.url),
                         ),
@@ -298,7 +299,7 @@ class _GradeSubmissionPageState extends State<GradeSubmissionPage> {
                                     children: [
                                       Text(
                                         r.title,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontWeight: FontWeight.w700,
                                           color: CoursesColors.ink,
                                         ),
@@ -306,7 +307,7 @@ class _GradeSubmissionPageState extends State<GradeSubmissionPage> {
                                       if (r.description.trim().isNotEmpty)
                                         Text(
                                           r.description,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: CoursesColors.muted,
                                             fontSize: 13,
                                           ),
@@ -332,10 +333,10 @@ class _GradeSubmissionPageState extends State<GradeSubmissionPage> {
                       const SizedBox(height: 4),
                       Text(
                         'Calificacion: ${fmtScore(_total)} de ${_a.points}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: CoursesColors.green700,
+                          color: CoursesColors.wine700,
                         ),
                       ),
                       const SizedBox(height: 14),

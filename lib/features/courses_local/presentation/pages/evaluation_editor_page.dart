@@ -81,7 +81,7 @@ class _EvaluationEditorPageState extends State<EvaluationEditorPage> {
             label: Text(label(v)),
             selected: selected == v,
             showCheckmark: false,
-            selectedColor: CoursesColors.green200,
+            selectedColor: CoursesColors.wine200,
             onSelected: (_) => onPick(v),
           ),
       ],
@@ -92,7 +92,7 @@ class _EvaluationEditorPageState extends State<EvaluationEditorPage> {
         padding: const EdgeInsets.only(top: 16, bottom: 8),
         child: Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w700,
             color: CoursesColors.gray700,
           ),
@@ -147,7 +147,7 @@ class _EvaluationEditorPageState extends State<EvaluationEditorPage> {
                     ),
                   ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Agregar pregunta',
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
@@ -299,7 +299,7 @@ class _EvaluationEditorPageState extends State<EvaluationEditorPage> {
               },
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Una app no puede impedir que el alumno cambie de aplicacion: lo detecta, lo registra y entrega la evaluacion al llegar al limite. Veras las salidas de cada intento.',
               style: TextStyle(color: CoursesColors.muted, fontSize: 12),
             ),
@@ -433,14 +433,14 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
               Expanded(
                 child: Text(
                   widget.compact ? 'Pregunta' : 'Pregunta ${widget.index + 1}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w800,
                     color: CoursesColors.ink,
                   ),
                 ),
               ),
               if (!valid)
-                const CoursePill(
+                CoursePill(
                   text: 'Incompleta',
                   icon: Icons.info_outline,
                   background: CoursesColors.gray100,
@@ -463,7 +463,7 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
                   label: Text(en.value),
                   selected: _q.type == en.key,
                   showCheckmark: false,
-                  selectedColor: CoursesColors.green200,
+                  selectedColor: CoursesColors.wine200,
                   onSelected: (_) => _setType(en.key),
                 ),
             ],
@@ -474,7 +474,7 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
             spacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
+              Text(
                 'Puntos:',
                 style: TextStyle(color: CoursesColors.gray700),
               ),
@@ -483,7 +483,7 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
                   label: Text('$p'),
                   selected: _q.points == p,
                   showCheckmark: false,
-                  selectedColor: CoursesColors.green200,
+                  selectedColor: CoursesColors.wine200,
                   onSelected: (_) {
                     setState(() => _q.points = p);
                     widget.onChanged();
@@ -530,7 +530,7 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
       case 'tf':
         return Row(
           children: [
-            const Text(
+            Text(
               'Respuesta correcta:',
               style: TextStyle(color: CoursesColors.gray700),
             ),
@@ -540,7 +540,7 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
                 label: Text(i == 0 ? 'Verdadero' : 'Falso'),
                 selected: _q.correctIndex == i,
                 showCheckmark: false,
-                selectedColor: CoursesColors.green200,
+                selectedColor: CoursesColors.wine200,
                 onSelected: (_) {
                   setState(() => _q.correctIndex = i);
                   widget.onChanged();
@@ -555,7 +555,7 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
       case 'fill':
         return _fillEditor();
       case 'open':
-        return const Text(
+        return Text(
           'El alumno escribe su respuesta (minimo 5 caracteres). No se califica sola: en la retroalimentacion puedes escribir una respuesta de referencia que vera al responder.',
           style: TextStyle(color: CoursesColors.muted, fontSize: 12),
         );
@@ -568,7 +568,7 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Opciones (toca el circulo de la correcta)',
           style: TextStyle(color: CoursesColors.muted, fontSize: 12),
         ),
@@ -582,7 +582,7 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
                       ? Icons.check_circle_rounded
                       : Icons.radio_button_unchecked,
                   color: _q.correctIndex == i
-                      ? CoursesColors.green600
+                      ? CoursesColors.wine600
                       : CoursesColors.gray400,
                 ),
                 onPressed: () {
@@ -642,7 +642,7 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Pares: concepto y su definicion. El alumno los ve mezclados.',
           style: TextStyle(color: CoursesColors.muted, fontSize: 12),
         ),
@@ -662,7 +662,7 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
                     },
                   ),
                 ),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(horizontal: 6),
                   child: Icon(Icons.swap_horiz, color: CoursesColors.gray400),
                 ),
@@ -726,13 +726,13 @@ class _QuestionEditorCardState extends State<QuestionEditorCard> {
           ],
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Selecciona una palabra y pulsa el boton, o escribe [[respuesta]]. Para aceptar varias respuestas usa [[Paris|paris]].',
           style: TextStyle(color: CoursesColors.muted, fontSize: 12),
         ),
         const SizedBox(height: 8),
         if (blanks.isEmpty)
-          const Text(
+          Text(
             'Aun no hay espacios marcados.',
             style: TextStyle(color: CoursesColors.gray700),
           )

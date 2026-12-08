@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 
 import '../../data/local_course_store.dart';
 import '../../data/reminders.dart';
 import '../theme/courses_theme.dart';
 import '../widgets/course_widgets.dart';
+import '../widgets/nexus_chrome.dart';
 import 'assignment_page.dart';
 import 'classroom_page.dart';
 import 'course_detail_page.dart';
@@ -18,42 +20,19 @@ class NotificationBell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: LocalCourseStore.instance,
+      animation: kNexusUi,
       builder: (context, _) {
         final count =
             buildReminders(LocalCourseStore.instance).where((r) => r.counts).length;
-        return IconButton(
+        return NexusIconAction(
           tooltip: 'Recordatorios y avisos',
+          icon: count > 0
+              ? Icons.notifications_active_outlined
+              : Icons.notifications_none_rounded,
+          badge: count,
           onPressed: () => Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => const NotificationsPage()),
-          ),
-          icon: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              const Icon(Icons.notifications_outlined),
-              if (count > 0)
-                Positioned(
-                  right: -6,
-                  top: -4,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: CoursesColors.green600,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      count > 9 ? '9+' : '$count',
-                      style: const TextStyle(
-                        color: CoursesColors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+            NexusPageRoute(builder: (_) => const NotificationsPage()),
           ),
         );
       },
@@ -97,7 +76,7 @@ class NotificationsPage extends StatelessWidget {
         page = SubmissionsPage(course: r.course, assignment: r.assignment!);
         break;
     }
-    Navigator.push(context, MaterialPageRoute(builder: (_) => page!));
+    Navigator.push(context, NexusPageRoute(builder: (_) => page!));
   }
 
   @override
@@ -105,7 +84,7 @@ class NotificationsPage extends StatelessWidget {
     return Theme(
       data: coursesTheme(),
       child: AnimatedBuilder(
-        animation: LocalCourseStore.instance,
+        animation: kNexusUi,
         builder: (context, _) {
           final store = LocalCourseStore.instance;
           final items = buildReminders(store);
@@ -122,7 +101,7 @@ class NotificationsPage extends StatelessWidget {
               ],
             ),
             body: items.isEmpty
-                ? const Center(
+                ? Center(
                     child: Padding(
                       padding: EdgeInsets.all(32),
                       child: Text(
@@ -150,13 +129,13 @@ class NotificationsPage extends StatelessWidget {
                                   ),
                                   leading: CircleAvatar(
                                     backgroundColor: r.urgent
-                                        ? CoursesColors.green600
-                                        : CoursesColors.green100,
+                                        ? CoursesColors.wine600
+                                        : CoursesColors.wine100,
                                     child: Icon(
                                       _icon(r.kind),
                                       color: r.urgent
-                                          ? CoursesColors.white
-                                          : CoursesColors.green800,
+                                          ? CoursesColors.onBrand
+                                          : CoursesColors.wine800,
                                     ),
                                   ),
                                   title: Text(
@@ -177,8 +156,8 @@ class NotificationsPage extends StatelessWidget {
                                       : (r.urgent
                                           ? const CoursePill(
                                               text: 'Pronto',
-                                              background: CoursesColors.ink,
-                                              foreground: CoursesColors.white,
+                                              background: CoursesColors.inkFixed,
+                                              foreground: CoursesColors.onBrand,
                                             )
                                           : null),
                                   onTap: () => _open(context, r),
