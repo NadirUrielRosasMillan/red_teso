@@ -169,9 +169,9 @@ class _InlineQuestionViewState extends State<InlineQuestionView> {
         runSpacing: 6,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          const Icon(Icons.help_center_outlined,
+          Icon(Icons.help_center_outlined,
               size: 20, color: CoursesColors.wine700),
-          const Text(
+          Text(
             'PREGUNTA DE LA LECCION',
             style: TextStyle(
               color: CoursesColors.wine800,
@@ -216,12 +216,12 @@ class _InlineQuestionViewState extends State<InlineQuestionView> {
           iq.required
               ? 'Debes responder esta pregunta para completar la leccion.'
               : 'Pregunta de practica.',
-          style: const TextStyle(color: CoursesColors.gray700, height: 1.4),
+          style: TextStyle(color: CoursesColors.gray700, height: 1.4),
         ),
         const SizedBox(height: 6),
         Text(
           'Al abrirla empieza el cronometro: tendras ${iq.seconds} segundos para responder.',
-          style: const TextStyle(color: CoursesColors.muted),
+          style: TextStyle(color: CoursesColors.muted),
         ),
         const SizedBox(height: 14),
         CoursePrimaryButton(
@@ -241,7 +241,7 @@ class _InlineQuestionViewState extends State<InlineQuestionView> {
         if (q.type != 'fill')
           Text(
             q.text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: CoursesColors.ink,
@@ -250,7 +250,7 @@ class _InlineQuestionViewState extends State<InlineQuestionView> {
           ),
         if (q.type != 'fill') const SizedBox(height: 12),
         if (q.type == 'fill')
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 6),
             child: Text(
               'Completa los espacios en blanco.',
@@ -329,7 +329,7 @@ class _InlineQuestionViewState extends State<InlineQuestionView> {
                   : CoursesColors.gray700,
             ),
             if (timedOut)
-              const CoursePill(
+              CoursePill(
                 text: 'Se agoto el tiempo',
                 icon: Icons.timer_off_outlined,
                 background: CoursesColors.gray100,
@@ -350,7 +350,7 @@ class _InlineQuestionViewState extends State<InlineQuestionView> {
         if (q.type != 'fill')
           Text(
             q.text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: CoursesColors.ink,
@@ -360,7 +360,7 @@ class _InlineQuestionViewState extends State<InlineQuestionView> {
         if (iq.reveal || isOpen)
           QuestionReview(question: q, answer: answer)
         else
-          const Text(
+          Text(
             'Tu respuesta quedo registrada.',
             style: TextStyle(color: CoursesColors.muted),
           ),

@@ -1,5 +1,3 @@
-import '../models/local_course.dart';
-
 /// Carreras del TESOEM con su nombre corto, imagen ilustrativa y las
 /// categorias de curso que les son mas afines.
 ///
@@ -94,20 +92,9 @@ TesoemCareer? careerByName(String name) {
   return null;
 }
 
-/// Imagen ilustrativa para un curso sin portada: la de su primera carrera
-/// o la de la carrera mas afin a su categoria; si aplica a todas, una fija.
-String careerAssetFor(LocalCourse course) {
-  for (final n in course.careerList) {
-    final c = careerByName(n);
-    if (c != null) return c.asset;
-  }
+TesoemCareer? careerByShort(String short) {
   for (final c in kTesoemCareers) {
-    if (c.categories.contains(course.category)) return c.asset;
+    if (c.short == short) return c;
   }
-  // Cursos para todas las carreras: una ilustracion fija segun el id.
-  var sum = 0;
-  for (final u in course.id.codeUnits) {
-    sum += u;
-  }
-  return kTesoemCareers[sum % kTesoemCareers.length].asset;
+  return null;
 }

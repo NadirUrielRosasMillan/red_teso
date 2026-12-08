@@ -147,7 +147,7 @@ class _NexusIntroSplashState extends State<NexusIntroSplash>
                   text: 'Nexus',
                   progress: title,
                   style: TextStyle(
-                    color: CoursesColors.white,
+                    color: CoursesColors.onBrand,
                     fontSize: math.min(size.width * 0.12, 54),
                     fontWeight: FontWeight.w900,
                     letterSpacing: -1.5,
@@ -160,7 +160,7 @@ class _NexusIntroSplashState extends State<NexusIntroSplash>
                   child: Text(
                     'APRENDE',
                     style: TextStyle(
-                      color: CoursesColors.wine200,
+                      color: CoursesColors.brand200,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 2 + 10 * sub,
@@ -174,7 +174,7 @@ class _NexusIntroSplashState extends State<NexusIntroSplash>
                     child: Text(
                       widget.greeting!,
                       style: TextStyle(
-                        color: CoursesColors.white.withValues(alpha: 0.75),
+                        color: CoursesColors.onBrand.withValues(alpha: 0.75),
                         fontSize: 15,
                       ),
                     ),
@@ -265,8 +265,8 @@ class _MarkPainter extends CustomPainter {
           Offset(0, 0),
           Offset(w, h),
           [
-            CoursesColors.wine600.withValues(alpha: plateOpacity),
-            CoursesColors.wine900.withValues(alpha: plateOpacity),
+            CoursesColors.brand600.withValues(alpha: plateOpacity),
+            CoursesColors.brand900.withValues(alpha: plateOpacity),
           ],
         ),
     );
@@ -275,7 +275,7 @@ class _MarkPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2
-        ..color = CoursesColors.white.withValues(alpha: 0.18 * plateOpacity),
+        ..color = CoursesColors.onBrand.withValues(alpha: 0.18 * plateOpacity),
     );
 
     // Trazo de la N.
@@ -298,7 +298,7 @@ class _MarkPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..strokeWidth = w * 0.13
-        ..color = CoursesColors.wine300.withValues(alpha: 0.45)
+        ..color = CoursesColors.brand300.withValues(alpha: 0.45)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
     );
     canvas.drawPath(
@@ -307,7 +307,7 @@ class _MarkPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           Offset(w * 0.3, h * 0.3),
           Offset(w * 0.7, h * 0.7),
-          [CoursesColors.white, CoursesColors.wine200],
+          [CoursesColors.onBrand, CoursesColors.brand200],
         ),
     );
 
@@ -318,7 +318,7 @@ class _MarkPainter extends CustomPainter {
         tip,
         w * 0.07,
         Paint()
-          ..color = CoursesColors.white.withValues(alpha: 0.8)
+          ..color = CoursesColors.onBrand.withValues(alpha: 0.8)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
       );
     }
@@ -345,9 +345,9 @@ class _MarkPainter extends CustomPainter {
           ..shader = ui.Gradient.sweep(
             Offset.zero,
             [
-              CoursesColors.white.withValues(alpha: 0),
-              CoursesColors.white,
-              CoursesColors.wine300,
+              CoursesColors.onBrand.withValues(alpha: 0),
+              CoursesColors.onBrand,
+              CoursesColors.brand300,
             ],
             [0, 0.6, 1],
           ),

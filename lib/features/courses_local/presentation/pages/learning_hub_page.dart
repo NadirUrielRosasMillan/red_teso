@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:red_teso/features/auth/presentation/providers/auth_provider.dart';
 
 import '../../data/local_course_store.dart';
+import '../../data/nexus_prefs.dart';
 import '../theme/courses_theme.dart';
 import '../widgets/nexus_motion.dart';
 import '../widgets/nexus_splash.dart';
@@ -33,6 +34,7 @@ class _LearningHubPageState extends State<LearningHubPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final store = LocalCourseStore.instance;
+      NexusPrefs.instance.load(uid: user?.uid ?? '');
       if (user == null || role == UserType.none) {
         store.detach();
       } else {

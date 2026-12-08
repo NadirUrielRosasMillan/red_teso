@@ -146,7 +146,7 @@ class _CourseStatsPageState extends State<CourseStatsPage> {
           children: [
             Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w800,
                 color: CoursesColors.wine700,
@@ -154,7 +154,7 @@ class _CourseStatsPageState extends State<CourseStatsPage> {
             ),
             Text(
               label,
-              style: const TextStyle(color: CoursesColors.muted, fontSize: 12),
+              style: TextStyle(color: CoursesColors.muted, fontSize: 12),
             ),
           ],
         ),
@@ -186,7 +186,7 @@ class _CourseStatsPageState extends State<CourseStatsPage> {
       ),
       const CourseSectionTitle('Alumnos que completaron cada leccion'),
       if (lessons.isEmpty)
-        const Text(
+        Text(
           'El curso aun no tiene lecciones.',
           style: TextStyle(color: CoursesColors.muted),
         ),
@@ -233,7 +233,7 @@ class _CourseStatsPageState extends State<CourseStatsPage> {
       ),
       const SizedBox(height: 12),
       if (rows.isEmpty)
-        const CoursePanel(
+        CoursePanel(
           child: Text(
             'No hay alumnos con ese filtro.',
             style: TextStyle(color: CoursesColors.muted),
@@ -259,7 +259,7 @@ class _CourseStatsPageState extends State<CourseStatsPage> {
                     if (r.email.isNotEmpty)
                       Text(
                         r.email,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: CoursesColors.muted,
                           fontSize: 12,
                         ),
@@ -280,7 +280,7 @@ class _CourseStatsPageState extends State<CourseStatsPage> {
                               ? CoursesColors.wine600
                               : CoursesColors.gray100,
                           foreground: r.status == 'terminado'
-                              ? CoursesColors.white
+                              ? CoursesColors.onBrand
                               : CoursesColors.gray700,
                         ),
                         if (r.hasCertificate)
@@ -292,8 +292,8 @@ class _CourseStatsPageState extends State<CourseStatsPage> {
                           CoursePill(
                             text: '${r.violations} salidas',
                             icon: Icons.visibility_off_outlined,
-                            background: CoursesColors.ink,
-                            foreground: CoursesColors.white,
+                            background: CoursesColors.inkFixed,
+                            foreground: CoursesColors.onBrand,
                           ),
                       ],
                     ),
@@ -317,7 +317,7 @@ class _CourseStatsPageState extends State<CourseStatsPage> {
   Widget _evaluations(CourseStats s) {
     final list = s.evalStats;
     if (list.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
           'Este curso no tiene evaluaciones.',
           style: TextStyle(color: CoursesColors.muted),
@@ -334,7 +334,7 @@ class _CourseStatsPageState extends State<CourseStatsPage> {
               children: [
                 Text(
                   e.evaluation.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: CoursesColors.ink,
@@ -405,17 +405,17 @@ class StudentDetailPage extends StatelessWidget {
                       if (p.enrolledAt > 0)
                         Text(
                           'Inscrito el ${fmtDateTime(p.enrolledAt)}',
-                          style: const TextStyle(color: CoursesColors.muted),
+                          style: TextStyle(color: CoursesColors.muted),
                         ),
                       if (p.updatedAt > 0)
                         Text(
                           'Ultima actividad: ${fmtDateTime(p.updatedAt)}',
-                          style: const TextStyle(color: CoursesColors.muted),
+                          style: TextStyle(color: CoursesColors.muted),
                         ),
                       if (row.hasCertificate)
                         Text(
                           'Certificado ${p.certificateFolio}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: CoursesColors.wine700,
                             fontWeight: FontWeight.w700,
                           ),
@@ -444,7 +444,7 @@ class StudentDetailPage extends StatelessWidget {
                             subtitle: Text(m.title),
                             trailing: Text(
                               _mins(p.lessons[l.id]?.seconds ?? 0),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: CoursesColors.muted,
                                 fontSize: 12,
                               ),
@@ -464,7 +464,7 @@ class StudentDetailPage extends StatelessWidget {
                           children: [
                             Text(
                               e.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 color: CoursesColors.ink,
                               ),
@@ -474,7 +474,7 @@ class StudentDetailPage extends StatelessWidget {
                               p.evaluationScores.containsKey(e.id)
                                   ? 'Mejor calificacion: ${p.evaluationScores[e.id]}'
                                   : 'Sin intentos',
-                              style: const TextStyle(color: CoursesColors.muted),
+                              style: TextStyle(color: CoursesColors.muted),
                             ),
                             for (final a in p.attempts[e.id] ?? const <AttemptRecord>[])
                               ExpansionTile(
@@ -487,7 +487,7 @@ class StudentDetailPage extends StatelessWidget {
                                 ),
                                 children: [
                                   if (a.log.isEmpty)
-                                    const Padding(
+                                    Padding(
                                       padding: EdgeInsets.only(bottom: 8),
                                       child: Text(
                                         'Sin eventos registrados.',
@@ -501,7 +501,7 @@ class StudentDetailPage extends StatelessWidget {
                                         padding: const EdgeInsets.only(bottom: 4),
                                         child: Text(
                                           line,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
                                             color: CoursesColors.gray700,
                                           ),
@@ -554,7 +554,7 @@ class StudentDetailPage extends StatelessWidget {
               background:
                   sub != null && sub.isGraded ? CoursesColors.wine600 : CoursesColors.gray100,
               foreground:
-                  sub != null && sub.isGraded ? CoursesColors.white : CoursesColors.gray700,
+                  sub != null && sub.isGraded ? CoursesColors.onBrand : CoursesColors.gray700,
             ),
           ],
         ),

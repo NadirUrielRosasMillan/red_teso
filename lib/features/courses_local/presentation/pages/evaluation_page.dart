@@ -280,7 +280,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
                 children: [
                   Text(
                     _e.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
                       color: CoursesColors.ink,
@@ -290,7 +290,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
                     const SizedBox(height: 8),
                     Text(
                       _e.description,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: CoursesColors.gray700,
                         height: 1.5,
                       ),
@@ -368,7 +368,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
                           backgroundColor: CoursesColors.wine100,
                           child: Text(
                             '${i + 1}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: CoursesColors.wine800,
                               fontWeight: FontWeight.w800,
                             ),
@@ -393,7 +393,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
               onPressed: canStart ? _start : null,
             ),
             if (valid.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 10),
                 child: Text(
                   'El profesor aun no completa las preguntas de esta evaluacion.',
@@ -401,7 +401,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
                 ),
               ),
             if (left == 0)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 10),
                 child: Text(
                   'Ya usaste todos tus intentos.',
@@ -421,13 +421,13 @@ class _EvaluationPageState extends State<EvaluationPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.shield_outlined,
+          Icon(Icons.shield_outlined,
               size: 18, color: CoursesColors.wine700),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(color: CoursesColors.gray700, height: 1.4),
+              style: TextStyle(color: CoursesColors.gray700, height: 1.4),
             ),
           ),
         ],
@@ -485,9 +485,9 @@ class _EvaluationPageState extends State<EvaluationPage> {
               text: _mmss(_remaining),
               icon: Icons.timer_outlined,
               background:
-                  _remaining < 60 ? CoursesColors.ink : CoursesColors.wine100,
+                  _remaining < 60 ? CoursesColors.inkFixed : CoursesColors.wine100,
               foreground:
-                  _remaining < 60 ? CoursesColors.white : CoursesColors.wine900,
+                  _remaining < 60 ? CoursesColors.onBrand : CoursesColors.wine900,
             ),
           ],
           if (_e.proctored) ...[
@@ -511,7 +511,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
   Widget _examFooter(ExamSession s) {
     final last = _index == s.questions.length - 1;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: CoursesColors.white,
         border: Border(top: BorderSide(color: CoursesColors.line)),
       ),
@@ -552,7 +552,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: isAnswered(s.questions[i], _answers[s.questions[i].id])
-                                ? CoursesColors.white
+                                ? CoursesColors.onBrand
                                 : CoursesColors.gray700,
                           ),
                         ),
@@ -624,7 +624,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
         if (q.type != 'fill')
           Text(
             q.text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: CoursesColors.ink,
@@ -632,7 +632,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
             ),
           ),
         if (q.type == 'match')
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 4),
             child: Text(
               'Elige la definicion que corresponde a cada concepto.',
@@ -640,7 +640,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
             ),
           ),
         if (q.type == 'fill')
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 6),
             child: Text(
               'Completa los espacios en blanco.',
@@ -689,26 +689,26 @@ class _EvaluationPageState extends State<EvaluationPage> {
                     background:
                         r.passed ? CoursesColors.wine600 : CoursesColors.gray100,
                     foreground:
-                        r.passed ? CoursesColors.white : CoursesColors.gray700,
+                        r.passed ? CoursesColors.onBrand : CoursesColors.gray700,
                   ),
                   const SizedBox(height: 10),
                   Text(
                     '${r.correct} de ${r.total} preguntas totalmente correctas',
-                    style: const TextStyle(color: CoursesColors.muted),
+                    style: TextStyle(color: CoursesColors.muted),
                   ),
                   if (r.auto) ...[
                     const SizedBox(height: 8),
                     Text(
                       'Se entrego automaticamente: ${_autoReason.isEmpty ? 'entrega automatica' : _autoReason}.',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: CoursesColors.gray700),
+                      style: TextStyle(color: CoursesColors.gray700),
                     ),
                   ],
                   if (_e.proctored && r.violations > 0) ...[
                     const SizedBox(height: 6),
                     Text(
                       'Salidas registradas: ${r.violations}',
-                      style: const TextStyle(color: CoursesColors.muted),
+                      style: TextStyle(color: CoursesColors.muted),
                     ),
                   ],
                   const SizedBox(height: 16),
@@ -740,7 +740,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
                   child: _review(i, s.questions[i], r),
                 ),
             ] else
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 14),
                 child: Text(
                   'Tu profesor no muestra las respuestas correctas en esta evaluacion.',
@@ -771,7 +771,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
               Expanded(
                 child: Text(
                   'Pregunta ${i + 1}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w800,
                     color: CoursesColors.ink,
                   ),
@@ -789,7 +789,7 @@ class _EvaluationPageState extends State<EvaluationPage> {
           if (q.type != 'fill')
             Text(
               q.text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: CoursesColors.ink,

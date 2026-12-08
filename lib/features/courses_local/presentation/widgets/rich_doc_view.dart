@@ -27,35 +27,35 @@ const Map<String, String> kCalloutLabels = {
 CalloutLook calloutLook(String kind) {
   switch (kind) {
     case 'important':
-      return const CalloutLook(
+      return CalloutLook(
         Icons.priority_high_rounded,
         'Importante',
         CoursesColors.wine800,
         CoursesColors.wine100,
       );
     case 'example':
-      return const CalloutLook(
+      return CalloutLook(
         Icons.lightbulb_outline_rounded,
         'Ejemplo',
         CoursesColors.gray700,
         CoursesColors.gray100,
       );
     case 'tip':
-      return const CalloutLook(
+      return CalloutLook(
         Icons.tips_and_updates_outlined,
         'Consejo',
         CoursesColors.wine600,
         CoursesColors.wine50,
       );
     case 'warning':
-      return const CalloutLook(
+      return CalloutLook(
         Icons.warning_amber_rounded,
         'Cuidado',
         CoursesColors.ink,
         CoursesColors.gray100,
       );
     default:
-      return const CalloutLook(
+      return CalloutLook(
         Icons.info_outline_rounded,
         'Informacion',
         CoursesColors.wine600,
@@ -164,7 +164,7 @@ class RichDocView extends StatelessWidget {
         );
         break;
       case 'dots':
-        line = const Center(
+        line = Center(
           child: Text(
             '\u2022   \u2022   \u2022',
             style: TextStyle(
@@ -190,7 +190,7 @@ class RichDocView extends StatelessWidget {
         );
         break;
       default:
-        line = const Divider(height: 1, thickness: 1, color: CoursesColors.line);
+        line = Divider(height: 1, thickness: 1, color: CoursesColors.line);
     }
     return Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: line);
   }
@@ -291,7 +291,7 @@ class RichDocView extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           e.text,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: CoursesColors.gray700,
                             fontSize: 15,
                             height: 1.5,

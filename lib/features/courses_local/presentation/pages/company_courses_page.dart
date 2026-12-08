@@ -74,7 +74,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
       child: DefaultTabController(
         length: 2,
         child: AnimatedBuilder(
-          animation: LocalCourseStore.instance,
+          animation: kNexusUi,
           builder: (context, _) {
             final store = LocalCourseStore.instance;
             final all = store.courses.where((c) => c.published).toList();
@@ -176,14 +176,14 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
             const SizedBox(height: 14),
             Text(
               '${courses.length} ${courses.length == 1 ? 'curso disponible' : 'cursos disponibles'}',
-              style: const TextStyle(
+              style: TextStyle(
                 color: CoursesColors.muted,
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 12),
             if (courses.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(40),
                 child: Column(
                   children: [
@@ -246,7 +246,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
           const NexusShineText(
             'Capacita a tu equipo con TESOEM',
             style: TextStyle(
-              color: CoursesColors.white,
+              color: CoursesColors.onBrand,
               fontSize: 26,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.6,
@@ -255,7 +255,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
           const SizedBox(height: 4),
           const Text(
             'Revisa el contenido de cada curso y solicita una cotizacion para tus empleados.',
-            style: TextStyle(color: CoursesColors.wine100),
+            style: TextStyle(color: CoursesColors.brand100),
           ),
           const SizedBox(height: 14),
           TextField(
@@ -263,7 +263,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               hintText: 'Buscar curso, tema o docente',
-              prefixIcon: const Icon(Icons.search_rounded,
+              prefixIcon: Icon(Icons.search_rounded,
                   color: CoursesColors.wine700),
               suffixIcon: _query.text.isEmpty
                   ? null
@@ -329,7 +329,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                   c.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
                     color: CoursesColors.ink,
@@ -340,7 +340,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                   c.summary.isNotEmpty ? c.summary : c.description,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: CoursesColors.gray700,
                     height: 1.4,
                   ),
@@ -362,7 +362,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                 const SizedBox(height: 12),
                 Text(
                   priceText,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: CoursesColors.wine700,
@@ -382,7 +382,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(48, 46),
                           foregroundColor: CoursesColors.wine800,
-                          side: const BorderSide(color: CoursesColors.wine300),
+                          side: BorderSide(color: CoursesColors.wine300),
                         ),
                         child: const Text('Ver contenido'),
                       ),
@@ -419,7 +419,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: CoursesColors.muted, fontSize: 12),
+              style: TextStyle(color: CoursesColors.muted, fontSize: 12),
             ),
           ),
         ],
@@ -429,7 +429,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
   Widget _requests(LocalCourseStore store) {
     final uid = store.uid;
     if (uid == null) {
-      return const Center(
+      return Center(
         child: Text(
           'Inicia sesion para ver tus solicitudes.',
           style: TextStyle(color: CoursesColors.muted),
@@ -465,7 +465,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
             return ym.compareTo(xm);
           });
         if (docs.isEmpty) {
-          return const Center(
+          return Center(
             child: Padding(
               padding: EdgeInsets.all(32),
               child: Text(
@@ -514,7 +514,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                 Expanded(
                   child: Text(
                     (m['courseTitle'] ?? 'Curso').toString(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: CoursesColors.ink,
                     ),
@@ -525,18 +525,18 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                   background:
                       done ? CoursesColors.wine600 : CoursesColors.gray100,
                   foreground:
-                      done ? CoursesColors.white : CoursesColors.gray700,
+                      done ? CoursesColors.onBrand : CoursesColors.gray700,
                 ),
               ],
             ),
             const SizedBox(height: 6),
             Text(
               '${m['employeeCount'] ?? '-'} empleados - ${m['modality'] ?? ''}',
-              style: const TextStyle(color: CoursesColors.gray700),
+              style: TextStyle(color: CoursesColors.gray700),
             ),
             Text(
               'Inicio estimado: ${m['estimatedStartDate'] ?? '-'}${date.isEmpty ? '' : ' - solicitada el $date'}',
-              style: const TextStyle(color: CoursesColors.muted, fontSize: 12),
+              style: TextStyle(color: CoursesColors.muted, fontSize: 12),
             ),
           ],
         ),

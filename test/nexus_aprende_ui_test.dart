@@ -54,7 +54,18 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(tester.takeException(), isNull);
-      expect(find.text('Aprende sin limites'), findsOneWidget);
+      expect(find.text('Explora por carrera'), findsOneWidget);
+      // Baja hasta la rejilla de cursos.
+      final vertical = find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      );
+      for (var i = 0; i < 12 && find.text('Ver curso').evaluate().isEmpty; i++) {
+        await tester.drag(vertical.last, const Offset(0, -300));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       expect(find.byType(CourseCatalogCard), findsWidgets);
 
       // Abre el detalle con la transicion y el Hero de la portada.

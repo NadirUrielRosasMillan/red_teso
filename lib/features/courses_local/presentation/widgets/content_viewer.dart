@@ -211,7 +211,7 @@ class ContentBlockView extends StatelessWidget {
               Expanded(
                 child: Text(
                   b.title.isEmpty ? contentKindLabel(b.kind) : b.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: CoursesColors.ink,
                   ),
@@ -227,7 +227,7 @@ class ContentBlockView extends StatelessWidget {
             const SizedBox(height: 12),
             SelectableText(
               b.content,
-              style: const TextStyle(
+              style: TextStyle(
                 color: CoursesColors.gray700,
                 height: 1.6,
               ),
@@ -237,11 +237,11 @@ class ContentBlockView extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               b.caption,
-              style: const TextStyle(color: CoursesColors.muted, fontSize: 12),
+              style: TextStyle(color: CoursesColors.muted, fontSize: 12),
             ),
           ],
           if (b.kind == ContentKind.text && !hasText)
-            const Text(
+            Text(
               'Contenido pendiente de agregar.',
               style: TextStyle(color: CoursesColors.muted),
             ),
@@ -258,7 +258,7 @@ class ContentBlockView extends StatelessWidget {
         color: CoursesColors.gray100,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text(text, style: const TextStyle(color: CoursesColors.muted)),
+      child: Text(text, style: TextStyle(color: CoursesColors.muted)),
     );
   }
 }
@@ -299,10 +299,10 @@ class _YoutubeCard extends StatelessWidget {
                 child: Icon(
                   Icons.play_circle_fill_rounded,
                   size: 64,
-                  color: CoursesColors.white,
+                  color: CoursesColors.onBrand,
                 ),
               ),
-              const Positioned(
+              Positioned(
                 left: 12,
                 bottom: 10,
                 child: CoursePill(
@@ -351,7 +351,7 @@ class _FileCard extends StatelessWidget {
               _fileName(url),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: CoursesColors.ink,
                 fontWeight: FontWeight.w600,
               ),
@@ -450,7 +450,7 @@ class _NetworkVideoPlayerState extends State<NetworkVideoPlayer> {
         ),
         child: Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'No se pudo reproducir el video.',
                 style: TextStyle(color: CoursesColors.muted),
@@ -486,7 +486,7 @@ class _NetworkVideoPlayerState extends State<NetworkVideoPlayer> {
                     valueListenable: c,
                     builder: (context, value, _) => IconButton(
                       iconSize: 56,
-                      color: CoursesColors.white,
+                      color: CoursesColors.onBrand,
                       icon: Icon(
                         value.isPlaying
                             ? Icons.pause_circle_filled_rounded
@@ -502,7 +502,7 @@ class _NetworkVideoPlayerState extends State<NetworkVideoPlayer> {
             VideoProgressIndicator(
               c,
               allowScrubbing: true,
-              colors: const VideoProgressColors(
+              colors: VideoProgressColors(
                 playedColor: CoursesColors.wine500,
                 bufferedColor: CoursesColors.gray400,
                 backgroundColor: CoursesColors.gray700,

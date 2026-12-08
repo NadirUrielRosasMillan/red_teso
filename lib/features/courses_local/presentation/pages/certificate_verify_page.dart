@@ -69,7 +69,7 @@ class _CertificateVerifyPageState extends State<CertificateVerifyPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Escribe el folio impreso en el certificado.',
                         style: TextStyle(color: CoursesColors.muted),
                       ),
@@ -98,7 +98,7 @@ class _CertificateVerifyPageState extends State<CertificateVerifyPage> {
                 const SizedBox(height: 14),
                 if (_error != null) CourseErrorBanner(message: _error!),
                 if (_searched && _found == null)
-                  const CoursePanel(
+                  CoursePanel(
                     child: Row(
                       children: [
                         Icon(Icons.search_off, color: CoursesColors.gray400),
@@ -126,11 +126,11 @@ class _CertificateVerifyPageState extends State<CertificateVerifyPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const CoursePill(
+          CoursePill(
             text: 'Certificado valido',
             icon: Icons.verified_rounded,
             background: CoursesColors.wine600,
-            foreground: CoursesColors.white,
+            foreground: CoursesColors.onBrand,
           ),
           const SizedBox(height: 14),
           _row('Folio', d.folio),
@@ -155,13 +155,13 @@ class _CertificateVerifyPageState extends State<CertificateVerifyPage> {
             width: 96,
             child: Text(
               label,
-              style: const TextStyle(color: CoursesColors.muted),
+              style: TextStyle(color: CoursesColors.muted),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: CoursesColors.ink,
               ),

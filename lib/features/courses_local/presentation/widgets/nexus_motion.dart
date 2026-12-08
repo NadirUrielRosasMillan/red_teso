@@ -6,6 +6,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../data/local_course_store.dart';
+import '../../data/nexus_prefs.dart';
 import '../theme/courses_theme.dart';
 
 /// Kit de movimiento de Nexus Aprende.
@@ -30,7 +32,13 @@ class NexusCurves {
 }
 
 bool nexusReduceMotion(BuildContext context) =>
-    MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    NexusPrefs.instance.reduceMotion ||
+    (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+
+/// Escuchar esto reconstruye la pantalla cuando cambian los datos de los
+/// cursos o las preferencias visuales (modo oscuro, favoritos...).
+final Listenable kNexusUi =
+    Listenable.merge([LocalCourseStore.instance, NexusPrefs.instance]);
 
 /// Compuerta de entradas: mientras su valor es false, las animaciones de
 /// entrada (NexusReveal, NexusShineText) que estan debajo esperan. El splash
@@ -592,7 +600,7 @@ class _AuroraPainter extends CustomPainter {
     final ring = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
-      ..color = CoursesColors.white.withValues(alpha: 0.07 * intensity);
+      ..color = CoursesColors.onBrand.withValues(alpha: 0.07 * intensity);
     final center = Offset(size.width * 0.92, size.height * 0.1);
     for (var i = 1; i <= 5; i++) {
       final r = s * 0.12 * i + 6 * math.sin(a + i);
@@ -601,7 +609,7 @@ class _AuroraPainter extends CustomPainter {
 
     if (grid) {
       final g = Paint()
-        ..color = CoursesColors.white.withValues(alpha: 0.035 * intensity)
+        ..color = CoursesColors.onBrand.withValues(alpha: 0.035 * intensity)
         ..strokeWidth = 1;
       const step = 28.0;
       final shift = (t.value * step * 4) % step;
@@ -640,7 +648,7 @@ class NexusHeroHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
         boxShadow: [
           BoxShadow(
-            color: CoursesColors.wine900.withValues(alpha: 0.28),
+            color: CoursesColors.brand900.withValues(alpha: 0.28),
             blurRadius: 32,
             offset: const Offset(0, 18),
             spreadRadius: -8,
@@ -711,9 +719,9 @@ class _NexusShineTextState extends State<NexusShineText>
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
             colors: [
-              widget.style.color ?? CoursesColors.white,
-              CoursesColors.wine200,
-              widget.style.color ?? CoursesColors.white,
+              widget.style.color ?? CoursesColors.onBrand,
+              CoursesColors.brand200,
+              widget.style.color ?? CoursesColors.onBrand,
             ],
             stops: [
               (p - 0.25).clamp(0.0, 1.0),
@@ -787,7 +795,7 @@ class _NexusEmptyStateState extends State<NexusEmptyState>
                 height: 92,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const RadialGradient(colors: [
+                  gradient: RadialGradient(colors: [
                     CoursesColors.wine100,
                     CoursesColors.wine50,
                   ]),
@@ -802,7 +810,7 @@ class _NexusEmptyStateState extends State<NexusEmptyState>
             Text(
               widget.message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: CoursesColors.muted,
                 fontSize: 15,
                 height: 1.4,

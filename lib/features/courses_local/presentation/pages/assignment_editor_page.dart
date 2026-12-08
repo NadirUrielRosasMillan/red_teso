@@ -76,7 +76,7 @@ class _AssignmentEditorPageState extends State<AssignmentEditorPage> {
         padding: const EdgeInsets.only(top: 16, bottom: 8),
         child: Text(
           t,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w700,
             color: CoursesColors.gray700,
           ),

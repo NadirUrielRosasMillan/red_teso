@@ -18,7 +18,7 @@ class RubricTable extends StatelessWidget {
         fontSize: 14,
         height: 1.4,
         fontWeight: head ? FontWeight.w800 : FontWeight.w400,
-        color: head ? CoursesColors.white : CoursesColors.gray700,
+        color: head ? CoursesColors.onBrand : CoursesColors.gray700,
       );
       Widget cell(String t, {TextAlign align = TextAlign.left}) => Padding(
             padding: const EdgeInsets.all(10),
@@ -41,7 +41,7 @@ class RubricTable extends StatelessWidget {
           1: FlexColumnWidth(5),
           2: FixedColumnWidth(76),
         },
-        border: const TableBorder(
+        border: TableBorder(
           horizontalInside: BorderSide(color: CoursesColors.line),
         ),
         children: [
@@ -90,7 +90,7 @@ class _RubricEditorState extends State<RubricEditor> {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Rubrica de evaluacion',
                   style: TextStyle(
@@ -113,11 +113,11 @@ class _RubricEditorState extends State<RubricEditor> {
           const SizedBox(height: 6),
           Text(
             widget.hint,
-            style: const TextStyle(color: CoursesColors.muted, fontSize: 13),
+            style: TextStyle(color: CoursesColors.muted, fontSize: 13),
           ),
           const SizedBox(height: 10),
           if (_r.isEmpty)
-            const Text(
+            Text(
               'Aun no hay criterios.',
               style: TextStyle(color: CoursesColors.gray700),
             ),
@@ -127,7 +127,7 @@ class _RubricEditorState extends State<RubricEditor> {
               padding: const EdgeInsets.only(top: 6),
               child: Text(
                 'Total: $total puntos',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
                   color: CoursesColors.wine700,
                 ),

@@ -207,11 +207,11 @@ class _NoteFieldState extends State<NoteField> {
         fillColor: CoursesColors.wine50,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: CoursesColors.wine200),
+          borderSide: BorderSide(color: CoursesColors.wine200),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: CoursesColors.wine200),
+          borderSide: BorderSide(color: CoursesColors.wine200),
         ),
       ),
     );
@@ -475,7 +475,7 @@ class _LessonReaderState extends State<LessonReader>
               if (widget.track && status != null) _progressCard(status, done),
               const SizedBox(height: 14),
               if (l.blocks.isEmpty)
-                const Text(
+                Text(
                   'Esta leccion aun no tiene contenido.',
                   style: TextStyle(color: CoursesColors.muted),
                 ),
@@ -511,9 +511,9 @@ class _LessonReaderState extends State<LessonReader>
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
-            CoursesColors.wine900,
-            CoursesColors.wine700,
-            CoursesColors.wine600,
+            CoursesColors.brand900,
+            CoursesColors.brand700,
+            CoursesColors.brand600,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -526,7 +526,7 @@ class _LessonReaderState extends State<LessonReader>
           Text(
             where,
             style: const TextStyle(
-              color: CoursesColors.wine200,
+              color: CoursesColors.brand200,
               fontSize: 12,
               fontWeight: FontWeight.w700,
               letterSpacing: 1,
@@ -536,7 +536,7 @@ class _LessonReaderState extends State<LessonReader>
           Text(
             l.title,
             style: const TextStyle(
-              color: CoursesColors.white,
+              color: CoursesColors.onBrand,
               fontSize: 28,
               fontWeight: FontWeight.w800,
               height: 1.15,
@@ -546,7 +546,7 @@ class _LessonReaderState extends State<LessonReader>
             const SizedBox(height: 8),
             Text(
               l.description,
-              style: const TextStyle(color: CoursesColors.wine100, height: 1.4),
+              style: const TextStyle(color: CoursesColors.brand100, height: 1.4),
             ),
           ],
           const SizedBox(height: 14),
@@ -557,11 +557,11 @@ class _LessonReaderState extends State<LessonReader>
               CoursePill(
                 text: l.duration,
                 icon: Icons.schedule_outlined,
-                background: CoursesColors.white.withValues(alpha: 0.2),
-                foreground: CoursesColors.white,
+                background: CoursesColors.onBrand.withValues(alpha: 0.2),
+                foreground: CoursesColors.onBrand,
               ),
               if (done)
-                const CoursePill(
+                CoursePill(
                   text: 'Completada',
                   icon: Icons.check_circle_rounded,
                   background: CoursesColors.white,
@@ -590,7 +590,7 @@ class _LessonReaderState extends State<LessonReader>
               Expanded(
                 child: Text(
                   done ? 'Leccion completada' : 'Progreso de la leccion',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w800,
                     color: CoursesColors.ink,
                   ),
@@ -598,7 +598,7 @@ class _LessonReaderState extends State<LessonReader>
               ),
               Text(
                 '${(overall * 100).round()}%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w800,
                   color: CoursesColors.wine700,
                 ),
@@ -636,7 +636,7 @@ class _LessonReaderState extends State<LessonReader>
               ],
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'La leccion se completa sola cuando ves todo el contenido y le dedicas el tiempo necesario.',
               style: TextStyle(color: CoursesColors.muted, fontSize: 12),
             ),
@@ -661,7 +661,7 @@ class _LessonReaderState extends State<LessonReader>
           initiallyExpanded: existing.trim().isNotEmpty,
           shape: const Border(),
           collapsedShape: const Border(),
-          leading: const Icon(Icons.edit_note_rounded,
+          leading: Icon(Icons.edit_note_rounded,
               color: CoursesColors.wine700),
           title: const Text(
             'Mis apuntes',
@@ -690,7 +690,7 @@ class _LessonReaderState extends State<LessonReader>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (blocked)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 8),
             child: Text(
               'Completa esta leccion para abrir la siguiente.',

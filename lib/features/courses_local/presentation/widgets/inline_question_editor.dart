@@ -40,7 +40,7 @@ class _InlineQuestionEditorState extends State<InlineQuestionEditor> {
         padding: const EdgeInsets.only(top: 14, bottom: 8),
         child: Text(
           t,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w700,
             color: CoursesColors.gray700,
           ),
@@ -110,7 +110,7 @@ class _InlineQuestionEditorState extends State<InlineQuestionEditor> {
           },
         ),
         if (_iq.seconds > 0)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 6),
             child: Text(
               'El cronometro empieza cuando el alumno abre la pregunta. Si se acaba, se registra como no respondida.',

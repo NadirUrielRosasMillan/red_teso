@@ -314,7 +314,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
 
     return ExcludeFocus(
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: CoursesColors.white,
           border: Border(bottom: BorderSide(color: CoursesColors.line)),
         ),
@@ -571,7 +571,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
           children: [
             ReorderableDragStartListener(
               index: i,
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.all(8),
                 child: Icon(Icons.drag_indicator, color: CoursesColors.gray400),
               ),
@@ -737,7 +737,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
             key: ValueKey('co_${e.id}'),
             initialValue: e.text,
             maxLines: null,
-            style: const TextStyle(
+            style: TextStyle(
               color: CoursesColors.gray700,
               fontSize: 15,
               height: 1.5,

@@ -47,7 +47,7 @@ Widget questionOptionTile({
             Expanded(
               child: Text(
                 text,
-                style: const TextStyle(
+                style: TextStyle(
                   color: CoursesColors.gray700,
                   fontSize: 15,
                   height: 1.35,
@@ -198,7 +198,7 @@ class _QuestionAnswerFieldState extends State<QuestionAnswerField> {
               children: [
                 Text(
                   _q.pairs[i].left,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: CoursesColors.ink,
                   ),
@@ -304,7 +304,7 @@ class _QuestionAnswerFieldState extends State<QuestionAnswerField> {
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: CoursesColors.wine300),
+                      borderSide: BorderSide(color: CoursesColors.wine300),
                     ),
                   ),
                 ),
@@ -316,7 +316,7 @@ class _QuestionAnswerFieldState extends State<QuestionAnswerField> {
     }
     return Text.rich(
       TextSpan(
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 18,
           height: 1.9,
           color: CoursesColors.ink,
@@ -343,7 +343,7 @@ class _QuestionAnswerFieldState extends State<QuestionAnswerField> {
         fillColor: CoursesColors.wine50,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: CoursesColors.wine300),
+          borderSide: BorderSide(color: CoursesColors.wine300),
         ),
       ),
     );
@@ -382,7 +382,7 @@ class QuestionReview extends StatelessWidget {
             ),
             child: Text(
               q.explanation,
-              style: const TextStyle(color: CoursesColors.gray700, height: 1.4),
+              style: TextStyle(color: CoursesColors.gray700, height: 1.4),
             ),
           ),
         ],
@@ -403,7 +403,7 @@ class QuestionReview extends StatelessWidget {
           ),
           child: Text(
             a is String && a.trim().isNotEmpty ? a : 'Sin respuesta',
-            style: const TextStyle(color: CoursesColors.gray700, height: 1.4),
+            style: TextStyle(color: CoursesColors.gray700, height: 1.4),
           ),
         );
       case 'match':
@@ -428,7 +428,7 @@ class QuestionReview extends StatelessWidget {
               parseFill(q.text)
                   .map((p) => p.isBlank ? '_____' : p.literal)
                   .join(),
-              style: const TextStyle(color: CoursesColors.gray700, height: 1.5),
+              style: TextStyle(color: CoursesColors.gray700, height: 1.5),
             ),
             const SizedBox(height: 8),
             for (var k = 0; k < blanks.length; k++)
@@ -500,7 +500,7 @@ class QuestionReview extends StatelessWidget {
           Expanded(
             child: Text(
               correct == null ? text : '$text   (Correcto: $correct)',
-              style: const TextStyle(color: CoursesColors.gray700, height: 1.4),
+              style: TextStyle(color: CoursesColors.gray700, height: 1.4),
             ),
           ),
         ],
