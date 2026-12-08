@@ -165,20 +165,42 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
         students: combinedStudents,
       );
 
-      final matchedFromGemini = combinedStudents
-          .where((s) => geminiRes.recommendedIds.contains(s['uid']))
-          .toList();
+      if (geminiRes.isGenerative) {
+        final matchedFromGemini = combinedStudents
+            .where((s) => geminiRes.recommendedIds.contains(s['uid']))
+            .toList();
+
+        if (mounted) {
+          setState(() {
+            _isAnalyzing = false;
+            _chatMessages.add(
+              TalentChatMessage(
+                text: geminiRes.explanation,
+                isUser: false,
+                studentCards: matchedFromGemini,
+              ),
+            );
+          });
+          _scrollToBottom();
+        }
+        return;
+      }
+    }
+
+    if (isGreeting || isWhoAreYou || isThanks) {
+      String response = '';
+      if (isGreeting) {
+        response = '¡Hola! 👋 Soy el Asistente IA de NEXUS Talento. ¿Qué tipo de candidato o habilidad busca tu empresa hoy?';
+      } else if (isWhoAreYou) {
+        response = '🤖 ¡Hola! Soy el Asistente IA de NEXUS Talento.\n\nPuedo analizar los perfiles de estudiantes de TESOEM y recomendarte candidatos por habilidades (ej. SQL, Flutter, Python, Ciberseguridad), promedio o zona geográfica.\n\n¡Prueba consultando algo como "Alumnos en Ciberseguridad con promedio alto"!';
+      } else {
+        response = '¡Con gusto! 😊 Quedo a tu disposición para ayudarte a conectar con el mejor talento de TESOEM.';
+      }
 
       if (mounted) {
         setState(() {
           _isAnalyzing = false;
-          _chatMessages.add(
-            TalentChatMessage(
-              text: geminiRes.explanation,
-              isUser: false,
-              studentCards: matchedFromGemini,
-            ),
-          );
+          _chatMessages.add(TalentChatMessage(text: response, isUser: false));
         });
         _scrollToBottom();
       }

@@ -147,20 +147,42 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
           vacancies: allVacancies,
         );
 
-        final matchedFromGemini = allVacancies
-            .where((v) => geminiRes.recommendedIds.contains(v['id']))
-            .toList();
+        if (geminiRes.isGenerative) {
+          final matchedFromGemini = allVacancies
+              .where((v) => geminiRes.recommendedIds.contains(v['id']))
+              .toList();
+
+          if (mounted) {
+            setState(() {
+              _isAnalyzing = false;
+              _chatMessages.add(
+                AiChatMessage(
+                  text: geminiRes.explanation,
+                  isUser: false,
+                  vacancyCards: matchedFromGemini,
+                ),
+              );
+            });
+            _scrollToBottom();
+          }
+          return;
+        }
+      }
+
+      if (isGreeting || isWhoAreYou || isThanks) {
+        String response = '';
+        if (isGreeting) {
+          response = '¡Hola! 👋 Soy el Asistente IA de NEXUS. ¿Qué tipo de vacante, servicio social o residencia profesional estás buscando hoy?';
+        } else if (isWhoAreYou) {
+          response = '🤖 ¡Hola! Soy el Asistente IA de Vacantes de NEXUS.\n\nPuedo analizar las oportunidades disponibles para estudiantes de TESOEM y recomendarte vacantes según tu modalidad (Servicio Social, Residencias o Empleo), tecnologías o ubicación.\n\n¡Prueba diciéndome "Busco residencias cerca de Chalco"!';
+        } else {
+          response = '¡Por nada! 😊Mucho éxito en tu búsqueda profesional. Aquí estaré si necesitas consultar otra vacante.';
+        }
 
         if (mounted) {
           setState(() {
             _isAnalyzing = false;
-            _chatMessages.add(
-              AiChatMessage(
-                text: geminiRes.explanation,
-                isUser: false,
-                vacancyCards: matchedFromGemini,
-              ),
-            );
+            _chatMessages.add(AiChatMessage(text: response, isUser: false));
           });
           _scrollToBottom();
         }

@@ -175,13 +175,12 @@ ${jsonEncode(contextJson)}
       }
     });
 
-    // ✅ ENDPOINTS ACTUALIZADOS: gemini-2.0-flash y 1.5 ya no existen.
-    // Usamos gemini-3.8-flash (recomendado por Google) y fallbacks vigentes en v1.
+    // ✅ ENDPOINTS ACTUALIZADOS: modelos Gemini Flash vigentes + v1beta/v1
     final targetEndpoints = [
-      'https://generativelanguage.googleapis.com/v1/models/gemini-3.8-flash:generateContent',
-      'https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash:generateContent',
-      'https://generativelanguage.googleapis.com/v1/models/gemini-flash-latest:generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+      'https://generativelanguage.googleapis.com/v1/models/gemini-2.0-flash:generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent',
     ];
 
     String rawText = '';

@@ -279,7 +279,12 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
       ),
     );
     if (confirmed == true && mounted) {
-      await context.read<AuthProvider>().logout();
+      try {
+        await context.read<AuthProvider>().logout();
+      } catch (e) {
+        debugPrint('Error cerrando sesión del alumno: $e');
+        _showMessage('No se pudo cerrar sesión. Intenta nuevamente.', isError: true);
+      }
     }
   }
 

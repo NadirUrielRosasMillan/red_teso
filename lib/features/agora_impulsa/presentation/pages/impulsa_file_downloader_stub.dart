@@ -1,9 +1,11 @@
-import 'dart:typed_data';
-
-Future<bool> downloadImpulsaFileImpl({
+Future<bool> downloadImpulsaFile({
   required String fileName,
-  String textContent = '',
-  Uint8List? rawBytes,
-}) async {
-  return false;
-}
+  required String textContent,
+}) async =>
+    false;
+
+Future<bool> downloadImpulsaZip({
+  required String zipFileName,
+  required Map<String, String> filesByPath,
+}) async =>
+    false;

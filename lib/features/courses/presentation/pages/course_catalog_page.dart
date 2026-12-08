@@ -59,79 +59,113 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
     });
   }
 
+  CourseModel _mapDocToCourse(QueryDocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    final video = (data['videoUrl'] != null && data['videoUrl'].toString().isNotEmpty)
+        ? data['videoUrl'].toString()
+        : 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
+    final rawBanner = data['bannerUrl'] ?? data['coverUrl'];
+    final banner = (rawBanner != null && rawBanner.toString().isNotEmpty)
+        ? rawBanner.toString()
+        : 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800';
+
+    String formattedPrice = 'Por cotizar';
+    final rawPrice = data['price'];
+    if (rawPrice is num) {
+      formattedPrice = rawPrice == 0
+          ? 'Gratis'
+          : '\$${rawPrice.toStringAsFixed(0)} ${data['currency'] ?? 'MXN'}';
+    } else if (rawPrice != null && rawPrice.toString().trim().isNotEmpty) {
+      formattedPrice = rawPrice.toString();
+    }
+
+    final rawDesc = (data['description'] ?? '').toString().trim();
+    final rawSummary = (data['summary'] ?? '').toString().trim();
+    final description = rawDesc.isNotEmpty
+        ? rawDesc
+        : (rawSummary.isNotEmpty
+            ? rawSummary
+            : 'Programa oficial de capacitación universitaria.');
+
+    final rawRating = data['rating'];
+    final rating = (rawRating is num && rawRating > 0) ? rawRating.toDouble() : 5.0;
+
+    return CourseModel(
+      id: doc.id,
+      title: (data['title'] ?? 'Curso TESOEM').toString(),
+      category: (data['category'] ?? 'Sistemas').toString(),
+      description: description,
+      price: formattedPrice,
+      duration: (data['duration'] ?? '40 Horas').toString(),
+      level: (data['level'] ?? 'Avanzado').toString(),
+      bannerUrl: banner,
+      rating: rating,
+      featuredStudents: [],
+      clips: [
+        CourseClip(
+          id: 'clip_${doc.id}',
+          title: 'Demo de ${data['title'] ?? 'Curso'}',
+          subtitle: description,
+          videoUrl: video,
+          thumbnailUrl: banner,
+          courseId: doc.id,
+          courseTitle: (data['title'] ?? 'Curso TESOEM').toString(),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('courses').snapshots(),
-      builder: (context, snapshot) {
-        // ====== DIAGNÓSTICO ======
-        debugPrint('=== CURSOS STREAM ===');
-        debugPrint('Estado: ${snapshot.connectionState}');
-        debugPrint('hasData: ${snapshot.hasData}');
-        debugPrint('hasError: ${snapshot.hasError}');
-        debugPrint('Error: ${snapshot.error}');
-        debugPrint('Docs recibidos: ${snapshot.data?.docs.length ?? 0}');
-        debugPrint('=======================');
-        // =========================
+      stream: FirebaseFirestore.instance.collection('learning_courses').snapshots(),
+      builder: (context, learningSnapshot) {
+        return StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance.collection('courses').snapshots(),
+          builder: (context, snapshot) {
+            List<CourseModel> allCourses = [];
+            final seenIds = <String>{};
 
-        List<CourseModel> allCourses = [];
+            // 1. Cursos creados por el profesor en NEXUS Aprende (learning_courses)
+            if (learningSnapshot.hasData && learningSnapshot.data!.docs.isNotEmpty) {
+              for (final doc in learningSnapshot.data!.docs) {
+                final data = doc.data() as Map<String, dynamic>;
+                final isPublished = data['published'] != false;
+                if (isPublished && seenIds.add(doc.id)) {
+                  allCourses.add(_mapDocToCourse(doc));
+                }
+              }
+            }
 
-        if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
-          allCourses = snapshot.data!.docs.map((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-            final video = (data['videoUrl'] != null && data['videoUrl'].toString().isNotEmpty)
-                ? data['videoUrl'].toString()
-                : 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
-            final banner = (data['bannerUrl'] != null && data['bannerUrl'].toString().isNotEmpty)
-                ? data['bannerUrl'].toString()
-                : 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800';
+            // 2. Cursos corporativos en la colección 'courses'
+            if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
+              for (final doc in snapshot.data!.docs) {
+                if (seenIds.add(doc.id)) {
+                  allCourses.add(_mapDocToCourse(doc));
+                }
+              }
+            }
 
-            return CourseModel(
-              id: doc.id,
-              title: data['title'] ?? 'Curso TESOEM',
-              category: data['category'] ?? 'Sistemas',
-              description: data['description'] ?? 'Programa oficial de capacitación universitaria.',
-              price: data['price'] ?? 'Por cotizar',
-              duration: data['duration'] ?? '40 Horas',
-              level: data['level'] ?? 'Avanzado',
-              bannerUrl: banner,
-              rating: 5.0,
-              featuredStudents: [],
-              clips: [
-                CourseClip(
-                  id: 'clip_${doc.id}',
-                  title: 'Demo de ${data['title'] ?? 'Curso'}',
-                  subtitle: data['description'] ?? 'Muestra ejecutiva del programa académico.',
-                  videoUrl: video,
-                  thumbnailUrl: banner,
-                  courseId: doc.id,
-                  courseTitle: data['title'] ?? 'Curso TESOEM',
-                ),
-              ],
-            );
-          }).toList();
-        }
+            // Si Firestore viene vacío o no tiene cursos, usar MockCoursesData como respaldo
+            if (allCourses.isEmpty) {
+              allCourses = List.from(MockCoursesData.sampleCourses);
+            }
 
-        // Si Firestore viene vacío o no tiene cursos, usar MockCoursesData como respaldo
-        if (allCourses.isEmpty) {
-          allCourses = List.from(MockCoursesData.sampleCourses);
-        }
+            debugPrint('>>> allCourses.length: ${allCourses.length}');
 
-        debugPrint('>>> allCourses.length: ${allCourses.length}');
+            final filteredCourses = allCourses.where((course) {
+              final matchesSearch = _searchQuery.isEmpty ||
+                  course.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+                  course.description.toLowerCase().contains(_searchQuery.toLowerCase());
 
-        final filteredCourses = allCourses.where((course) {
-          final matchesSearch = _searchQuery.isEmpty ||
-              course.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-              course.description.toLowerCase().contains(_searchQuery.toLowerCase());
+              final matchesCategory = _selectedCategory == 'Todos' ||
+                  course.category.toLowerCase().contains(_selectedCategory.toLowerCase());
 
-          final matchesCategory = _selectedCategory == 'Todos' ||
-              course.category.toLowerCase().contains(_selectedCategory.toLowerCase());
+              final matchesLevel = _selectedLevel == 'Todos' ||
+                  course.level.toLowerCase().contains(_selectedLevel.toLowerCase());
 
-          final matchesLevel = _selectedLevel == 'Todos' ||
-              course.level.toLowerCase().contains(_selectedLevel.toLowerCase());
-
-          return matchesSearch && matchesCategory && matchesLevel;
-        }).toList();
+              return matchesSearch && matchesCategory && matchesLevel;
+            }).toList();
 
         return Scaffold(
           backgroundColor: Colors.white,
@@ -476,6 +510,8 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
             ],
           ),
         );
+      },
+    );
       },
     );
   }

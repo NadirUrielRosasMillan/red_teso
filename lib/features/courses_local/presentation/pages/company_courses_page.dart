@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../widgets/nexus_motion.dart';
 import 'package:red_teso/features/courses/domain/models/course_model.dart'
     as legacy;
-import 'package:red_teso/features/courses/presentation/pages/course_catalog_page.dart'
-    as legacy_catalog;
 import 'package:red_teso/features/courses/presentation/widgets/course_quote_modal.dart'
     as legacy_quote;
 
@@ -12,6 +10,7 @@ import '../../data/local_course_store.dart';
 import '../../models/local_course.dart';
 import '../theme/courses_theme.dart';
 import '../widgets/course_widgets.dart';
+import '../widgets/course_discovery_actions.dart';
 import 'certificate_verify_page.dart';
 import 'course_detail_page.dart';
 
@@ -84,7 +83,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
             final courses = _filtered(all);
             return Scaffold(
               appBar: AppBar(
-                title: const Text('Capacitacion para empresas'),
+                title: const Text('NEXUS Aprende'),
                 actions: [
                   IconButton(
                     tooltip: 'Verificar certificado',
@@ -93,16 +92,6 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
                       context,
                       NexusPageRoute(
                         builder: (_) => const CertificateVerifyPage(),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Catalogo clasico (clips y asistente)',
-                    icon: const Icon(Icons.video_library_outlined),
-                    onPressed: () => Navigator.push(
-                      context,
-                      NexusPageRoute(
-                        builder: (_) => const legacy_catalog.CourseCatalogPage(),
                       ),
                     ),
                   ),
@@ -116,7 +105,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
               ),
               body: TabBarView(
                 children: [
-                  _catalog(store, courses, categories, levels),
+                  _catalog(store, courses, categories, levels, all),
                   _requests(store),
                 ],
               ),
@@ -133,6 +122,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
     List<LocalCourse> courses,
     List<String> categories,
     List<String> levels,
+    List<LocalCourse> allCourses,
   ) {
     final width = MediaQuery.sizeOf(context).width;
     final pad = width >= 700 ? 24.0 : 16.0;
@@ -149,6 +139,8 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
               ),
             if (store.error != null) CourseErrorBanner(message: store.error!),
             _hero(),
+            const SizedBox(height: 14),
+            CourseDiscoveryActions(courses: allCourses),
             const SizedBox(height: 14),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,

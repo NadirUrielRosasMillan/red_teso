@@ -35,9 +35,14 @@ class _ProfessorDashboardPageState extends State<ProfessorDashboardPage> {
         elevation: 0,
         actions: [
           const NotificationBell(color: AppTheme.nexusGreen),
-          IconButton(
-            icon: const Icon(Icons.logout_rounded, color: Colors.redAccent),
-            tooltip: 'Cerrar Sesión',
+          IconButton.filledTonal(
+            icon: const Icon(Icons.logout_rounded, size: 20),
+            tooltip: 'Cerrar sesión',
+            style: IconButton.styleFrom(
+              foregroundColor: AppTheme.nexusGreen,
+              backgroundColor: AppTheme.nexusGreenLight.withValues(alpha: 0.35),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
             onPressed: () => context.read<AuthProvider>().logout(),
           ),
           const SizedBox(width: 8),
@@ -49,9 +54,11 @@ class _ProfessorDashboardPageState extends State<ProfessorDashboardPage> {
           MaterialPageRoute(builder: (context) => const CreateCoursePage()),
         ),
         backgroundColor: AppTheme.nexusGreenLight,
-        foregroundColor: Colors.black,
-        icon: const Icon(Icons.add_rounded, color: Colors.black),
-        label: Text('NUEVO CURSO', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.black)),
+        foregroundColor: AppTheme.nexusGreen,
+        elevation: 3,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        icon: const Icon(Icons.add_rounded),
+        label: Text('Nuevo curso', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
       ),
       body: LiquidGlassAmbientBackground(
         child: SingleChildScrollView(
@@ -83,13 +90,19 @@ class _ProfessorDashboardPageState extends State<ProfessorDashboardPage> {
                   'Mis Cursos y Capacitaciones',
                   style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimaryLight),
                 ),
-                TextButton.icon(
+                FilledButton.tonalIcon(
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => const CreateCoursePage()),
                   ),
-                  icon: const Icon(Icons.add_circle_outline, color: AppTheme.nexusGreen, size: 18),
-                  label: Text('Crear', style: GoogleFonts.outfit(color: AppTheme.nexusGreen, fontWeight: FontWeight.bold)),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: Text('Crear curso', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+                  style: FilledButton.styleFrom(
+                    foregroundColor: AppTheme.nexusGreen,
+                    backgroundColor: AppTheme.nexusGreenLight.withValues(alpha: 0.32),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
                 ),
               ],
             ),
@@ -152,12 +165,14 @@ class _ProfessorDashboardPageState extends State<ProfessorDashboardPage> {
                             context,
                             MaterialPageRoute(builder: (context) => const CreateCoursePage()),
                           ),
-                          icon: const Icon(Icons.add_rounded, color: Colors.black),
-                          label: Text('PUBLICAR PRIMER CURSO', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.black)),
+                          icon: const Icon(Icons.add_rounded),
+                          label: Text('Publicar primer curso', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.nexusGreenLight,
-                            foregroundColor: Colors.black,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            foregroundColor: AppTheme.nexusGreen,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           ),
                         )
                       ],

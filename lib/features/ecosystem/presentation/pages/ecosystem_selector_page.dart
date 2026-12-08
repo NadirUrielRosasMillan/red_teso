@@ -76,6 +76,11 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
 
   void _openExperience(_Experience experience, UserType userType) {
     if (!experience.available) return;
+    if (experience.id == 'talento' &&
+        userType != UserType.alumno &&
+        userType != UserType.empresa) {
+      return;
+    }
 
     final Widget destination;
     if (experience.id == 'talento') {
@@ -100,7 +105,10 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
     if (userType == UserType.empresa) {
       return _experiences.where((item) => item.id != 'impulsa').toList();
     }
-    if (userType == UserType.alumno || userType == UserType.profesor) {
+    if (userType == UserType.profesor) {
+      return _experiences.where((item) => item.id != 'talento').toList();
+    }
+    if (userType == UserType.alumno) {
       return _experiences;
     }
     return [];

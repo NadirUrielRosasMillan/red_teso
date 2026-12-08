@@ -6,6 +6,7 @@ import '../../models/careers.dart';
 import '../../models/local_course.dart';
 import '../local_courses_pages.dart';
 import '../theme/courses_theme.dart';
+import '../widgets/course_discovery_actions.dart';
 import '../widgets/course_widgets.dart';
 import '../widgets/nexus_chrome.dart';
 import '../widgets/nexus_motion.dart';
@@ -164,6 +165,8 @@ class _StudentCoursesPageState extends State<StudentCoursesPage> {
         final content = <Widget>[
           if (store.error != null) CourseErrorBanner(message: store.error!),
           _hero(published, compact: compact),
+          const SizedBox(height: 14),
+          CourseDiscoveryActions(courses: published),
           SizedBox(height: compact ? 18 : 24),
           _CareerCarousel(
             published: published,
