@@ -1,4 +1,4 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -169,7 +169,7 @@ class _CompanyApplicantsPageState extends State<CompanyApplicantsPage> {
                   ),
                 ),
 
-                const Divider(height: 1, color: Color(0xFFE0E5E2)),
+                const Divider(height: 1, color: Color(0xFFE6E3E4)),
 
                 Expanded(
                   child: filteredDocs.isEmpty
@@ -224,7 +224,7 @@ class _CompanyApplicantsPageState extends State<CompanyApplicantsPage> {
                                             Text(
                                               'Vacante: $vacancyName',
                                               style: GoogleFonts.inter(
-                                                color: AppTheme.nexusGreen,
+                                                color: AppTheme.guinda,
                                                 fontSize: 13,
                                                 fontWeight: FontWeight.w600,
                                               ),
@@ -236,7 +236,7 @@ class _CompanyApplicantsPageState extends State<CompanyApplicantsPage> {
                                     ],
                                   ),
 
-                                  const Divider(height: 24, color: Color(0xFFE0E5E2)),
+                                  const Divider(height: 24, color: Color(0xFFE6E3E4)),
 
                                   Row(
                                     children: [
@@ -244,14 +244,14 @@ class _CompanyApplicantsPageState extends State<CompanyApplicantsPage> {
                                         Expanded(
                                           child: ElevatedButton.icon(
                                             onPressed: () => _updateStatus(docId, 'En Entrevista', studentId, vacancyName),
-                                            icon: const Icon(Icons.event_available_rounded, size: 15, color: Colors.black),
+                                            icon: const Icon(Icons.event_available_rounded, size: 15, color: Colors.white),
                                             label: Text(
                                               'ENTREVISTA 🎯',
-                                              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 11.5, color: Colors.black),
+                                              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 11.5, color: Colors.white),
                                             ),
                                             style: ElevatedButton.styleFrom(
-                                              backgroundColor: AppTheme.nexusGreenLight,
-                                              foregroundColor: Colors.black,
+                                              backgroundColor: AppTheme.guinda,
+                                              foregroundColor: Colors.white,
                                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                               padding: const EdgeInsets.symmetric(vertical: 10),
                                             ),
@@ -261,14 +261,14 @@ class _CompanyApplicantsPageState extends State<CompanyApplicantsPage> {
                                         Expanded(
                                           child: ElevatedButton.icon(
                                             onPressed: () => _updateStatus(docId, 'Aceptado', studentId, vacancyName),
-                                            icon: const Icon(Icons.check_circle_rounded, size: 15, color: Colors.black),
+                                            icon: const Icon(Icons.check_circle_rounded, size: 15, color: Colors.white),
                                             label: Text(
                                               'ACEPTAR ✅',
-                                              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 11.5, color: Colors.black),
+                                              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 11.5, color: Colors.white),
                                             ),
                                             style: ElevatedButton.styleFrom(
-                                              backgroundColor: AppTheme.nexusGreenLight,
-                                              foregroundColor: Colors.black,
+                                              backgroundColor: AppTheme.guinda,
+                                              foregroundColor: Colors.white,
                                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                               padding: const EdgeInsets.symmetric(vertical: 10),
                                             ),
@@ -284,14 +284,14 @@ class _CompanyApplicantsPageState extends State<CompanyApplicantsPage> {
                                         Expanded(
                                           child: ElevatedButton.icon(
                                             onPressed: () => _updateStatus(docId, 'Aceptado', studentId, vacancyName),
-                                            icon: const Icon(Icons.check_circle_rounded, size: 15, color: Colors.black),
+                                            icon: const Icon(Icons.check_circle_rounded, size: 15, color: Colors.white),
                                             label: Text(
                                               'ACEPTAR CANDIDATO ✅',
-                                              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.black),
+                                              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.white),
                                             ),
                                             style: ElevatedButton.styleFrom(
-                                              backgroundColor: AppTheme.nexusGreenLight,
-                                              foregroundColor: Colors.black,
+                                              backgroundColor: AppTheme.guinda,
+                                              foregroundColor: Colors.white,
                                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                               padding: const EdgeInsets.symmetric(vertical: 10),
                                             ),
@@ -308,7 +308,7 @@ class _CompanyApplicantsPageState extends State<CompanyApplicantsPage> {
                                       const SizedBox(width: 6),
 
                                       IconButton(
-                                        icon: const Icon(Icons.send_rounded, color: AppTheme.nexusGreen, size: 20),
+                                        icon: const Icon(Icons.send_rounded, color: AppTheme.guinda, size: 20),
                                         tooltip: 'Contactar Mensaje',
                                         onPressed: () {
                                           ContactStudentModal.show(context, student: app);
@@ -343,8 +343,8 @@ class _CompanyApplicantsPageState extends State<CompanyApplicantsPage> {
       itemCount: 4,
       itemBuilder: (context, index) {
         return Shimmer.fromColors(
-          baseColor: const Color(0xFFF6F8F7),
-          highlightColor: const Color(0xFFE0E5E2),
+          baseColor: const Color(0xFFF6F4F5),
+          highlightColor: const Color(0xFFE6E3E4),
           child: Container(
             height: 120,
             margin: const EdgeInsets.only(bottom: 16),
@@ -364,7 +364,7 @@ class _CompanyApplicantsPageState extends State<CompanyApplicantsPage> {
       padding: const EdgeInsets.only(right: 8),
       child: ChoiceChip(
         showCheckmark: false,
-        avatar: Icon(icon, size: 15, color: isSelected ? Colors.black : AppTheme.nexusGreen),
+        avatar: Icon(icon, size: 15, color: isSelected ? Colors.black : AppTheme.guinda),
         label: Text(
           '$label ($count)',
           style: GoogleFonts.inter(
@@ -374,11 +374,11 @@ class _CompanyApplicantsPageState extends State<CompanyApplicantsPage> {
           ),
         ),
         selected: isSelected,
-        selectedColor: AppTheme.nexusGreenLight,
-        backgroundColor: const Color(0xFFF6F8F7),
+        selectedColor: AppTheme.dorado,
+        backgroundColor: const Color(0xFFF6F4F5),
         shape: StadiumBorder(
           side: BorderSide(
-            color: isSelected ? AppTheme.nexusGreen : const Color(0xFFE0E5E2),
+            color: isSelected ? AppTheme.guinda : const Color(0xFFE6E3E4),
           ),
         ),
         onSelected: (_) {
@@ -398,10 +398,10 @@ class _CompanyApplicantsPageState extends State<CompanyApplicantsPage> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppTheme.nexusGreen.withOpacity(0.1),
+                color: AppTheme.guinda.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.people_outline_rounded, size: 60, color: AppTheme.nexusGreen),
+              child: const Icon(Icons.people_outline_rounded, size: 60, color: AppTheme.guinda),
             ),
             const SizedBox(height: 18),
             Text(
@@ -412,7 +412,7 @@ class _CompanyApplicantsPageState extends State<CompanyApplicantsPage> {
             Text(
               'Las postulaciones de los alumnos aparecerán en tiempo real bajo la pestaña correspondiente.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.inter(fontSize: 13, color: AppTheme.nexusTextMuted),
+              style: GoogleFonts.inter(fontSize: 13, color: AppTheme.textMuted),
             ),
           ],
         ),
@@ -425,16 +425,16 @@ class _CompanyApplicantsPageState extends State<CompanyApplicantsPage> {
     String label = status.toUpperCase();
 
     if (status == 'En Entrevista') {
-      color = AppTheme.nexusGreenSecondary;
+      color = AppTheme.guindaSecondary;
       label = '🎯 EN ENTREVISTA';
     } else if (status == 'Aceptado') {
-      color = AppTheme.nexusGreen;
+      color = AppTheme.guinda;
       label = '✅ ACEPTADO';
     } else if (status == 'Descartado' || status == 'Rechazado') {
       color = Colors.redAccent;
       label = '❌ DESCARTADO';
     } else if (status == 'Pendiente' || status == 'Enviado') {
-      color = AppTheme.nexusTextMuted;
+      color = AppTheme.textMuted;
       label = '⏳ PENDIENTE';
     }
 

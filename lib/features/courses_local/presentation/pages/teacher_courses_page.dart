@@ -57,7 +57,7 @@ class TeacherCoursesPage extends StatelessWidget {
             appBar: nexusTopBar(
               context,
               title: 'Panel del profesor',
-              subtitle: 'Nexus Aprende',
+              subtitle: 'ConectaTEC Aprende',
               actions: [
                 const NotificationBell(),
                 NexusIconAction(

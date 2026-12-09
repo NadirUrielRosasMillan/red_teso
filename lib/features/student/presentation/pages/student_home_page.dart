@@ -1,4 +1,4 @@
-﻿
+
 import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -9,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:red_teso/core/widgets/theme_toggle_button.dart';
 
+import 'package:red_teso/core/widgets/conectatec_logo.dart';
 import 'package:red_teso/core/widgets/notification_bell.dart';
 import 'package:red_teso/features/student/presentation/pages/vacancy_detail_page.dart';
 import 'package:red_teso/features/student/presentation/widgets/ai_vacancy_assistant_modal.dart';
@@ -27,14 +28,12 @@ class _StudentHomePageState extends State<StudentHomePage> {
 
   String _selectedCategory = 'Todos';
 
-  static const Color _bgDark = Colors.white;
-  static const Color _primaryBlue = Color(0xFF0B5D3B); // _nexusGreen
-  static const Color _cyan = Color(0xFF1E8449); // _nexusGreenSecondary
-  static const Color _mint = Color(0xFFA8D5A2); // _nexusGreenLight
-  static const Color _cream = Colors.white;
-  static const Color _text = Color(0xFF111814);
-  static const Color _muted = Color(0xFF66756B); // _nexusTextMuted
-  static const Color _border = Color(0xFFE0E5E2);
+  static const Color _primaryBlue = Color(0xFF691C32); // _nexusGreen
+  static const Color _cyan = Color(0xFF9F2241); // _nexusGreenSecondary
+  static const Color _mint = Color(0xFFDDC9A3); // _nexusGreenLight
+  static const Color _text = Color(0xFF141214);
+  static const Color _muted = Color(0xFF6E6A6C); // _nexusTextMuted
+  static const Color _border = Color(0xFFE6E3E4);
 
   final List<String> _categories = const [
     'Todos',
@@ -64,21 +63,16 @@ class _StudentHomePageState extends State<StudentHomePage> {
         titleSpacing: 20,
         title: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.asset(
-                'assets/images/branding/nexus_icon_1024.png',
-                width: 39,
-                height: 39,
-                fit: BoxFit.cover,
-              ),
+            const ConectaTecLogo(
+              size: 32,
+              showBadgeBackground: true,
             ),
             const SizedBox(width: 11),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'NEXUS',
+                  'ConectaTEC',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 21,
                     fontWeight: FontWeight.w800,
@@ -87,7 +81,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
                   ),
                 ),
                 Text(
-                  'BOLSA DE TRABAJO',
+                  'BOLSA DE TRABAJO TESOEM',
                   style: GoogleFonts.inter(
                     fontSize: 8,
                     fontWeight: FontWeight.w800,
@@ -114,14 +108,14 @@ class _StudentHomePageState extends State<StudentHomePage> {
           child: FloatingActionButton.extended(
             heroTag: 'student_ai_assistant',
             onPressed: () => AiVacancyAssistantModal.show(context),
-            backgroundColor: _mint,
-            foregroundColor: Colors.black,
+            backgroundColor: _primaryBlue,
+            foregroundColor: Colors.white,
             elevation: 4,
-            icon: const Icon(Icons.auto_awesome_rounded, color: Colors.black),
+            icon: const Icon(Icons.auto_awesome_rounded, color: Colors.white),
             label: Text(
               'Asistente IA',
               style: GoogleFonts.plusJakartaSans(
-                color: Colors.black,
+                color: Colors.white,
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
               ),
@@ -223,7 +217,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
                               Container(
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF6F8F7),
+                                  color: const Color(0xFFF6F4F5),
                                   border: Border.all(color: _border),
                                   borderRadius: BorderRadius.circular(13),
                                 ),
@@ -395,7 +389,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
           ),
           padding: EdgeInsets.all(wide ? 21 : 17),
           decoration: BoxDecoration(
-            color: const Color(0xFFF6F8F7),
+            color: const Color(0xFFF6F4F5),
             borderRadius: BorderRadius.circular(25),
             border: Border.all(
               color: _mint,
@@ -495,7 +489,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
       margin: const EdgeInsets.fromLTRB(18, 10, 18, 0),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F8F7),
+        color: const Color(0xFFF6F4F5),
         border: Border.all(color: _mint),
         borderRadius: BorderRadius.circular(23),
       ),
@@ -799,7 +793,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
         vertical: 8,
       ),
       decoration: BoxDecoration(
-        color: highlighted ? _mint.withValues(alpha: 0.45) : const Color(0xFFF6F8F7),
+        color: highlighted ? _mint.withValues(alpha: 0.45) : const Color(0xFFF6F4F5),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: highlighted ? _mint : _border,
@@ -854,7 +848,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
                     width: 76,
                     height: 76,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF6F8F7),
+                      color: const Color(0xFFF6F4F5),
                       shape: BoxShape.circle,
                       border: Border.all(color: _mint, width: 1.5),
                     ),
@@ -899,7 +893,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
       itemCount: 3,
       itemBuilder: (_, __) {
         return Shimmer.fromColors(
-          baseColor: const Color(0xFFE0E5E2),
+          baseColor: const Color(0xFFE6E3E4),
           highlightColor: Colors.white,
           child: Container(
             height: 135,

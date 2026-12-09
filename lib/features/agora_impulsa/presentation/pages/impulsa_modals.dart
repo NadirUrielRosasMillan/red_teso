@@ -889,7 +889,7 @@ Future<void> showImpulsaNotificationsModal({
           side: BorderSide(color: pal.border),
         ),
         title: Text(
-          'Notificaciones · NEXUS Impulsa',
+          'Notificaciones · ConectaTEC Impulsa',
           style: TextStyle(color: pal.textPrimary, fontWeight: FontWeight.w800),
         ),
         content: SizedBox(

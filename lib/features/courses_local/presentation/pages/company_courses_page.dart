@@ -83,7 +83,7 @@ class _CompanyCoursesPageState extends State<CompanyCoursesPage> {
             final courses = _filtered(all);
             return Scaffold(
               appBar: AppBar(
-                title: const Text('NEXUS Aprende'),
+                title: const Text('ConectaTEC Aprende'),
                 actions: [
                   IconButton(
                     tooltip: 'Verificar certificado',

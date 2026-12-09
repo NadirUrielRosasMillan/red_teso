@@ -170,7 +170,7 @@ class _AgoraImpulsaPageState extends State<AgoraImpulsaPage> {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      'NEXUS IMPULSA',
+                      'ConectaTEC IMPULSA',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.6,

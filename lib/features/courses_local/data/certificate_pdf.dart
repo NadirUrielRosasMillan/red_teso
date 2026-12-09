@@ -11,7 +11,7 @@ import '../models/local_course.dart';
 class CertificatePdf {
   CertificatePdf._();
 
-  static const PdfColor _green = PdfColor.fromInt(0xFF7A1E3A);
+  static const PdfColor _green = PdfColor.fromInt(0xFF691C32);
   static const PdfColor _greenDark = PdfColor.fromInt(0xFF3E0A1A);
   static const PdfColor _greenSoft = PdfColor.fromInt(0xFFF6E7EC);
   static const PdfColor _gray = PdfColor.fromInt(0xFF616E7C);
@@ -38,7 +38,7 @@ class CertificatePdf {
 
     final doc = pw.Document(
       title: 'Certificado ${d.folio}',
-      author: 'NEXUS Aprende TESOEM',
+      author: 'ConectaTEC Aprende TESOEM',
     );
 
     doc.addPage(
@@ -70,7 +70,7 @@ class CertificatePdf {
                     pw.Column(
                       children: [
                         pw.Text(
-                          'NEXUS APRENDE',
+                          'ConectaTEC APRENDE',
                           style: pw.TextStyle(
                             font: bold,
                             fontSize: 13,
@@ -152,7 +152,7 @@ class CertificatePdf {
                         ),
                         pw.SizedBox(height: 2),
                         pw.Text(
-                          'Verifica la autenticidad de este certificado con su folio en NEXUS Aprende.',
+                          'Verifica la autenticidad de este certificado con su folio en ConectaTEC Aprende.',
                           style: const pw.TextStyle(fontSize: 9, color: _gray),
                         ),
                       ],

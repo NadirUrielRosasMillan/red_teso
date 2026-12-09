@@ -1,4 +1,4 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:red_teso/core/theme/app_theme.dart';
@@ -31,7 +31,7 @@ class StudentDetailViewPage extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Nombre del Archivo:', style: GoogleFonts.inter(fontSize: 12, color: AppTheme.nexusTextMuted)),
+            Text('Nombre del Archivo:', style: GoogleFonts.inter(fontSize: 12, color: AppTheme.textMuted)),
             const SizedBox(height: 2),
             Text(
               fileName ?? 'Documento_Oficial.pdf',
@@ -41,17 +41,17 @@ class StudentDetailViewPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.nexusGreenLight.withOpacity(0.3),
+                color: AppTheme.dorado.withOpacity(0.3),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppTheme.nexusGreen.withOpacity(0.3)),
+                border: Border.all(color: AppTheme.guinda.withOpacity(0.3)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.verified_user_rounded, color: AppTheme.nexusGreen, size: 20),
+                  const Icon(Icons.verified_user_rounded, color: AppTheme.guinda, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Documento verificado y autenticado por el alumno en NEXUS Talento.',
+                      'Documento verificado y autenticado por el alumno en ConectaTEC Talento.',
                       style: GoogleFonts.inter(fontSize: 12, color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600),
                     ),
                   ),
@@ -63,7 +63,7 @@ class StudentDetailViewPage extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('CERRAR', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: AppTheme.nexusTextMuted)),
+            child: Text('CERRAR', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: AppTheme.textMuted)),
           ),
           ElevatedButton.icon(
             onPressed: () async {
@@ -75,11 +75,11 @@ class StudentDetailViewPage extends StatelessWidget {
                 }
               }
             },
-            icon: const Icon(Icons.open_in_new_rounded, size: 16, color: Colors.black),
-            label: Text('ABRIR DOCUMENTO PDF', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.black)),
+            icon: const Icon(Icons.open_in_new_rounded, size: 16, color: Colors.white),
+            label: Text('ABRIR DOCUMENTO PDF', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.white)),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.nexusGreenLight,
-              foregroundColor: Colors.black,
+              backgroundColor: AppTheme.guinda,
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
           ),
@@ -133,10 +133,10 @@ class StudentDetailViewPage extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 46,
-                      backgroundColor: AppTheme.nexusGreenLight,
+                      backgroundColor: AppTheme.guinda,
                       child: Text(
                         name[0],
-                        style: GoogleFonts.outfit(fontSize: 36, color: Colors.black, fontWeight: FontWeight.bold),
+                        style: GoogleFonts.outfit(fontSize: 36, color: Colors.white, fontWeight: FontWeight.bold),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -148,7 +148,7 @@ class StudentDetailViewPage extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       career,
-                      style: GoogleFonts.inter(fontSize: 13, color: AppTheme.nexusTextMuted),
+                      style: GoogleFonts.inter(fontSize: 13, color: AppTheme.textMuted),
                       textAlign: TextAlign.center,
                     ),
                     if (s['role'] != null) ...[
@@ -156,7 +156,7 @@ class StudentDetailViewPage extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                         decoration: BoxDecoration(
-                          color: AppTheme.nexusGreenLight.withOpacity(0.4),
+                          color: AppTheme.dorado.withOpacity(0.4),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -173,14 +173,14 @@ class StudentDetailViewPage extends StatelessWidget {
 
               // Métricas académicas
               GlassmorphicCard(
-                glowColor: AppTheme.primaryGreen,
+                glowColor: AppTheme.guinda,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     _buildMetricItem('Promedio', gpa, Icons.star_rounded),
-                    Container(height: 30, width: 1, color: const Color(0xFFE0E5E2)),
+                    Container(height: 30, width: 1, color: const Color(0xFFE6E3E4)),
                     _buildMetricItem('Modalidad', modality, Icons.school_rounded),
-                    Container(height: 30, width: 1, color: const Color(0xFFE0E5E2)),
+                    Container(height: 30, width: 1, color: const Color(0xFFE6E3E4)),
                     _buildMetricItem('Inglés', speaksEnglish, Icons.translate_rounded),
                   ],
                 ),
@@ -196,14 +196,14 @@ class StudentDetailViewPage extends StatelessWidget {
                   onPressed: () {
                     InviteStudentModal.show(context, student: s);
                   },
-                  icon: const Icon(Icons.mark_email_read_rounded, color: Colors.black, size: 20),
+                  icon: const Icon(Icons.mark_email_read_rounded, color: Colors.white, size: 20),
                   label: Text(
                     'INVITAR A VACANTE DIRECTA 📩',
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 14.5, letterSpacing: 0.5, color: Colors.black),
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 14.5, letterSpacing: 0.5, color: Colors.white),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.nexusGreenLight,
-                    foregroundColor: Colors.black,
+                    backgroundColor: AppTheme.guinda,
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     elevation: 2,
                   ),
@@ -225,7 +225,7 @@ class StudentDetailViewPage extends StatelessWidget {
                         style: GoogleFonts.outfit(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 13),
                       ),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppTheme.nexusGreen, width: 1.5),
+                        side: const BorderSide(color: AppTheme.guinda, width: 1.5),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
@@ -243,7 +243,7 @@ class StudentDetailViewPage extends StatelessWidget {
                         style: GoogleFonts.outfit(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 13),
                       ),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppTheme.nexusGreen, width: 1.5),
+                        side: const BorderSide(color: AppTheme.guinda, width: 1.5),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
@@ -308,18 +308,18 @@ class StudentDetailViewPage extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFFF6F8F7),
+              color: const Color(0xFFF6F4F5),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE0E5E2)),
+              border: Border.all(color: const Color(0xFFE6E3E4)),
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline_rounded, color: AppTheme.nexusTextMuted, size: 20),
+                const Icon(Icons.info_outline_rounded, color: AppTheme.textMuted, size: 20),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'El candidato aún no ha adjuntado archivos PDF en su perfil.',
-                    style: GoogleFonts.inter(fontSize: 12.5, color: AppTheme.nexusTextMuted),
+                    style: GoogleFonts.inter(fontSize: 12.5, color: AppTheme.textMuted),
                   ),
                 ),
               ],
@@ -358,10 +358,10 @@ class StudentDetailViewPage extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppTheme.nexusGreen.withOpacity(0.1),
+              color: AppTheme.guinda.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.picture_as_pdf_rounded, color: AppTheme.nexusGreen, size: 22),
+            child: const Icon(Icons.picture_as_pdf_rounded, color: AppTheme.guinda, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -369,7 +369,7 @@ class StudentDetailViewPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 14, color: AppTheme.textPrimaryLight)),
-                Text(fileName, style: GoogleFonts.inter(fontSize: 12, color: AppTheme.nexusGreenSecondary, fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(fileName, style: GoogleFonts.inter(fontSize: 12, color: AppTheme.guindaSecondary, fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
@@ -380,7 +380,7 @@ class StudentDetailViewPage extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: AppTheme.nexusGreenLight,
+                color: AppTheme.dorado,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -400,7 +400,7 @@ class StudentDetailViewPage extends StatelessWidget {
 
   Widget _buildRealTimeEvaluations(String? studentId) {
     if (studentId == null || studentId.isEmpty) {
-      return Text('Sin evaluaciones registradas.', style: GoogleFonts.inter(color: AppTheme.nexusTextMuted));
+      return Text('Sin evaluaciones registradas.', style: GoogleFonts.inter(color: AppTheme.textMuted));
     }
 
     return StreamBuilder<QuerySnapshot>(
@@ -409,9 +409,9 @@ class StudentDetailViewPage extends StatelessWidget {
           .where('studentId', isEqualTo: studentId)
           .snapshots(),
       builder: (context, snapshot) {
-        if (snapshot.hasError) return Text('Error cargando reseñas.', style: GoogleFonts.inter(color: AppTheme.nexusTextMuted));
+        if (snapshot.hasError) return Text('Error cargando reseñas.', style: GoogleFonts.inter(color: AppTheme.textMuted));
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator(color: AppTheme.nexusGreen));
+          return const Center(child: CircularProgressIndicator(color: AppTheme.guinda));
         }
 
         final docs = snapshot.data?.docs ?? [];
@@ -421,17 +421,17 @@ class StudentDetailViewPage extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: const Color(0xFFF6F8F7),
+              color: const Color(0xFFF6F4F5),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE0E5E2)),
+              border: Border.all(color: const Color(0xFFE6E3E4)),
             ),
             child: Column(
               children: [
-                const Icon(Icons.rate_review_outlined, size: 40, color: AppTheme.nexusTextMuted),
+                const Icon(Icons.rate_review_outlined, size: 40, color: AppTheme.textMuted),
                 const SizedBox(height: 8),
                 Text(
                   'Aún no cuenta con evaluaciones escritas por empresas',
-                  style: GoogleFonts.inter(fontSize: 12.5, color: AppTheme.nexusTextMuted),
+                  style: GoogleFonts.inter(fontSize: 12.5, color: AppTheme.textMuted),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -451,7 +451,7 @@ class StudentDetailViewPage extends StatelessWidget {
             final modality = e['modality'] ?? 'Residencias Profesional';
 
             return GlassmorphicCard(
-              glowColor: AppTheme.primaryGreen,
+              glowColor: AppTheme.guinda,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -478,7 +478,7 @@ class StudentDetailViewPage extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: AppTheme.nexusGreenLight.withOpacity(0.4),
+                      color: AppTheme.dorado.withOpacity(0.4),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -489,7 +489,7 @@ class StudentDetailViewPage extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     '"$comment"',
-                    style: GoogleFonts.inter(fontSize: 12.5, height: 1.4, color: AppTheme.nexusTextMuted, fontStyle: FontStyle.italic),
+                    style: GoogleFonts.inter(fontSize: 12.5, height: 1.4, color: AppTheme.textMuted, fontStyle: FontStyle.italic),
                   ),
                 ],
               ),
@@ -503,10 +503,10 @@ class StudentDetailViewPage extends StatelessWidget {
   Widget _buildMetricItem(String label, String value, IconData icon) {
     return Column(
       children: [
-        Icon(icon, color: AppTheme.nexusGreen, size: 22),
+        Icon(icon, color: AppTheme.guinda, size: 22),
         const SizedBox(height: 6),
         Text(value, style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: AppTheme.textPrimaryLight)),
-        Text(label, style: GoogleFonts.inter(fontSize: 11.5, color: AppTheme.nexusTextMuted)),
+        Text(label, style: GoogleFonts.inter(fontSize: 11.5, color: AppTheme.textMuted)),
       ],
     );
   }

@@ -1,4 +1,4 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:red_teso/core/theme/app_theme.dart';
@@ -91,7 +91,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                         Text(
                           'Encuentra el talento para tu equipo',
                           style: GoogleFonts.outfit(
-                            color: AppTheme.nexusGreen,
+                            color: AppTheme.guinda,
                             fontSize: 25,
                             fontWeight: FontWeight.w800,
                           ),
@@ -100,7 +100,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                         Text(
                           'Explora perfiles por habilidades, experiencia y ubicación.',
                           style: GoogleFonts.inter(
-                            color: AppTheme.nexusTextMuted,
+                            color: AppTheme.textMuted,
                             fontSize: 13,
                           ),
                         ),
@@ -112,14 +112,14 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                     icon: const Icon(Icons.restart_alt_rounded, size: 18),
                     label: const Text('Limpiar'),
                     style: TextButton.styleFrom(
-                      foregroundColor: AppTheme.nexusGreen,
+                      foregroundColor: AppTheme.guinda,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 18),
               Material(
-                color: const Color(0xFFF5FAF4),
+                color: const Color(0xFFFCF6F7),
                 borderRadius: BorderRadius.circular(18),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(18),
@@ -132,7 +132,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: AppTheme.nexusGreenLight.withValues(alpha: .8),
+                        color: AppTheme.dorado.withValues(alpha: .8),
                       ),
                     ),
                     child: Row(
@@ -141,7 +141,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: AppTheme.nexusGreen,
+                            color: AppTheme.guinda,
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: const Icon(
@@ -167,7 +167,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.inter(
-                                  color: AppTheme.nexusTextMuted,
+                                  color: AppTheme.textMuted,
                                   fontSize: 12,
                                 ),
                               ),
@@ -181,7 +181,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            color: AppTheme.nexusGreenLight.withValues(
+                            color: AppTheme.dorado.withValues(
                               alpha: .48,
                             ),
                             borderRadius: BorderRadius.circular(13),
@@ -191,7 +191,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                             children: [
                               const Icon(
                                 Icons.search_rounded,
-                                color: AppTheme.nexusGreen,
+                                color: AppTheme.guinda,
                                 size: 17,
                               ),
                               if (!isCompact) ...[
@@ -199,7 +199,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                                 Text(
                                   'Buscar con IA',
                                   style: GoogleFonts.inter(
-                                    color: AppTheme.nexusGreen,
+                                    color: AppTheme.guinda,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -224,12 +224,12 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                 decoration: InputDecoration(
                   hintText: 'Buscar por nombre, carrera o habilidad',
                   hintStyle: GoogleFonts.inter(
-                    color: AppTheme.nexusTextMuted,
+                    color: AppTheme.textMuted,
                     fontSize: 13,
                   ),
                   prefixIcon: const Icon(
                     Icons.search_rounded,
-                    color: AppTheme.nexusGreen,
+                    color: AppTheme.guinda,
                   ),
                   suffixIcon: _searchQuery.isEmpty
                       ? null
@@ -246,16 +246,16 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                   contentPadding: const EdgeInsets.symmetric(vertical: 15),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
-                    borderSide: const BorderSide(color: Color(0xFFE0E5E2)),
+                    borderSide: const BorderSide(color: Color(0xFFE6E3E4)),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
-                    borderSide: const BorderSide(color: Color(0xFFE0E5E2)),
+                    borderSide: const BorderSide(color: Color(0xFFE6E3E4)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
                     borderSide: const BorderSide(
-                      color: AppTheme.nexusGreen,
+                      color: AppTheme.guinda,
                       width: 1.5,
                     ),
                   ),
@@ -280,10 +280,10 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                       label: Text(technology),
                       backgroundColor:
                           _searchQuery.toLowerCase() == technology.toLowerCase()
-                              ? AppTheme.nexusGreenLight
-                              : const Color(0xFFF6F8F7),
+                              ? AppTheme.dorado
+                              : const Color(0xFFF6F4F5),
                       labelStyle: GoogleFonts.inter(
-                        color: AppTheme.nexusGreen,
+                        color: AppTheme.guinda,
                         fontSize: 11.5,
                         fontWeight:
                             _searchQuery.toLowerCase() == technology.toLowerCase()
@@ -292,7 +292,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),
-                        side: const BorderSide(color: Color(0xFFE0E5E2)),
+                        side: const BorderSide(color: Color(0xFFE6E3E4)),
                       ),
                       onPressed: () => _applyTechFilter(technology),
                     ),
@@ -303,9 +303,9 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAF8),
+                  color: const Color(0xFFFAF9F9),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE8ECE9)),
+                  border: Border.all(color: const Color(0xFFECE8EA)),
                 ),
                 child: Wrap(
                   spacing: 8,
@@ -315,7 +315,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                     Text(
                       'Filtrar:',
                       style: GoogleFonts.inter(
-                        color: AppTheme.nexusTextMuted,
+                        color: AppTheme.textMuted,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
@@ -325,10 +325,10 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                         label: Text(modality),
                         selected: _selectedModality == modality,
                         showCheckmark: false,
-                        selectedColor: AppTheme.nexusGreenLight,
+                        selectedColor: AppTheme.dorado,
                         backgroundColor: Colors.white,
                         labelStyle: GoogleFonts.inter(
-                          color: AppTheme.nexusGreen,
+                          color: AppTheme.guinda,
                           fontSize: 11.5,
                           fontWeight: _selectedModality == modality
                               ? FontWeight.bold
@@ -338,8 +338,8 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                           borderRadius: BorderRadius.circular(18),
                           side: BorderSide(
                             color: _selectedModality == modality
-                                ? AppTheme.nexusGreen.withValues(alpha: .45)
-                                : const Color(0xFFE0E5E2),
+                                ? AppTheme.guinda.withValues(alpha: .45)
+                                : const Color(0xFFE6E3E4),
                           ),
                         ),
                         onSelected: (_) => setState(
@@ -350,16 +350,16 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                       label: const Text('GPA 9.0+'),
                       selected: _requireHighGpa,
                       showCheckmark: false,
-                      selectedColor: AppTheme.nexusGreenLight,
+                      selectedColor: AppTheme.dorado,
                       backgroundColor: Colors.white,
                       labelStyle: GoogleFonts.inter(
-                        color: AppTheme.nexusGreen,
+                        color: AppTheme.guinda,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),
-                        side: const BorderSide(color: Color(0xFFE0E5E2)),
+                        side: const BorderSide(color: Color(0xFFE6E3E4)),
                       ),
                       onSelected: (value) =>
                           setState(() => _requireHighGpa = value),
@@ -368,16 +368,16 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                       label: const Text('Habla inglés'),
                       selected: _requireEnglish,
                       showCheckmark: false,
-                      selectedColor: AppTheme.nexusGreenLight,
+                      selectedColor: AppTheme.dorado,
                       backgroundColor: Colors.white,
                       labelStyle: GoogleFonts.inter(
-                        color: AppTheme.nexusGreen,
+                        color: AppTheme.guinda,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),
-                        side: const BorderSide(color: Color(0xFFE0E5E2)),
+                        side: const BorderSide(color: Color(0xFFE6E3E4)),
                       ),
                       onSelected: (value) =>
                           setState(() => _requireEnglish = value),
@@ -410,7 +410,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
         foregroundColor: AppTheme.textPrimaryLight,
         elevation: 0,
         actions: const [
-          NotificationBell(color: AppTheme.nexusGreen),
+          NotificationBell(color: AppTheme.guinda),
           SizedBox(width: 8),
         ],
       ),
@@ -598,9 +598,9 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppTheme.nexusGreen,
+                          color: AppTheme.guinda,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AppTheme.nexusGreenLight, width: 1.2),
+                          border: Border.all(color: AppTheme.dorado, width: 1.2),
                         ),
                         child: Row(
                           children: [
@@ -640,7 +640,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                           'Ing. en Sistemas Computacionales',
                           style: GoogleFonts.inter(
                             fontSize: 12.5,
-                            color: AppTheme.nexusTextMuted,
+                            color: AppTheme.textMuted,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -649,9 +649,9 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: AppTheme.nexusGreenLight.withOpacity(0.35),
+                            color: AppTheme.dorado.withOpacity(0.35),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppTheme.nexusGreen.withOpacity(0.25)),
+                            border: Border.all(color: AppTheme.guinda.withOpacity(0.25)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -660,7 +660,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                                 width: 7,
                                 height: 7,
                                 decoration: const BoxDecoration(
-                                  color: AppTheme.nexusGreen,
+                                  color: AppTheme.guinda,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -706,10 +706,10 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                     return Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: isMatched ? AppTheme.nexusGreenLight : const Color(0xFFF6F8F7),
+                        color: isMatched ? AppTheme.dorado : const Color(0xFFF6F4F5),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: isMatched ? AppTheme.nexusGreen : const Color(0xFFE0E5E2),
+                          color: isMatched ? AppTheme.guinda : const Color(0xFFE6E3E4),
                         ),
                       ),
                       child: Text(
@@ -726,9 +726,9 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppTheme.nexusGreenLight.withOpacity(0.35),
+                        color: AppTheme.dorado.withOpacity(0.35),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppTheme.nexusGreen.withOpacity(0.25)),
+                        border: Border.all(color: AppTheme.guinda.withOpacity(0.25)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -759,14 +759,14 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                   onPressed: () {
                     InviteStudentModal.show(context, student: student);
                   },
-                  icon: const Icon(Icons.mark_email_read_rounded, size: 18, color: Colors.black),
+                  icon: const Icon(Icons.mark_email_read_rounded, size: 18, color: Colors.white),
                   label: Text(
                     'INVITAR A VACANTE DIRECTA 📩',
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black, letterSpacing: 0.5),
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white, letterSpacing: 0.5),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.nexusGreenLight,
-                    foregroundColor: Colors.black,
+                    backgroundColor: AppTheme.guinda,
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     elevation: 1,
                   ),
@@ -787,7 +787,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
     final skills = List<String>.from(student['skills'] ?? ['Java', 'Python', 'React', 'Flutter', 'AWS', 'SQL']);
 
     return GlassmorphicCard(
-      glowColor: AppTheme.nexusGreen,
+      glowColor: AppTheme.guinda,
       padding: const EdgeInsets.all(14),
       margin: EdgeInsets.zero,
       onTap: () {
@@ -810,11 +810,11 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppTheme.nexusGreen, width: 1.5),
+                      border: Border.all(color: AppTheme.guinda, width: 1.5),
                     ),
                     child: CircleAvatar(
                       radius: 21,
-                      backgroundColor: AppTheme.nexusGreenLight.withOpacity(0.45),
+                      backgroundColor: AppTheme.dorado.withOpacity(0.45),
                       child: Text(
                         name[0],
                         style: GoogleFonts.outfit(
@@ -828,9 +828,9 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(
-                      color: AppTheme.nexusGreen,
+                      color: AppTheme.guinda,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppTheme.nexusGreenLight, width: 1),
+                      border: Border.all(color: AppTheme.dorado, width: 1),
                     ),
                     child: Row(
                       children: [
@@ -861,7 +861,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
-                        color: AppTheme.nexusTextMuted,
+                        color: AppTheme.textMuted,
                         fontSize: 11.5,
                       ),
                     ),
@@ -871,7 +871,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                         const Icon(
                           Icons.work_outline_rounded,
                           size: 12,
-                          color: AppTheme.nexusGreen,
+                          color: AppTheme.guinda,
                         ),
                         const SizedBox(width: 4),
                         Expanded(
@@ -880,7 +880,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.inter(
-                              color: AppTheme.nexusGreen,
+                              color: AppTheme.guinda,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
@@ -904,16 +904,16 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppTheme.nexusGreenLight.withValues(alpha: 0.16),
+                    color: AppTheme.dorado.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: AppTheme.nexusGreenLight.withValues(alpha: 0.55),
+                      color: AppTheme.dorado.withValues(alpha: 0.55),
                     ),
                   ),
                   child: Text(
                     skill,
                     style: GoogleFonts.inter(
-                      color: AppTheme.nexusGreen,
+                      color: AppTheme.guinda,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -924,13 +924,13 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppTheme.nexusGreenLight.withOpacity(0.4),
+                    color: AppTheme.dorado.withOpacity(0.4),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     'Inglés',
                     style: GoogleFonts.inter(
-                      color: AppTheme.nexusGreen,
+                      color: AppTheme.guinda,
                       fontSize: 10.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -940,9 +940,9 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF6F8F7),
+                    color: const Color(0xFFF6F4F5),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFE0E5E2)),
+                    border: Border.all(color: const Color(0xFFE6E3E4)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -950,13 +950,13 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                       const Icon(
                         Icons.location_on_outlined,
                         size: 12,
-                        color: AppTheme.nexusTextMuted,
+                        color: AppTheme.textMuted,
                       ),
                       const SizedBox(width: 3),
                       Text(
                         location,
                         style: GoogleFonts.inter(
-                          color: AppTheme.nexusTextMuted,
+                          color: AppTheme.textMuted,
                           fontSize: 10.5,
                         ),
                       ),
@@ -981,9 +981,9 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                     );
                   },
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.nexusGreen,
+                    foregroundColor: AppTheme.guinda,
                     side: BorderSide(
-                      color: AppTheme.nexusGreen.withValues(alpha: 0.25),
+                      color: AppTheme.guinda.withValues(alpha: 0.25),
                     ),
                     minimumSize: const Size.fromHeight(40),
                     shape: RoundedRectangleBorder(
@@ -1017,8 +1017,8 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                     InviteStudentModal.show(context, student: student);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.nexusGreenLight,
-                    foregroundColor: AppTheme.nexusGreen,
+                    backgroundColor: AppTheme.guinda,
+                    foregroundColor: AppTheme.guinda,
                     elevation: 0,
                     minimumSize: const Size.fromHeight(40),
                     shape: RoundedRectangleBorder(
@@ -1059,7 +1059,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE0E5E2)),
+        border: Border.all(color: const Color(0xFFE6E3E4)),
       ),
       child: Column(
         children: [
@@ -1073,16 +1073,16 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
           Text(
             'No hay candidatos que coincidan con "$_searchQuery" o con los filtros aplicados.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(fontSize: 13, color: AppTheme.nexusTextMuted),
+            style: GoogleFonts.inter(fontSize: 13, color: AppTheme.textMuted),
           ),
           const SizedBox(height: 20),
           ElevatedButton.icon(
             onPressed: _resetFilters,
-            icon: const Icon(Icons.refresh_rounded, size: 18, color: Colors.black),
+            icon: const Icon(Icons.refresh_rounded, size: 18, color: Colors.white),
             label: const Text('Restablecer Filtros'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.nexusGreenLight,
-              foregroundColor: Colors.black,
+              backgroundColor: AppTheme.guinda,
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
           ),

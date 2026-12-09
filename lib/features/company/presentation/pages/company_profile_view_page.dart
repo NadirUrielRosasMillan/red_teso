@@ -20,7 +20,7 @@ class CompanyProfileViewPage extends StatelessWidget {
               background: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [AppTheme.primaryGreen, AppTheme.accentGreen],
+                    colors: [AppTheme.guinda, AppTheme.dorado],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -64,7 +64,7 @@ class CompanyProfileViewPage extends StatelessWidget {
                               companyName,
                               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                             ),
-                            const Text('Socio Estratégico TESOEM', style: TextStyle(color: AppTheme.primaryGreen, fontWeight: FontWeight.w500)),
+                            const Text('Socio Estratégico TESOEM', style: TextStyle(color: AppTheme.guinda, fontWeight: FontWeight.w500)),
                           ],
                         ),
                       ),
@@ -129,7 +129,7 @@ class CompanyProfileViewPage extends StatelessWidget {
   Widget _buildStat(String label, String value) {
     return Column(
       children: [
-        Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.primaryGreen)),
+        Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.guinda)),
         Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
       ],
     );

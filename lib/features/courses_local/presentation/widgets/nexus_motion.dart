@@ -10,7 +10,7 @@ import '../../data/local_course_store.dart';
 import '../../data/nexus_prefs.dart';
 import '../theme/courses_theme.dart';
 
-/// Kit de movimiento de Nexus Aprende.
+/// Kit de movimiento de ConectaTEC Aprende.
 ///
 /// Todo respeta "reducir movimiento" del sistema (MediaQuery.disableAnimations):
 /// cuando esta activo las animaciones se acortan a cero y el contenido

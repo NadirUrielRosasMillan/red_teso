@@ -187,7 +187,7 @@ class CertificateStatusChip extends StatelessWidget {
   }
 }
 
-/// Portada predisenada de Nexus Aprende (no necesita subir archivos).
+/// Portada predisenada de ConectaTEC Aprende (no necesita subir archivos).
 /// Se guarda en coverUrl como "nexus:<key>".
 class NexusCoverPreset {
   const NexusCoverPreset(this.key, this.label, this.icon, this.colors);

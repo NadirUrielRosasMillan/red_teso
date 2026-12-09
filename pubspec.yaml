@@ -1,5 +1,5 @@
 name: red_teso
-description: "Plataforma para conectar talento del TESOEM con empresas."
+description: "ConectaTEC: talento, aprendizaje y colaboración para la comunidad TESOEM."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -9,9 +9,7 @@ environment:
 
 dependencies:
   flutter:
-
     sdk: flutter
-  cupertino_icons: ^1.0.6
 
   # Firebase
   firebase_core: ^3.1.1
@@ -36,7 +34,6 @@ dependencies:
   video_player: ^2.8.6
   flutter_animate: ^4.5.0
   shimmer: ^3.0.0
-  smooth_page_indicator: ^1.1.0
   flutter_local_notifications: ^17.2.1
 
 dev_dependencies:
@@ -48,10 +45,10 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/branding/nexus_icon_1024.png"
+  image_path: "assets/images/branding/logo_ct.jpeg"
   remove_alpha_ios: true
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/images/branding/nexus_icon_1024.png"
+  adaptive_icon_foreground: "assets/images/branding/logo_ct.jpeg"
 
 flutter:
 

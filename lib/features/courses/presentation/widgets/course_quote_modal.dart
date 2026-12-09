@@ -177,19 +177,19 @@ class _CourseQuoteModalState extends State<CourseQuoteModal> {
         content: Text(
           'Hemos recibido tu solicitud de cotización para "${widget.course.title}". Un representante académico de TESOEM se pondrá en contacto contigo muy pronto.',
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(fontSize: 13.5, color: AppTheme.nexusTextMuted),
+          style: GoogleFonts.inter(fontSize: 13.5, color: AppTheme.textMuted),
         ),
         actionsAlignment: MainAxisAlignment.center,
         actions: [
           ElevatedButton(
             onPressed: () => Navigator.pop(context),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.nexusGreenLight,
-              foregroundColor: Colors.black,
+              backgroundColor: AppTheme.guinda,
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
-            child: Text('ENTENDIDO', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.black)),
+            child: Text('ENTENDIDO', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.white)),
           ),
         ],
       ),
@@ -262,7 +262,7 @@ class _CourseQuoteModalState extends State<CourseQuoteModal> {
                           ),
                           Text(
                             widget.course.title,
-                            style: GoogleFonts.inter(fontSize: 12.5, color: AppTheme.nexusTextMuted),
+                            style: GoogleFonts.inter(fontSize: 12.5, color: AppTheme.textMuted),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -364,8 +364,8 @@ class _CourseQuoteModalState extends State<CourseQuoteModal> {
                             onPressed: () => setState(() => _employeeCount++),
                             icon: const Icon(Icons.add_rounded),
                             style: IconButton.styleFrom(
-                              backgroundColor: AppTheme.nexusGreenLight,
-                              foregroundColor: Colors.black,
+                              backgroundColor: AppTheme.guinda,
+                              foregroundColor: Colors.white,
                             ),
                           ),
                         ],
@@ -454,14 +454,14 @@ class _CourseQuoteModalState extends State<CourseQuoteModal> {
                       ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))
                       : ElevatedButton.icon(
                           onPressed: _submitQuoteRequest,
-                          icon: const Icon(Icons.send_rounded, color: Colors.black, size: 18),
+                          icon: const Icon(Icons.send_rounded, color: Colors.white, size: 18),
                           label: Text(
                             'SOLICITAR COTIZACIÓN CORPORATIVA',
-                            style: GoogleFonts.outfit(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 14, letterSpacing: 0.8),
+                            style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14, letterSpacing: 0.8),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.nexusGreenLight,
-                            foregroundColor: Colors.black,
+                            backgroundColor: AppTheme.guinda,
+                            foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           ),
                         ),

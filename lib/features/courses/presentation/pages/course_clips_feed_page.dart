@@ -357,7 +357,7 @@ class _SingleClipVideoWidgetState extends State<_SingleClipVideoWidget> {
                       children: [
                         const CircleAvatar(
                           radius: 10,
-                          backgroundColor: AppTheme.accentColor,
+                          backgroundColor: AppTheme.guinda,
                           child: Icon(Icons.person, size: 12, color: Colors.white),
                         ),
                         const SizedBox(width: 8),
@@ -417,7 +417,7 @@ class _SingleClipVideoWidgetState extends State<_SingleClipVideoWidget> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   decoration: BoxDecoration(
-                    color: AppTheme.nexusGreenLight,
+                    color: AppTheme.dorado,
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(

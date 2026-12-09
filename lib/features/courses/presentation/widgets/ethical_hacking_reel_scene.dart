@@ -62,7 +62,7 @@ class _EthicalHackingReelSceneState extends State<EthicalHackingReelScene>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _badge(Icons.verified_user_rounded, 'NEXUS  /  SECURITY LAB'),
+                      _badge(Icons.verified_user_rounded, 'ConectaTEC  /  SECURITY LAB'),
                       const Spacer(),
                       const Icon(Icons.shield_moon_rounded, color: Color(0xFF7EF0A5), size: 54),
                       const SizedBox(height: 18),

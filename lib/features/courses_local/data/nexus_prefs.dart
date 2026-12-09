@@ -3,12 +3,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../presentation/theme/courses_theme.dart';
 
-/// Preferencias de Nexus Aprende guardadas en el dispositivo:
+/// Preferencias de ConectaTEC Aprende guardadas en el dispositivo:
 /// - Modo oscuro del modulo.
 /// - Reducir animaciones.
 /// - Cursos favoritos de cada usuario.
 ///
-/// Solo afectan a Nexus Aprende; el resto de la app no cambia.
+/// Solo afectan a ConectaTEC Aprende; el resto de la app no cambia.
 class NexusPrefs extends ChangeNotifier {
   NexusPrefs._();
 
@@ -44,7 +44,7 @@ class NexusPrefs extends ChangeNotifier {
       }
       notifyListeners();
     } catch (e) {
-      debugPrint('Nexus Aprende: no se pudieron leer preferencias: $e');
+      debugPrint('ConectaTEC Aprende: no se pudieron leer preferencias: $e');
     }
   }
 

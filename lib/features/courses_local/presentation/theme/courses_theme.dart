@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Paleta de Nexus Aprende: guinda institucional, escala de grises y blanco.
+/// Paleta de ConectaTEC Aprende: guinda institucional, escala de grises y blanco.
 ///
 /// Los tonos guinda van de wine900 (casi negro vino) a wine50 (rosado
 /// casi blanco). Los grises son neutros (sin tinte verde ni azul) para que

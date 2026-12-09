@@ -174,7 +174,7 @@ class _VerificationSuccessDialogState extends State<VerificationSuccessDialog>
                           borderRadius: BorderRadius.circular(32),
                           boxShadow: [
                             BoxShadow(
-                              color: AppTheme.nexusGreen.withOpacity(0.14),
+                              color: AppTheme.guinda.withOpacity(0.14),
                               blurRadius: 40,
                               spreadRadius: 4,
                               offset: const Offset(0, 16),
@@ -212,7 +212,7 @@ class _VerificationSuccessDialogState extends State<VerificationSuccessDialog>
                               textAlign: TextAlign.center,
                               style: GoogleFonts.inter(
                                 fontSize: 14,
-                                color: AppTheme.nexusTextMuted,
+                                color: AppTheme.textMuted,
                                 fontWeight: FontWeight.w400,
                               ),
                             ),
@@ -236,13 +236,13 @@ class _VerificationSuccessDialogState extends State<VerificationSuccessDialog>
                                   Container(
                                     padding: const EdgeInsets.all(6),
                                     decoration: BoxDecoration(
-                                      color: AppTheme.nexusGreen.withOpacity(0.1),
+                                      color: AppTheme.guinda.withOpacity(0.1),
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(
                                       Icons.mark_email_read_rounded,
                                       size: 16,
-                                      color: AppTheme.nexusGreen,
+                                      color: AppTheme.guinda,
                                     ),
                                   ),
                                   const SizedBox(width: 10),
@@ -264,11 +264,11 @@ class _VerificationSuccessDialogState extends State<VerificationSuccessDialog>
                             const SizedBox(height: 20),
 
                             Text(
-                              'Te enviamos un enlace de activación a tu correo. Por favor verifícalo para ingresar a NEXUS.',
+                              'Te enviamos un enlace de activación a tu correo. Por favor verifícalo para ingresar a ConectaTEC.',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.inter(
                                 fontSize: 13.5,
-                                color: AppTheme.nexusTextMuted,
+                                color: AppTheme.textMuted,
                                 height: 1.45,
                               ),
                             ),
@@ -282,7 +282,7 @@ class _VerificationSuccessDialogState extends State<VerificationSuccessDialog>
                                 color: AppTheme.surfaceLight,
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                  color: AppTheme.nexusGreenLight,
+                                  color: AppTheme.dorado,
                                   width: 1.2,
                                 ),
                               ),
@@ -292,12 +292,12 @@ class _VerificationSuccessDialogState extends State<VerificationSuccessDialog>
                                   Container(
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
-                                      color: AppTheme.nexusGreenLight.withOpacity(0.35),
+                                      color: AppTheme.dorado.withOpacity(0.35),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: const Icon(
                                       Icons.alternate_email_rounded,
-                                      color: AppTheme.nexusGreen,
+                                      color: AppTheme.guinda,
                                       size: 22,
                                     ),
                                   ),
@@ -319,7 +319,7 @@ class _VerificationSuccessDialogState extends State<VerificationSuccessDialog>
                                           'Revisa tu bandeja principal y tu carpeta de Spam / Correo no deseado.',
                                           style: GoogleFonts.inter(
                                             fontSize: 12.5,
-                                            color: AppTheme.nexusTextMuted,
+                                            color: AppTheme.textMuted,
                                             height: 1.35,
                                           ),
                                         ),
@@ -348,11 +348,11 @@ class _VerificationSuccessDialogState extends State<VerificationSuccessDialog>
                                   height: 54,
                                   clipBehavior: Clip.antiAlias,
                                   decoration: BoxDecoration(
-                                    color: AppTheme.nexusGreenLight,
+                                    color: AppTheme.dorado,
                                     borderRadius: BorderRadius.circular(20),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: AppTheme.nexusGreen.withOpacity(0.16),
+                                        color: AppTheme.guinda.withOpacity(0.16),
                                         blurRadius: 16,
                                         spreadRadius: 0,
                                         offset: const Offset(0, 8),
@@ -428,7 +428,7 @@ class _VerificationSuccessDialogState extends State<VerificationSuccessDialog>
               size: const Size(120, 120),
               painter: _GlowPulsePainter(
                 pulseValue: pulseValue,
-                color: AppTheme.nexusGreenSecondary,
+                color: AppTheme.guindaSecondary,
               ),
             ),
 
@@ -440,15 +440,15 @@ class _VerificationSuccessDialogState extends State<VerificationSuccessDialog>
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
                   colors: [
-                    AppTheme.nexusGreenSecondary,
-                    AppTheme.nexusGreen,
+                    AppTheme.guindaSecondary,
+                    AppTheme.guinda,
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppTheme.nexusGreen.withOpacity(0.28),
+                    color: AppTheme.guinda.withOpacity(0.28),
                     blurRadius: 24,
                     spreadRadius: 2,
                     offset: const Offset(0, 8),
@@ -474,7 +474,7 @@ class _VerificationSuccessDialogState extends State<VerificationSuccessDialog>
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppTheme.nexusGreenLight,
+                    color: AppTheme.dorado,
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 2.5),
                     boxShadow: [

@@ -151,9 +151,9 @@ class _ContactStudentModalState extends State<ContactStudentModal> {
 
         // 3. Opción de abrir cliente de correo nativo si tiene email registrado
         if (studentEmail.isNotEmpty) {
-          final String subject = 'NEXUS Talento - Invitación de ${_companyNameController.text.trim()}';
+          final String subject = 'ConectaTEC Talento - Invitación de ${_companyNameController.text.trim()}';
           final String body = 'Hola $studentName,\n\n'
-              'Nos ponemos en contacto contigo a través de la plataforma NEXUS Talento.\n\n'
+              'Nos ponemos en contacto contigo a través de la plataforma ConectaTEC Talento.\n\n'
               'Motivo: $_contactReason\n'
               'Propuesta de fecha: $formattedDate a las $formattedTime\n\n'
               'Mensaje:\n${_messageController.text.trim()}\n\n'
@@ -213,19 +213,19 @@ class _ContactStudentModalState extends State<ContactStudentModal> {
         content: Text(
           'Se ha enviado la propuesta de entrevista a $studentName para el $date a las $time. El alumno recibirá la notificación en tiempo real.',
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(fontSize: 13.5, color: AppTheme.nexusTextMuted),
+          style: GoogleFonts.inter(fontSize: 13.5, color: AppTheme.textMuted),
         ),
         actionsAlignment: MainAxisAlignment.center,
         actions: [
           ElevatedButton(
             onPressed: () => Navigator.pop(context),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.nexusGreenLight,
-              foregroundColor: Colors.black,
+              backgroundColor: AppTheme.guinda,
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
-            child: Text('ENTENDIDO', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.black)),
+            child: Text('ENTENDIDO', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.white)),
           ),
         ],
       ),
@@ -291,7 +291,7 @@ class _ContactStudentModalState extends State<ContactStudentModal> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Contactar a $studentName', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimaryLight)),
-                          Text('Agendar entrevista laboral o proyecto', style: GoogleFonts.inter(fontSize: 12, color: AppTheme.nexusTextMuted)),
+                          Text('Agendar entrevista laboral o proyecto', style: GoogleFonts.inter(fontSize: 12, color: AppTheme.textMuted)),
                         ],
                       ),
                     ),
@@ -444,14 +444,14 @@ class _ContactStudentModalState extends State<ContactStudentModal> {
                       ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))
                       : ElevatedButton.icon(
                           onPressed: _sendContactRequest,
-                          icon: const Icon(Icons.send_rounded, color: Colors.black, size: 18),
+                          icon: const Icon(Icons.send_rounded, color: Colors.white, size: 18),
                           label: Text(
                             'ENVIAR INVITACIÓN DE ENTREVISTA ✉️',
-                            style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13.5, letterSpacing: 0.5, color: Colors.black),
+                            style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13.5, letterSpacing: 0.5, color: Colors.white),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.nexusGreenLight,
-                            foregroundColor: Colors.black,
+                            backgroundColor: AppTheme.guinda,
+                            foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           ),
                         ),

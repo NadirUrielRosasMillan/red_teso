@@ -62,7 +62,7 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
     // Saludo inicial de bienvenida de la IA
     _chatMessages.add(
       AiChatMessage(
-        text: '¡Hola! 👋 Soy tu Asistente Inteligente de NEXUS Talento.\n\nPuedo ayudarte a encontrar vacantes de Servicio Social, Residencias Profesionales o Empleos para egresados. ¿En qué área o tecnología te gustaría buscar hoy?',
+        text: '¡Hola! 👋 Soy tu Asistente Inteligente de ConectaTEC Talento.\n\nPuedo ayudarte a encontrar vacantes de Servicio Social, Residencias Profesionales o Empleos para egresados. ¿En qué área o tecnología te gustaría buscar hoy?',
         isUser: false,
       ),
     );
@@ -114,7 +114,7 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
       if (isGreeting) {
         response = '¡Hola! 👋 Qué gusto saludarte. ¿Qué tipo de vacante o tecnología te gustaría consultar hoy?';
       } else if (isWhoAreYou) {
-        response = '🤖 ¡Hola! Soy el Asistente IA de NEXUS Talento.\n\nPuedo analizar la oferta de empresas vinculadas con TESOEM y recomendarte las mejores vacantes por área (ej. Flutter, Python, SQL, Ciberseguridad).\n\n¡Prueba escribiendo "Vacantes de Servicio Social en desarrollo web"!';
+        response = '🤖 ¡Hola! Soy el Asistente IA de ConectaTEC Talento.\n\nPuedo analizar la oferta de empresas vinculadas con TESOEM y recomendarte las mejores vacantes por área (ej. Flutter, Python, SQL, Ciberseguridad).\n\n¡Prueba escribiendo "Vacantes de Servicio Social en desarrollo web"!';
       } else {
         response = '¡Con mucho gusto! 😊 Estoy aquí para ayudarte a impulsar tu carrera profesional en TESOEM.';
       }
@@ -172,9 +172,9 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
       if (isGreeting || isWhoAreYou || isThanks) {
         String response = '';
         if (isGreeting) {
-          response = '¡Hola! 👋 Soy el Asistente IA de NEXUS. ¿Qué tipo de vacante, servicio social o residencia profesional estás buscando hoy?';
+          response = '¡Hola! 👋 Soy el Asistente IA de ConectaTEC. ¿Qué tipo de vacante, servicio social o residencia profesional estás buscando hoy?';
         } else if (isWhoAreYou) {
-          response = '🤖 ¡Hola! Soy el Asistente IA de Vacantes de NEXUS.\n\nPuedo analizar las oportunidades disponibles para estudiantes de TESOEM y recomendarte vacantes según tu modalidad (Servicio Social, Residencias o Empleo), tecnologías o ubicación.\n\n¡Prueba diciéndome "Busco residencias cerca de Chalco"!';
+          response = '🤖 ¡Hola! Soy el Asistente IA de Vacantes de ConectaTEC.\n\nPuedo analizar las oportunidades disponibles para estudiantes de TESOEM y recomendarte vacantes según tu modalidad (Servicio Social, Residencias o Empleo), tecnologías o ubicación.\n\n¡Prueba diciéndome "Busco residencias cerca de Chalco"!';
         } else {
           response = '¡Por nada! 😊Mucho éxito en tu búsqueda profesional. Aquí estaré si necesitas consultar otra vacante.';
         }
@@ -310,7 +310,7 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
                 Container(
                   width: 44,
                   height: 4,
-                  decoration: BoxDecoration(color: const Color(0xFFE0E5E2), borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: const Color(0xFFE6E3E4), borderRadius: BorderRadius.circular(10)),
                 ),
 
                 // Encabezado
@@ -326,11 +326,11 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: const LinearGradient(
-                                colors: [AppTheme.nexusGreen, AppTheme.nexusGreenSecondary],
+                                colors: [AppTheme.guinda, AppTheme.guindaSecondary],
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppTheme.nexusGreen.withOpacity(0.25 + _glowController.value * 0.2),
+                                  color: AppTheme.guinda.withOpacity(0.25 + _glowController.value * 0.2),
                                   blurRadius: 16,
                                   spreadRadius: 2,
                                 ),
@@ -351,20 +351,20 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
                             ),
                             Text(
                               'Chat conversacional e inteligente en español',
-                              style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 11.5),
+                              style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11.5),
                             ),
                           ],
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded, color: AppTheme.nexusTextMuted),
+                        icon: const Icon(Icons.close_rounded, color: AppTheme.textMuted),
                         onPressed: () => Navigator.pop(context),
                       ),
                     ],
                   ),
                 ),
 
-                const Divider(color: Color(0xFFE0E5E2), height: 1),
+                const Divider(color: Color(0xFFE6E3E4), height: 1),
 
                 // Área de Mensajes e Historial de Chat
                 Expanded(
@@ -381,7 +381,7 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
                           children: [
                             Text(
                               'Sugerencias de búsqueda rápida:',
-                              style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 12, fontWeight: FontWeight.bold),
+                              style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 8),
                             Wrap(
@@ -393,9 +393,9 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFF6F8F7),
+                                      color: const Color(0xFFF6F4F5),
                                       borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(color: const Color(0xFFE0E5E2)),
+                                      border: Border.all(color: const Color(0xFFE6E3E4)),
                                     ),
                                     child: Text(
                                       prompt,
@@ -406,7 +406,7 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
                               }).toList(),
                             ),
                             const SizedBox(height: 20),
-                            const Divider(color: Color(0xFFE0E5E2)),
+                            const Divider(color: Color(0xFFE6E3E4)),
                             const SizedBox(height: 12),
                           ],
                         );
@@ -424,18 +424,18 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
                         margin: const EdgeInsets.only(bottom: 16),
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF6F8F7),
+                          color: const Color(0xFFF6F4F5),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFE0E5E2)),
+                          border: Border.all(color: const Color(0xFFE6E3E4)),
                         ),
                         child: Row(
                           children: [
-                            const CircularProgressIndicator(color: AppTheme.nexusGreen, strokeWidth: 2.5),
+                            const CircularProgressIndicator(color: AppTheme.guinda, strokeWidth: 2.5),
                             const SizedBox(width: 16),
                             Expanded(
                               child: Text(
                                 'La IA está redactando la respuesta...',
-                                style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 13),
+                                style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 13),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -452,7 +452,7 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
                   padding: const EdgeInsets.all(16),
                   decoration: const BoxDecoration(
                     color: Colors.white,
-                    border: Border(top: BorderSide(color: Color(0xFFE0E5E2))),
+                    border: Border(top: BorderSide(color: Color(0xFFE6E3E4))),
                   ),
                   child: Row(
                     children: [
@@ -460,19 +460,19 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF6F8F7),
+                            color: const Color(0xFFF6F4F5),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0xFFE0E5E2)),
+                            border: Border.all(color: const Color(0xFFE6E3E4)),
                           ),
                           child: TextField(
                             controller: _queryController,
                             style: GoogleFonts.inter(color: AppTheme.textPrimaryLight, fontSize: 14.5, fontWeight: FontWeight.bold),
-                            cursorColor: AppTheme.nexusGreen,
+                            cursorColor: AppTheme.guinda,
                             decoration: InputDecoration(
                               filled: false,
                               fillColor: Colors.transparent,
                               hintText: 'Escribe tu duda o consulta...',
-                              hintStyle: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 13),
+                              hintStyle: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 13),
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
                               focusedBorder: InputBorder.none,
@@ -486,7 +486,7 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
                         icon: Container(
                           padding: const EdgeInsets.all(10),
                           decoration: const BoxDecoration(
-                            color: AppTheme.nexusGreenLight,
+                            color: AppTheme.dorado,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(Icons.arrow_upward_rounded, color: Colors.black, size: 20),
@@ -512,7 +512,7 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
           margin: const EdgeInsets.only(bottom: 14, left: 40),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: const BoxDecoration(
-            color: AppTheme.nexusGreenLight,
+            color: AppTheme.dorado,
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(20),
               topRight: Radius.circular(20),
@@ -537,18 +537,18 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFF6F8F7),
+                color: const Color(0xFFF6F4F5),
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(20),
                   topRight: Radius.circular(20),
                   bottomRight: Radius.circular(20),
                 ),
-                border: Border.all(color: const Color(0xFFE0E5E2)),
+                border: Border.all(color: const Color(0xFFE6E3E4)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.auto_awesome_rounded, color: AppTheme.nexusGreen, size: 20),
+                  const Icon(Icons.auto_awesome_rounded, color: AppTheme.guinda, size: 20),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -584,7 +584,7 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE0E5E2)),
+        border: Border.all(color: const Color(0xFFE6E3E4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -594,10 +594,10 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppTheme.nexusGreen.withOpacity(0.1),
+                  color: AppTheme.guinda.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.work_outline_rounded, color: AppTheme.nexusGreen, size: 22),
+                child: const Icon(Icons.work_outline_rounded, color: AppTheme.guinda, size: 22),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -605,7 +605,7 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: GoogleFonts.outfit(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.bold, fontSize: 15)),
-                    Text('$company • $type', style: GoogleFonts.inter(color: AppTheme.nexusGreenSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
+                    Text('$company • $type', style: GoogleFonts.inter(color: AppTheme.guindaSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -614,23 +614,23 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
           const SizedBox(height: 10),
           Row(
             children: [
-              const Icon(Icons.location_on_outlined, color: AppTheme.nexusTextMuted, size: 14),
+              const Icon(Icons.location_on_outlined, color: AppTheme.textMuted, size: 14),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   location,
-                  style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 11.5),
+                  style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11.5),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.payments_outlined, color: AppTheme.nexusGreen, size: 14),
+              const Icon(Icons.payments_outlined, color: AppTheme.guinda, size: 14),
               const SizedBox(width: 4),
               Flexible(
                 child: Text(
                   salary,
-                  style: GoogleFonts.inter(color: AppTheme.nexusGreen, fontSize: 11.5, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.inter(color: AppTheme.guinda, fontSize: 11.5, fontWeight: FontWeight.bold),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -648,14 +648,14 @@ class _AiVacancyAssistantModalState extends State<AiVacancyAssistantModal>
                   MaterialPageRoute(builder: (context) => VacancyDetailPage(vacancy: v)),
                 );
               },
-              icon: const Icon(Icons.visibility_rounded, size: 16, color: Colors.black),
+              icon: const Icon(Icons.visibility_rounded, size: 16, color: Colors.white),
               label: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text('VER VACANTE Y POSTULARME 📄', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.black)),
+                child: Text('VER VACANTE Y POSTULARME 📄', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.white)),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.nexusGreenLight,
-                foregroundColor: Colors.black,
+                backgroundColor: AppTheme.guinda,
+                foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
               ),

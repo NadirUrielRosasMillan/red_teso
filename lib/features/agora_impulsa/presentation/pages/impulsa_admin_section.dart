@@ -200,7 +200,7 @@ class _ImpulsaAdminProjectsSectionState
                       size: 48, color: pal.textSecondary),
                   const SizedBox(height: 12),
                   Text(
-                    'Aún no hay solicitudes de donación registradas en NEXUS Impulsa.',
+                    'Aún no hay solicitudes de donación registradas en ConectaTEC Impulsa.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: pal.textPrimary,

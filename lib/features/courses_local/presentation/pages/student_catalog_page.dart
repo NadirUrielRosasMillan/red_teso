@@ -216,7 +216,7 @@ class _StudentCoursesPageState extends State<StudentCoursesPage> {
           child: Scaffold(
             appBar: nexusTopBar(
               context,
-              title: 'Nexus Aprende',
+              title: 'ConectaTEC Aprende',
               subtitle: 'Cursos y constancias TESOEM',
               actions: [
                 const NotificationBell(),

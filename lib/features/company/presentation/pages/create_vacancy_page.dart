@@ -134,7 +134,7 @@ class _CreateVacancyPageState extends State<CreateVacancyPage> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    widget.vacancyToEdit != null ? '¡Vacante actualizada!' : '¡Vacante publicada exitosamente en NEXUS Talento!',
+                    widget.vacancyToEdit != null ? '¡Vacante actualizada!' : '¡Vacante publicada exitosamente en ConectaTEC Talento!',
                     style: GoogleFonts.inter(),
                   ),
                 ),
@@ -389,8 +389,8 @@ class _CreateVacancyPageState extends State<CreateVacancyPage> {
                           const SizedBox(width: 8),
                           IconButton.filled(
                             onPressed: _addRequirement,
-                            icon: const Icon(Icons.add, color: Colors.black),
-                            style: IconButton.styleFrom(backgroundColor: AppTheme.nexusGreenLight, foregroundColor: Colors.black),
+                            icon: const Icon(Icons.add, color: Colors.white),
+                            style: IconButton.styleFrom(backgroundColor: AppTheme.guinda, foregroundColor: Colors.white),
                           ),
                         ],
                       ),
@@ -403,13 +403,13 @@ class _CreateVacancyPageState extends State<CreateVacancyPage> {
                         child: ElevatedButton(
                           onPressed: _submitVacancy,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.nexusGreenLight,
-                            foregroundColor: Colors.black,
+                            backgroundColor: AppTheme.guinda,
+                            foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           ),
                           child: Text(
-                            isEditing ? 'GUARDAR CAMBIOS' : 'PUBLICAR VACANTE EN NEXUS TALENTO',
-                            style: GoogleFonts.outfit(fontWeight: FontWeight.bold, letterSpacing: 0.8, color: Colors.black),
+                            isEditing ? 'GUARDAR CAMBIOS' : 'PUBLICAR VACANTE EN ConectaTEC TALENTO',
+                            style: GoogleFonts.outfit(fontWeight: FontWeight.bold, letterSpacing: 0.8, color: Colors.white),
                           ),
                         ),
                       ),

@@ -1,56 +1,36 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Identidad visual de NEXUS: paleta oficial verde Nexus, blanco, gris y negro.
+/// Identidad visual de ConectaTEC: guinda institucional TecNM, dorado,
+/// blanco, gris y negro.
 class AppTheme {
-  // --- Paleta Oficial NEXUS ---
-  static const Color nexusGreen = Color(0xFF0B5D3B);
-  static const Color nexusGreenSecondary = Color(0xFF1E8449);
-  static const Color nexusGreenLight = Color(0xFFA8D5A2);
-  static const Color nexusTextMuted = Color(0xFF66756B);
+  // --- Paleta Oficial ConectaTEC ---
+  static const Color guinda = Color(0xFF691C32);
+  static const Color guindaSecondary = Color(0xFF9F2241);
+  static const Color dorado = Color(0xFFDDC9A3);
+  static const Color textMuted = Color(0xFF6E6A6C);
 
   // --- Neutros (Blanco, Gris, Negro) ---
   static const Color bgWhite = Color(0xFFFFFFFF);
-  static const Color bgLight = Color(0xFFFFFFFF);
-  static const Color surfaceLight = Color(0xFFF6F8F7);
-  static const Color borderLight = Color(0xFFE0E5E2);
-  static const Color textPrimaryLight = Color(0xFF111814);
-  static const Color textSecondaryLight = nexusTextMuted;
-  static const Color greyColor = nexusTextMuted;
-  static const Color backgroundColor = Color(0xFFFFFFFF);
+  static const Color surfaceLight = Color(0xFFF6F4F5);
+  static const Color borderLight = Color(0xFFE6E3E4);
+  static const Color textPrimaryLight = Color(0xFF141214);
+  static const Color textSecondaryLight = textMuted;
 
   // --- Colores Principales del Tema ---
-  static const Color primaryColor = nexusGreen;
-  static const Color secondaryColor = nexusGreenSecondary;
-  static const Color accentColor = nexusGreenLight;
-  static const Color darkGreen = nexusGreen;
-
-  // --- Alias de compatibilidad (sin azul/turquesa, redirigidos a paleta Nexus/Blanco) ---
-  static const Color primaryGreen = nexusGreen;
-  static const Color accentGreen = nexusGreenLight;
-  static const Color primaryTurquoise = nexusGreen;
-  static const Color darkTurquoise = nexusGreen;
-  static const Color accentCyan = nexusGreenSecondary;
-  static const Color cyan = nexusGreenSecondary;
-  static const Color primaryBlue = nexusGreen;
-  static const Color successMint = nexusGreenLight;
-
-  // --- Alias de modo oscuro redirigidos a fondo blanco y grises limpios ---
-  static const Color bgDark = Color(0xFFFFFFFF);
-  static const Color surfaceDark = Color(0xFFF6F8F7);
-  static const Color borderDark = Color(0xFFE0E5E2);
-  static const Color textPrimaryDark = Color(0xFF111814);
-  static const Color textSecondaryDark = nexusTextMuted;
+  static const Color primaryColor = guinda;
+  static const Color secondaryColor = guindaSecondary;
+  static const Color accentColor = dorado;
 
   static ThemeData get lightTheme {
     final scheme = ColorScheme.fromSeed(
-      seedColor: nexusGreen,
+      seedColor: guinda,
       brightness: Brightness.light,
-      primary: nexusGreen,
-      onPrimary: Colors.black,
-      secondary: nexusGreenSecondary,
-      onSecondary: Colors.black,
-      tertiary: nexusGreenLight,
+      primary: guinda,
+      onPrimary: Colors.white,
+      secondary: guindaSecondary,
+      onSecondary: Colors.white,
+      tertiary: dorado,
       onTertiary: Colors.black,
       surface: Colors.white,
       onSurface: textPrimaryLight,
@@ -85,36 +65,30 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: nexusGreenLight,
-          foregroundColor: Colors.black,
+          backgroundColor: guinda,
+          foregroundColor: Colors.white,
           minimumSize: const Size(double.infinity, 50),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
           elevation: 0,
-          textStyle: const TextStyle(
-            fontWeight: FontWeight.w700,
-            color: Colors.black,
-          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: nexusGreenLight,
-          foregroundColor: Colors.black,
+          backgroundColor: guinda,
+          foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: const TextStyle(
-            fontWeight: FontWeight.w700,
-            color: Colors.black,
-          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: Colors.black,
-          side: const BorderSide(color: nexusGreen),
+          foregroundColor: guinda,
+          side: const BorderSide(color: guinda),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -133,13 +107,13 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: nexusGreen, width: 1.8),
+          borderSide: const BorderSide(color: guinda, width: 1.8),
         ),
         labelStyle: const TextStyle(color: textSecondaryLight),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: nexusGreenLight,
-        foregroundColor: Colors.black,
+        backgroundColor: guinda,
+        foregroundColor: Colors.white,
       ),
     );
   }

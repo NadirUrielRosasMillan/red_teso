@@ -42,7 +42,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('$role aprobado e incorporado a la Red TESOEM.'),
-            backgroundColor: AppTheme.primaryGreen,
+            backgroundColor: AppTheme.guinda,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -86,7 +86,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
         content: Text(
           '¿Seguro que deseas salir del panel administrativo?',
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(color: AppTheme.nexusTextMuted),
+          style: GoogleFonts.inter(color: AppTheme.textMuted),
         ),
         actionsAlignment: MainAxisAlignment.spaceEvenly,
         actions: [
@@ -143,14 +143,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
               height: 44,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [AppTheme.nexusGreen, AppTheme.nexusGreenSecondary],
+                  colors: [AppTheme.guinda, AppTheme.guindaSecondary],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(15),
                 boxShadow: [
                   BoxShadow(
-                    color: AppTheme.nexusGreen.withValues(alpha: 0.25),
+                    color: AppTheme.guinda.withValues(alpha: 0.25),
                     blurRadius: 16,
                     offset: const Offset(0, 5),
                   ),
@@ -183,7 +183,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.inter(
-                      color: AppTheme.nexusTextMuted,
+                      color: AppTheme.textMuted,
                       fontSize: 10,
                       letterSpacing: 0.6,
                     ),
@@ -218,12 +218,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
         ],
         bottom: TabBar(
           controller: _tabController,
-          labelColor: AppTheme.nexusGreen,
-          unselectedLabelColor: AppTheme.nexusTextMuted,
-          indicatorColor: AppTheme.nexusGreen,
+          labelColor: AppTheme.guinda,
+          unselectedLabelColor: AppTheme.textMuted,
+          indicatorColor: AppTheme.guinda,
           indicatorWeight: 3,
           indicatorSize: TabBarIndicatorSize.label,
-          dividerColor: const Color(0xFFE0E5E2),
+          dividerColor: const Color(0xFFE6E3E4),
           labelStyle: GoogleFonts.inter(
             fontWeight: FontWeight.w700,
             fontSize: 11,
@@ -248,11 +248,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
               padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
               child: Row(
                 children: [
-                  _buildCountCard('Alumnos', 'users', 'type', 'alumno', Icons.people_outline_rounded, AppTheme.nexusGreen),
+                  _buildCountCard('Alumnos', 'users', 'type', 'alumno', Icons.people_outline_rounded, AppTheme.guinda),
                   const SizedBox(width: 8),
-                  _buildCountCard('Empresas', 'users', 'type', 'empresa', Icons.business_center_rounded, AppTheme.nexusGreenSecondary),
+                  _buildCountCard('Empresas', 'users', 'type', 'empresa', Icons.business_center_rounded, AppTheme.guindaSecondary),
                   const SizedBox(width: 8),
-                  _buildCountCard('Docentes', 'users', 'type', 'profesor', Icons.school_rounded, AppTheme.nexusGreen),
+                  _buildCountCard('Docentes', 'users', 'type', 'profesor', Icons.school_rounded, AppTheme.guinda),
                 ],
               ),
             ),
@@ -306,16 +306,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
             Text(
               mensaje,
               textAlign: TextAlign.center,
-              style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 12),
+              style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12),
             ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
               onPressed: reintentar,
-              icon: const Icon(Icons.refresh, color: Colors.black),
+              icon: const Icon(Icons.refresh, color: Colors.white),
               label: const Text('Reintentar'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.nexusGreenLight,
-                foregroundColor: Colors.black,
+                backgroundColor: AppTheme.guinda,
+                foregroundColor: Colors.white,
               ),
             ),
           ],
@@ -351,7 +351,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                 Icon(icon, color: color, size: 22),
                 const SizedBox(height: 6),
                 Text(count, style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: snapshot.hasError ? Colors.orangeAccent : AppTheme.textPrimaryLight)),
-                Text(label, style: GoogleFonts.inter(fontSize: 10, color: AppTheme.nexusTextMuted)),
+                Text(label, style: GoogleFonts.inter(fontSize: 10, color: AppTheme.textMuted)),
               ],
             ),
           );
@@ -387,10 +387,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.check_circle_outline_rounded, size: 54, color: AppTheme.nexusGreen),
+                  const Icon(Icons.check_circle_outline_rounded, size: 54, color: AppTheme.guinda),
                   const SizedBox(height: 12),
                   Text('Todas las solicitudes están al día', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.textPrimaryLight)),
-                  Text('No hay empresas ni docentes pendientes de validación', style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 12.5)),
+                  Text('No hay empresas ni docentes pendientes de validación', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12.5)),
                 ],
               ),
             ),
@@ -408,15 +408,15 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
             final email = data['email'] ?? '';
 
             return GlassmorphicCard(
-              glowColor: AppTheme.nexusGreen,
+              glowColor: AppTheme.guinda,
               child: Row(
                 children: [
                   CircleAvatar(
                     radius: 22,
-                    backgroundColor: AppTheme.nexusGreenLight,
+                    backgroundColor: AppTheme.guinda,
                     child: Icon(
                       type == 'empresa' ? Icons.business_rounded : Icons.school_rounded,
-                      color: Colors.black,
+                      color: Colors.white,
                       size: 20,
                     ),
                   ),
@@ -426,7 +426,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(name, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: AppTheme.textPrimaryLight, fontSize: 15)),
-                        Text('$email • $type', style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 12)),
+                        Text('$email • $type', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12)),
                       ],
                     ),
                   ),
@@ -443,8 +443,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(0, 42),
                         maximumSize: const Size(124, 42),
-                        backgroundColor: AppTheme.nexusGreenLight,
-                        foregroundColor: Colors.black,
+                        backgroundColor: AppTheme.guinda,
+                        foregroundColor: Colors.white,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -462,7 +462,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                         style: GoogleFonts.outfit(
                           fontWeight: FontWeight.bold,
                           fontSize: 11,
-                          color: Colors.black,
+                          color: Colors.white,
                         ),
                       ),
                     ),
@@ -505,10 +505,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.history_toggle_off_rounded, size: 54, color: AppTheme.nexusTextMuted),
+                const Icon(Icons.history_toggle_off_rounded, size: 54, color: AppTheme.textMuted),
                 const SizedBox(height: 12),
                 Text('No hay registros de actividad aún', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.textPrimaryLight)),
-                Text('Los movimientos de los usuarios aparecerán aquí en tiempo real', style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 12.5)),
+                Text('Los movimientos de los usuarios aparecerán aquí en tiempo real', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12.5)),
               ],
             ),
           );
@@ -532,7 +532,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
             }
 
             return GlassmorphicCard(
-              glowColor: status == 'Activo' ? AppTheme.nexusGreen : Colors.grey,
+              glowColor: status == 'Activo' ? AppTheme.guinda : Colors.grey,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -541,15 +541,15 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                     children: [
                       CircleAvatar(
                         radius: 20,
-                        backgroundColor: AppTheme.nexusGreenLight,
-                        child: Text(userName.isNotEmpty ? userName[0].toUpperCase() : '?', style: GoogleFonts.outfit(color: Colors.black, fontWeight: FontWeight.bold)),
+                        backgroundColor: AppTheme.guinda,
+                        child: Text(userName.isNotEmpty ? userName[0].toUpperCase() : '?', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
                       ),
                       Container(
                         width: 10,
                         height: 10,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: status == 'Activo' ? AppTheme.nexusGreen : Colors.grey,
+                          color: status == 'Activo' ? AppTheme.guinda : Colors.grey,
                           border: Border.all(color: Colors.white, width: 1.5),
                         ),
                       ),
@@ -564,13 +564,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(userName, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: AppTheme.textPrimaryLight, fontSize: 14)),
-                            Text(timeStr, style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 11)),
+                            Text(timeStr, style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11)),
                           ],
                         ),
-                        Text('$action • $userType', style: GoogleFonts.inter(color: AppTheme.nexusGreen, fontSize: 12, fontWeight: FontWeight.w600)),
+                        Text('$action • $userType', style: GoogleFonts.inter(color: AppTheme.guinda, fontSize: 12, fontWeight: FontWeight.w600)),
                         if (details.isNotEmpty) ...[
                           const SizedBox(height: 2),
-                          Text(details, style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 11.5)),
+                          Text(details, style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11.5)),
                         ],
                       ],
                     ),
@@ -610,12 +610,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                 children: [
                   CircleAvatar(
                     radius: 20,
-                    backgroundColor: AppTheme.nexusGreenLight,
+                    backgroundColor: AppTheme.guinda,
                     child: Text(
                       (data['name'] is String && (data['name'] as String).isNotEmpty)
                           ? (data['name'] as String)[0].toUpperCase()
                           : '?',
-                      style: GoogleFonts.outfit(color: Colors.black, fontWeight: FontWeight.bold),
+                      style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -628,7 +628,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                           userType == 'alumno'
                               ? '${data['modality'] ?? 'Sistemas'} | GPA: ${data['gpa'] ?? '8.5'}'
                               : 'RFC: ${data['rfc'] ?? 'N/A'}',
-                          style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 12),
+                          style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12),
                         ),
                       ],
                     ),
@@ -676,7 +676,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(v['puesto'] ?? 'Vacante', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: AppTheme.textPrimaryLight, fontSize: 15)),
-                        Text('Empresa: ${v['empresa'] ?? 'Empresa'}', style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 12)),
+                        Text('Empresa: ${v['empresa'] ?? 'Empresa'}', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12)),
                       ],
                     ),
                   ),
@@ -699,8 +699,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
       padding: const EdgeInsets.all(16),
       itemCount: 4,
       itemBuilder: (context, index) => Shimmer.fromColors(
-        baseColor: const Color(0xFFF6F8F7),
-        highlightColor: const Color(0xFFE0E5E2),
+        baseColor: const Color(0xFFF6F4F5),
+        highlightColor: const Color(0xFFE6E3E4),
         child: Container(
           height: 80,
           margin: const EdgeInsets.only(bottom: 12),

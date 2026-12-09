@@ -1,7 +1,7 @@
 import '../models/local_course.dart';
 import 'local_course_store.dart';
 
-/// CURSOS DE PRUEBA de Nexus Aprende.
+/// CURSOS DE PRUEBA de ConectaTEC Aprende.
 ///
 /// Sirven para ver el catalogo lleno con cursos de todas las carreras.
 /// Se crean desde el panel del profesor (menu "Cursos de prueba") y se
@@ -330,7 +330,7 @@ int loadDemoCourses(LocalCourseStore store) {
       id: id,
       title: s.title,
       category: s.category,
-      description: '${s.summary} Curso de prueba de Nexus Aprende.',
+      description: '${s.summary} Curso de prueba de ConectaTEC Aprende.',
       summary: s.summary,
       career: s.career,
       level: s.level,

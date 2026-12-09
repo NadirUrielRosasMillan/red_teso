@@ -173,7 +173,7 @@ class _InviteStudentModalState extends State<InviteStudentModal> {
                         ),
                         Text(
                           'Envía una notificación formal a $studentName',
-                          style: GoogleFonts.inter(fontSize: 12, color: AppTheme.nexusTextMuted),
+                          style: GoogleFonts.inter(fontSize: 12, color: AppTheme.textMuted),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -223,7 +223,7 @@ class _InviteStudentModalState extends State<InviteStudentModal> {
                                   Text(
                                     'Para invitar a $studentName, primero debes publicar al menos una vacante u oportunidad.',
                                     textAlign: TextAlign.center,
-                                    style: GoogleFonts.inter(fontSize: 12.5, color: AppTheme.nexusTextMuted),
+                                    style: GoogleFonts.inter(fontSize: 12.5, color: AppTheme.textMuted),
                                   ),
                                   const SizedBox(height: 20),
                                   ElevatedButton.icon(
@@ -234,11 +234,11 @@ class _InviteStudentModalState extends State<InviteStudentModal> {
                                         MaterialPageRoute(builder: (context) => const CreateVacancyPage()),
                                       );
                                     },
-                                    icon: const Icon(Icons.add_rounded, color: Colors.black),
-                                    label: Text('PUBLICAR VACANTE AHORA', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.black)),
+                                    icon: const Icon(Icons.add_rounded, color: Colors.white),
+                                    label: Text('PUBLICAR VACANTE AHORA', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.white)),
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppTheme.nexusGreenLight,
-                                      foregroundColor: Colors.black,
+                                      backgroundColor: AppTheme.guinda,
+                                      foregroundColor: Colors.white,
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                                     ),
                                   ),
@@ -369,14 +369,14 @@ class _InviteStudentModalState extends State<InviteStudentModal> {
                     ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))
                     : ElevatedButton.icon(
                         onPressed: _sendInvitation,
-                        icon: const Icon(Icons.send_rounded, color: Colors.black, size: 20),
+                        icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
                         label: Text(
                           'ENVIAR INVITACIÓN DIRECTA 🚀',
-                          style: GoogleFonts.outfit(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 14.5),
+                          style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.5),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.nexusGreenLight,
-                          foregroundColor: Colors.black,
+                          backgroundColor: AppTheme.guinda,
+                          foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
                       ),

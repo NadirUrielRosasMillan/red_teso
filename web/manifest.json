@@ -1,11 +1,11 @@
 {
-    "name": "NEXUS",
-    "short_name": "NEXUS",
+    "name": "ConectaTEC",
+    "short_name": "ConectaTEC",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFFFFF",
     "theme_color": "#0B5D3B",
-    "description": "NEXUS: talento, aprendizaje y colaboración para la comunidad TESOEM.",
+    "description": "ConectaTEC: talento, aprendizaje y colaboración para la comunidad TESOEM.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -159,7 +159,7 @@ class _RateStudentModalState extends State<RateStudentModal> {
                         ),
                         Text(
                           'Reseña oficial de desempeño para $studentName',
-                          style: GoogleFonts.inter(fontSize: 12, color: AppTheme.nexusTextMuted),
+                          style: GoogleFonts.inter(fontSize: 12, color: AppTheme.textMuted),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -256,14 +256,14 @@ class _RateStudentModalState extends State<RateStudentModal> {
                     ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))
                     : ElevatedButton.icon(
                         onPressed: _submitEvaluation,
-                        icon: const Icon(Icons.star_rounded, color: Colors.black, size: 22),
+                        icon: const Icon(Icons.star_rounded, color: Colors.white, size: 22),
                         label: Text(
                           'PUBLICAR EVALUACIÓN OFICIAL ⭐',
-                          style: GoogleFonts.outfit(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 14.5),
+                          style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.5),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.nexusGreenLight,
-                          foregroundColor: Colors.black,
+                          backgroundColor: AppTheme.guinda,
+                          foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
                       ),

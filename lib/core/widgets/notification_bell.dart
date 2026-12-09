@@ -9,7 +9,7 @@ class NotificationBell extends StatelessWidget {
 
   const NotificationBell({
     super.key,
-    this.color = AppTheme.nexusGreen,
+    this.color = AppTheme.guinda,
   });
 
   @override
@@ -18,7 +18,7 @@ class NotificationBell extends StatelessWidget {
     if (user == null) return const SizedBox();
 
     final effectiveColor =
-        color == Colors.white ? AppTheme.nexusGreen : color;
+        color == Colors.white ? AppTheme.guinda : color;
 
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
@@ -54,7 +54,7 @@ class NotificationBell extends StatelessWidget {
                   width: 10,
                   height: 10,
                   decoration: BoxDecoration(
-                    color: AppTheme.nexusGreenSecondary,
+                    color: AppTheme.guindaSecondary,
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 2),
                   ),

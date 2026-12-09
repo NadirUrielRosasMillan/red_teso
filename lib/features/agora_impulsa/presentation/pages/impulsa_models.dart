@@ -71,32 +71,32 @@ class ImpulsaPalette {
   final bool isDark;
   const ImpulsaPalette(this.isDark);
 
-  static const Color flagGreen = Color(0xFF0B6B3A);
-  static const Color flagGreenMid = Color(0xFF137B4B);
-  static const Color flagGreenBright = Color(0xFF10B981);
-  static const Color flagGreenSoftDark = Color(0xFF0F2E22);
-  static const Color flagGreenSoftLight = Color(0xFFE8F5EE);
+  static const Color flagGreen = Color(0xFF691C32);
+  static const Color flagGreenMid = Color(0xFF9F2241);
+  static const Color flagGreenBright = Color(0xFFE0899F);
+  static const Color flagGreenSoftDark = Color(0xFF35202A);
+  static const Color flagGreenSoftLight = Color(0xFFF7E9ED);
   static const Color buttonGreen = flagGreen;
 
-  Color get bg => isDark ? const Color(0xFF0B1210) : const Color(0xFFF4F7F5);
+  Color get bg => isDark ? const Color(0xFF121011) : const Color(0xFFF7F5F6);
   Color get sidebarBg =>
-      isDark ? const Color(0xFF0E1915) : const Color(0xFF094D2A);
-  Color get card => isDark ? const Color(0xFF121C19) : Colors.white;
+      isDark ? const Color(0xFF1A1014) : const Color(0xFF561026);
+  Color get card => isDark ? const Color(0xFF1C1A1B) : Colors.white;
   Color get subCard =>
-      isDark ? const Color(0xFF172420) : const Color(0xFFF8FBF9);
+      isDark ? const Color(0xFF262325) : const Color(0xFFFAF8F9);
   Color get codeBg =>
-      isDark ? const Color(0xFF090E0C) : const Color(0xFF101916);
+      isDark ? const Color(0xFF0E0C0D) : const Color(0xFF161214);
   Color get border =>
-      isDark ? const Color(0xFF233831) : const Color(0xFFD6E4DC);
+      isDark ? const Color(0xFF3A2A30) : const Color(0xFFE6DDE0);
   Color get textPrimary =>
-      isDark ? const Color(0xFFF1F7F4) : const Color(0xFF0F241B);
+      isDark ? const Color(0xFFF7F1F3) : const Color(0xFF22141A);
   Color get textSecondary =>
-      isDark ? const Color(0xFF9DB5AA) : const Color(0xFF4C665A);
+      isDark ? const Color(0xFFB5A0A8) : const Color(0xFF665058);
   Color get primary => isDark ? flagGreenBright : flagGreen;
   Color get badgeBg => isDark ? flagGreenSoftDark : flagGreenSoftLight;
 
   static const List<Color> memberColors = [
-    Color(0xFF0B6B3A),
+    Color(0xFF691C32),
     Color(0xFF0284C7),
     Color(0xFFD97706),
     Color(0xFF7C3AED),

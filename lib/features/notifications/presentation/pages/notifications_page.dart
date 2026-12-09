@@ -126,7 +126,7 @@ class NotificationsPage extends StatelessWidget {
           backgroundColor: Colors.white,
           appBar: AppBar(
             title: Text('Notificaciones', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
-            foregroundColor: AppTheme.primaryGreen,
+            foregroundColor: AppTheme.guinda,
             backgroundColor: Colors.white,
             elevation: 0,
             actions: [
@@ -142,7 +142,7 @@ class NotificationsPage extends StatelessWidget {
           body: snapshot.hasError
               ? Center(child: Text('Error: ${snapshot.error}'))
               : snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData
-                  ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryGreen))
+                  ? const Center(child: CircularProgressIndicator(color: AppTheme.guinda))
                   : docs.isEmpty
                       ? Center(
                           child: Padding(
@@ -160,7 +160,7 @@ class NotificationsPage extends StatelessWidget {
                                 Text(
                                   'Las invitaciones y actualizaciones de tu proceso aparecerán aquí.',
                                   textAlign: TextAlign.center,
-                                  style: GoogleFonts.inter(fontSize: 13, color: AppTheme.nexusTextMuted),
+                                  style: GoogleFonts.inter(fontSize: 13, color: AppTheme.textMuted),
                                 ),
                               ],
                             ),
@@ -179,10 +179,10 @@ class NotificationsPage extends StatelessWidget {
                             return Container(
                               margin: const EdgeInsets.only(bottom: 12),
                               decoration: BoxDecoration(
-                                color: isRead ? Colors.white : AppTheme.primaryGreen.withValues(alpha: 0.06),
+                                color: isRead ? Colors.white : AppTheme.guinda.withValues(alpha: 0.06),
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                  color: isRead ? const Color(0xFFE2E8F0) : AppTheme.primaryGreen.withValues(alpha: 0.3),
+                                  color: isRead ? const Color(0xFFE2E8F0) : AppTheme.guinda.withValues(alpha: 0.3),
                                   width: isRead ? 1.0 : 1.5,
                                 ),
                                 boxShadow: [
@@ -197,10 +197,10 @@ class NotificationsPage extends StatelessWidget {
                                 leading: Container(
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
-                                    color: AppTheme.primaryGreen.withValues(alpha: 0.12),
+                                    color: AppTheme.guinda.withValues(alpha: 0.12),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(Icons.notifications_active_rounded, color: AppTheme.primaryGreen, size: 22),
+                                  child: const Icon(Icons.notifications_active_rounded, color: AppTheme.guinda, size: 22),
                                 ),
                                 title: Text(
                                   title,
@@ -221,7 +221,7 @@ class NotificationsPage extends StatelessWidget {
                                         margin: const EdgeInsets.only(right: 6),
                                         width: 8,
                                         height: 8,
-                                        decoration: const BoxDecoration(color: AppTheme.primaryGreen, shape: BoxShape.circle),
+                                        decoration: const BoxDecoration(color: AppTheme.guinda, shape: BoxShape.circle),
                                       ),
                                     IconButton(
                                       icon: const Icon(Icons.delete_outline_rounded, color: Colors.red, size: 20),

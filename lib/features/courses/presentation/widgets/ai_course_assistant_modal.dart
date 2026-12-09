@@ -270,7 +270,7 @@ class _AiCourseAssistantModalState extends State<AiCourseAssistantModal>
                             padding: const EdgeInsets.all(10),
                             decoration: const BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppTheme.nexusGreenLight,
+                              color: AppTheme.dorado,
                             ),
                             child: const Icon(Icons.psychology_rounded, color: Colors.black, size: 26),
                           );
@@ -287,13 +287,13 @@ class _AiCourseAssistantModalState extends State<AiCourseAssistantModal>
                             ),
                             Text(
                               'Chat conversacional para cursos corporativos TESOEM',
-                              style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 12),
+                              style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12),
                             ),
                           ],
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded, color: AppTheme.nexusTextMuted),
+                        icon: const Icon(Icons.close_rounded, color: AppTheme.textMuted),
                         onPressed: () => Navigator.pop(context),
                       ),
                     ],
@@ -316,7 +316,7 @@ class _AiCourseAssistantModalState extends State<AiCourseAssistantModal>
                           children: [
                             Text(
                               'Sugerencias rápidas para consultar:',
-                              style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 12, fontWeight: FontWeight.bold),
+                              style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 8),
                             Wrap(
@@ -364,12 +364,12 @@ class _AiCourseAssistantModalState extends State<AiCourseAssistantModal>
                         ),
                         child: Row(
                           children: [
-                            const CircularProgressIndicator(color: AppTheme.nexusGreen, strokeWidth: 2.5),
+                            const CircularProgressIndicator(color: AppTheme.guinda, strokeWidth: 2.5),
                             const SizedBox(width: 16),
                             Expanded(
                               child: Text(
                                 'La IA está analizando la oferta académica...',
-                                style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 13),
+                                style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 13),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -401,12 +401,12 @@ class _AiCourseAssistantModalState extends State<AiCourseAssistantModal>
                           child: TextField(
                             controller: _queryController,
                             style: GoogleFonts.inter(color: AppTheme.textPrimaryLight, fontSize: 14.5, fontWeight: FontWeight.bold),
-                            cursorColor: AppTheme.nexusGreen,
+                            cursorColor: AppTheme.guinda,
                             decoration: InputDecoration(
                               filled: false,
                               fillColor: Colors.transparent,
                               hintText: 'Escribe tu duda o consulta...',
-                              hintStyle: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 13),
+                              hintStyle: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 13),
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
                               focusedBorder: InputBorder.none,
@@ -420,7 +420,7 @@ class _AiCourseAssistantModalState extends State<AiCourseAssistantModal>
                         icon: Container(
                           padding: const EdgeInsets.all(10),
                           decoration: const BoxDecoration(
-                            color: AppTheme.nexusGreenLight,
+                            color: AppTheme.dorado,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(Icons.arrow_upward_rounded, color: Colors.black, size: 20),
@@ -446,7 +446,7 @@ class _AiCourseAssistantModalState extends State<AiCourseAssistantModal>
           margin: const EdgeInsets.only(bottom: 14, left: 40),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: const BoxDecoration(
-            color: AppTheme.nexusGreenLight,
+            color: AppTheme.dorado,
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(20),
               topRight: Radius.circular(20),
@@ -482,7 +482,7 @@ class _AiCourseAssistantModalState extends State<AiCourseAssistantModal>
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.auto_awesome_rounded, color: AppTheme.nexusGreen, size: 20),
+                  const Icon(Icons.auto_awesome_rounded, color: AppTheme.guinda, size: 20),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -522,10 +522,10 @@ class _AiCourseAssistantModalState extends State<AiCourseAssistantModal>
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppTheme.nexusGreenLight.withOpacity(0.4),
+                  color: AppTheme.dorado.withOpacity(0.4),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.school_rounded, color: AppTheme.nexusGreen, size: 20),
+                child: const Icon(Icons.school_rounded, color: AppTheme.guinda, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -538,7 +538,7 @@ class _AiCourseAssistantModalState extends State<AiCourseAssistantModal>
                     ),
                     Text(
                       '${course.category} • ${course.price}',
-                      style: GoogleFonts.inter(color: AppTheme.nexusGreen, fontSize: 12, fontWeight: FontWeight.w600),
+                      style: GoogleFonts.inter(color: AppTheme.guinda, fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -570,11 +570,11 @@ class _AiCourseAssistantModalState extends State<AiCourseAssistantModal>
                     CourseQuoteModal.show(context, course: course);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.nexusGreenLight,
-                    foregroundColor: Colors.black,
+                    backgroundColor: AppTheme.guinda,
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text('Cotizar 💼', style: GoogleFonts.inter(color: Colors.black, fontSize: 11.5, fontWeight: FontWeight.bold)),
+                  child: Text('Cotizar 💼', style: GoogleFonts.inter(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],

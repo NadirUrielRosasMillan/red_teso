@@ -10,7 +10,7 @@ import '../../models/local_course.dart';
 import '../theme/courses_theme.dart';
 import 'nexus_motion.dart';
 
-/// Piezas de la "carroceria" de Nexus Aprende: barra superior con perfil,
+/// Piezas de la "carroceria" de ConectaTEC Aprende: barra superior con perfil,
 /// iconos con indicador, menus desplegables en forma de pastilla, buscador
 /// con texto animado, skeletons de carga, medallas y certificados.
 
@@ -50,7 +50,7 @@ String nexusRoleLabel() {
     case 'alumno':
       return 'Alumno';
     default:
-      return 'Nexus Aprende';
+      return 'ConectaTEC Aprende';
   }
 }
 
@@ -301,7 +301,7 @@ class NexusAccountButton extends StatelessWidget {
         ),
         _item(101, Icons.tune_rounded, 'Personalizar'),
         const PopupMenuDivider(),
-        _item(102, Icons.logout_rounded, 'Salir de Nexus Aprende'),
+        _item(102, Icons.logout_rounded, 'Salir de ConectaTEC Aprende'),
       ],
       child: NexusPressable(
         child: Container(
@@ -390,7 +390,7 @@ Future<void> showNexusSettings(BuildContext context) {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Personalizar Nexus Aprende',
+                      'Personalizar ConectaTEC Aprende',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -500,7 +500,7 @@ PreferredSizeWidget nexusTopBar(
   );
 }
 
-/// Monograma compacto de Nexus Aprende.
+/// Monograma compacto de ConectaTEC Aprende.
 class NexusBrandMark extends StatelessWidget {
   const NexusBrandMark({super.key, this.size = 30});
 
@@ -524,7 +524,7 @@ class NexusBrandMark extends StatelessWidget {
         ],
       ),
       child: Text(
-        'N',
+        'C',
         style: TextStyle(
           color: CoursesColors.onBrand,
           fontWeight: FontWeight.w900,
