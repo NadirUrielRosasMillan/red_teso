@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -233,6 +234,7 @@ class LessonReader extends StatefulWidget {
     this.previous,
     this.next,
     this.moduleTitle = '',
+    this.moduleNumber = 0,
     this.lessonNumber = 0,
     this.lessonTotal = 0,
   });
@@ -245,6 +247,7 @@ class LessonReader extends StatefulWidget {
   final CourseLesson? previous;
   final CourseLesson? next;
   final String moduleTitle;
+  final int moduleNumber;
   final int lessonNumber;
   final int lessonTotal;
 
@@ -457,41 +460,49 @@ class _LessonReaderState extends State<LessonReader>
         },
         child: SizedBox.expand(
           key: _listKey,
-          child: ListView(
-            controller: _scroll,
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (widget.onBack != null)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: widget.onBack,
-                    icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                    label: const Text('Esquema del curso'),
-                  ),
-                ),
-              _hero(l, done),
-              const SizedBox(height: 14),
-              if (widget.track && status != null) _progressCard(status, done),
-              const SizedBox(height: 14),
-              if (l.blocks.isEmpty)
-                Text(
-                  'Esta leccion aun no tiene contenido.',
-                  style: TextStyle(color: CoursesColors.muted),
-                ),
-              for (final b in l.blocks)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: KeyedSubtree(
-                    key: _keys.putIfAbsent(b.id, () => GlobalKey()),
-                    child: ContentBlockView(block: b, tracking: tracking),
-                  ),
-                ),
-              if (widget.track) _notesCard(),
-              const SizedBox(height: 8),
-              _footer(done),
-              const SizedBox(height: 24),
-            ],
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final wide = box.maxWidth >= 760;
+              final side = wide ? math.max(64.0, (box.maxWidth - 880) / 2) : 16.0;
+              return ListView(
+                controller: _scroll,
+                padding: EdgeInsets.fromLTRB(side, wide ? 36 : 16, side, 16),
+                children: [
+                  if (widget.onBack != null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: widget.onBack,
+                        icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                        label: const Text('Esquema del curso'),
+                      ),
+                    ),
+                  _hero(l, done),
+                  const SizedBox(height: 18),
+                  if (widget.track && status != null) ...[
+                    _progressCard(status, done),
+                    const SizedBox(height: 22),
+                  ],
+                  if (l.blocks.isEmpty)
+                    Text(
+                      'Esta leccion aun no tiene contenido.',
+                      style: TextStyle(color: CoursesColors.muted),
+                    ),
+                  for (final b in l.blocks)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 18),
+                      child: KeyedSubtree(
+                        key: _keys.putIfAbsent(b.id, () => GlobalKey()),
+                        child: ContentBlockView(block: b, tracking: tracking),
+                      ),
+                    ),
+                  if (widget.track) _notesCard(),
+                  const SizedBox(height: 18),
+                  _footer(done),
+                  const SizedBox(height: 32),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -499,78 +510,102 @@ class _LessonReaderState extends State<LessonReader>
   }
 
   Widget _hero(CourseLesson l, bool done) {
-    final kicker = widget.moduleTitle.isEmpty
-        ? 'LECCION'
-        : widget.moduleTitle.toUpperCase();
-    final where = widget.lessonTotal > 0
-        ? '$kicker  -  LECCION ${widget.lessonNumber} DE ${widget.lessonTotal}'
-        : kicker;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            CoursesColors.brand900,
-            CoursesColors.brand700,
-            CoursesColors.brand600,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    final parts = <String>[
+      if (widget.moduleNumber > 0) 'MODULO ${widget.moduleNumber}',
+      if (widget.moduleTitle.isNotEmpty) widget.moduleTitle.toUpperCase(),
+    ];
+    final number = widget.moduleNumber > 0 && widget.lessonNumber > 0
+        ? '${widget.moduleNumber}.${widget.lessonNumber}'
+        : '';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          parts.isEmpty ? 'LECCION' : parts.join('  \u00B7  '),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: CoursesColors.wine600,
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.2,
+          ),
         ),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            where,
-            style: const TextStyle(
-              color: CoursesColors.brand200,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            l.title,
-            style: const TextStyle(
-              color: CoursesColors.onBrand,
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              height: 1.15,
-            ),
-          ),
-          if (l.description.trim().isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              l.description,
-              style: const TextStyle(color: CoursesColors.brand100, height: 1.4),
-            ),
-          ],
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
+        const SizedBox(height: 12),
+        Text.rich(
+          TextSpan(
             children: [
-              CoursePill(
-                text: l.duration,
-                icon: Icons.schedule_outlined,
-                background: CoursesColors.onBrand.withValues(alpha: 0.2),
-                foreground: CoursesColors.onBrand,
-              ),
-              if (done)
-                CoursePill(
-                  text: 'Completada',
-                  icon: Icons.check_circle_rounded,
-                  background: CoursesColors.white,
-                  foreground: CoursesColors.wine800,
+              if (number.isNotEmpty)
+                TextSpan(
+                  text: '$number  ',
+                  style: TextStyle(color: CoursesColors.wine600),
                 ),
+              TextSpan(text: l.title),
             ],
           ),
+          style: TextStyle(
+            color: CoursesColors.ink,
+            fontSize: 34,
+            fontWeight: FontWeight.w800,
+            height: 1.15,
+            letterSpacing: -0.5,
+          ),
+        ),
+        if (l.description.trim().isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(
+            l.description,
+            style: TextStyle(
+              color: CoursesColors.muted,
+              fontSize: 16.5,
+              height: 1.5,
+            ),
+          ),
         ],
-      ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            CoursePill(
+              text: l.duration,
+              icon: Icons.schedule_outlined,
+              background: CoursesColors.wine50,
+              foreground: CoursesColors.wine800,
+            ),
+            if (widget.lessonTotal > 0)
+              CoursePill(
+                text: 'Leccion ${widget.lessonNumber} de ${widget.lessonTotal}',
+                icon: Icons.layers_outlined,
+                background: CoursesColors.gray100,
+                foreground: CoursesColors.gray700,
+              ),
+            if (done)
+              CoursePill(
+                text: 'Completada',
+                icon: Icons.check_circle_rounded,
+                background: CoursesColors.wine600,
+                foreground: CoursesColors.onBrand,
+              ),
+          ],
+        ),
+        const SizedBox(height: 22),
+        Row(
+          children: [
+            Container(
+              width: 56,
+              height: 4,
+              decoration: BoxDecoration(
+                color: CoursesColors.wine600,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(child: Container(height: 1, color: CoursesColors.line)),
+          ],
+        ),
+      ],
     );
   }
 
@@ -686,35 +721,115 @@ class _LessonReaderState extends State<LessonReader>
     final blocked =
         widget.track && widget.course.sequential && !done && next != null;
     final canNext = next != null && !blocked;
+
+    Widget card({
+      required String label,
+      required String title,
+      required bool forward,
+      VoidCallback? onTap,
+    }) {
+      final enabled = onTap != null;
+      return Material(
+        color: forward && enabled ? CoursesColors.brand700 : CoursesColors.white,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: forward && enabled ? Colors.transparent : CoursesColors.line,
+              ),
+            ),
+            child: Row(
+              children: [
+                if (!forward)
+                  Icon(Icons.arrow_back_rounded,
+                      color: enabled ? CoursesColors.wine700 : CoursesColors.gray400),
+                if (!forward) const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment:
+                        forward ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1,
+                          color: forward && enabled
+                              ? CoursesColors.brand200
+                              : CoursesColors.muted,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: forward ? TextAlign.right : TextAlign.left,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: forward && enabled
+                              ? CoursesColors.onBrand
+                              : (enabled ? CoursesColors.ink : CoursesColors.gray400),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (forward) const SizedBox(width: 12),
+                if (forward)
+                  Icon(Icons.arrow_forward_rounded,
+                      color: enabled ? CoursesColors.onBrand : CoursesColors.gray400),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Container(height: 1, color: CoursesColors.line),
+        const SizedBox(height: 18),
         if (blocked)
           Padding(
-            padding: EdgeInsets.only(bottom: 8),
-            child: Text(
-              'Completa esta leccion para abrir la siguiente.',
-              style: TextStyle(color: CoursesColors.muted, fontSize: 13),
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              children: [
+                Icon(Icons.lock_clock_outlined, size: 16, color: CoursesColors.muted),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Completa esta leccion para abrir la siguiente.',
+                    style: TextStyle(color: CoursesColors.muted, fontSize: 13),
+                  ),
+                ),
+              ],
             ),
           ),
         Row(
           children: [
             Expanded(
-              child: OutlinedButton.icon(
-                onPressed: prev == null ? null : () => widget.onOpenLesson(prev),
-                icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                label: const Text('Anterior'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                ),
+              child: card(
+                label: 'ANTERIOR',
+                title: prev?.title ?? 'Inicio del curso',
+                forward: false,
+                onTap: prev == null ? null : () => widget.onOpenLesson(prev),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
-              child: FilledButton.icon(
-                onPressed: canNext ? () => widget.onOpenLesson(next) : null,
-                icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                label: const Text('Siguiente'),
+              child: card(
+                label: 'SIGUIENTE',
+                title: next?.title ?? 'Fin del curso',
+                forward: true,
+                onTap: canNext ? () => widget.onOpenLesson(next) : null,
               ),
             ),
           ],

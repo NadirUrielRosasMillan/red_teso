@@ -429,7 +429,11 @@ class _CourseEditorPageState extends State<CourseEditorPage>
         ],
       ),
     );
-    ctl.dispose();
+    // El dialogo sigue animando su cierre unos milisegundos: el controlador
+    // se libera despues para no usarlo ya destruido.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future<void>.delayed(const Duration(milliseconds: 400), ctl.dispose);
+    });
     return result;
   }
 

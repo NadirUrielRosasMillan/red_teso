@@ -241,7 +241,7 @@ class LocalCourseStore extends ChangeNotifier {
 
   void _upsert(String id, Map<String, dynamic> data) {
     final parsed = LocalCourse.fromMap(data, id);
-    final json = jsonEncode(parsed.toMap());
+    final json = canonicalJson(parsed.toMap());
     _remoteIds.add(id);
     _localOnly.remove(id);
 
@@ -259,7 +259,7 @@ class LocalCourseStore extends ChangeNotifier {
     existing.ratingCount = parsed.ratingCount;
 
     // Si hay cambios locales sin guardar, no se pisan.
-    final localDirty = _lastSaved[id] != jsonEncode(existing.toMap());
+    final localDirty = _lastSaved[id] != canonicalJson(existing.toMap());
     if (localDirty) return;
     if (_lastSaved[id] != json) {
       existing.updateFrom(parsed);
@@ -441,7 +441,7 @@ class LocalCourseStore extends ChangeNotifier {
   /// Escribe un curso en Firestore solo si cambio. Devuelve null si todo
   /// salio bien, o el mensaje de error.
   Future<String?> _writeCourse(LocalCourse c) async {
-    final json = jsonEncode(c.toMap());
+    final json = canonicalJson(c.toMap());
     if (_lastSaved[c.id] == json) return null;
 
     final previous = _lastSaved[c.id];
@@ -485,6 +485,27 @@ class LocalCourseStore extends ChangeNotifier {
     error = err;
     notifyListeners();
     return err;
+  }
+
+  /// JSON canonico de un curso: claves ordenadas y numeros enteros sin
+  /// decimales. Firestore devuelve los mapas con otro orden de claves y el
+  /// web convierte 16.0 en 16; sin esto el eco de nuestra propia escritura
+  /// parecia un cambio remoto, se reemplazaban modulos, lecciones y bloques
+  /// por copias nuevas y lo que el profesor escribia despues se perdia (por
+  /// eso habia que guardar dos veces).
+  @visibleForTesting
+  static String canonicalJson(Map<String, dynamic> m) => jsonEncode(_sortDeep(m));
+
+  static Object? _sortDeep(Object? v) {
+    if (v is Map) {
+      final keys = [for (final k in v.keys) k.toString()]..sort();
+      return {for (final k in keys) k: _sortDeep(v[k])};
+    }
+    if (v is List) return [for (final e in v) _sortDeep(e)];
+    if (v is double && v.isFinite && v == v.truncateToDouble()) {
+      return v.toInt();
+    }
+    return v;
   }
 
   void _restore(String id, String? previous) {

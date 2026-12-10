@@ -1,4 +1,5 @@
 import '../models/local_course.dart';
+import 'demo_lesson_content.dart';
 import 'local_course_store.dart';
 
 /// CURSOS DE PRUEBA de Nexus Aprende.
@@ -351,7 +352,17 @@ int loadDemoCourses(LocalCourseStore store) {
             title: m.first,
             lessons: [
               for (final l in m.skip(1))
-                CourseLesson(id: '${id}_l${n++}', title: l),
+                CourseLesson(
+                  id: '${id}_l${n++}',
+                  title: l,
+                  blocks: [
+                    demoLessonBlock(
+                      id: '${id}_b${n++}',
+                      courseTitle: s.title,
+                      lessonTitle: l,
+                    ),
+                  ],
+                ),
             ],
           ),
       ],

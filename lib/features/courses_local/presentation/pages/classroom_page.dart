@@ -24,6 +24,9 @@ class CourseClassroomPage extends StatefulWidget {
 class _CourseClassroomPageState extends State<CourseClassroomPage> {
   CourseLesson? _selected;
   bool _resumeChecked = false;
+  bool _outlineOpen = true;
+  String _query = '';
+  final Set<String> _collapsed = {};
 
   LocalCourse get _course => widget.course;
 
@@ -92,8 +95,12 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
                     ),
                   ),
                 ],
-                bottom: const TabBar(
-                  tabs: [
+                bottom: TabBar(
+                  isScrollable: MediaQuery.sizeOf(context).width < 600,
+                  tabAlignment: MediaQuery.sizeOf(context).width < 600
+                      ? TabAlignment.start
+                      : null,
+                  tabs: const [
                     Tab(text: 'Contenido'),
                     Tab(text: 'Evaluaciones'),
                     Tab(text: 'Tareas'),
@@ -180,12 +187,24 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
     if (wide) {
       return Row(
         children: [
-          SizedBox(width: 360, child: _outline(store, selected)),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            width: _outlineOpen ? 360 : 0,
+            child: ClipRect(
+              child: OverflowBox(
+                alignment: Alignment.centerLeft,
+                minWidth: 360,
+                maxWidth: 360,
+                child: _outline(store, selected),
+              ),
+            ),
+          ),
           VerticalDivider(width: 1, color: CoursesColors.line),
           Expanded(
             child: selected == null
                 ? _welcome(store)
-                : _reader(store, selected, showBack: false),
+                : _readerFrame(store, selected),
           ),
         ],
       );
@@ -193,6 +212,132 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
     return selected == null
         ? _outline(store, null)
         : _reader(store, selected, showBack: true);
+  }
+
+  /// Barra delgada sobre la leccion (como NetAcad): mostrar u ocultar el
+  /// esquema, ubicacion y flechas laterales para avanzar.
+  Widget _readerFrame(LocalCourseStore store, CourseLesson lesson) {
+    final lessons = _lessons;
+    final index = lessons.indexOf(lesson);
+    final prev = index > 0 ? lessons[index - 1] : null;
+    final next =
+        index >= 0 && index < lessons.length - 1 ? lessons[index + 1] : null;
+    final done = store.isEnrolled(_course) && store.isLessonDone(_course, lesson.id);
+    final blocked = store.isEnrolled(_course) &&
+        store.canEnroll &&
+        _course.sequential &&
+        !done;
+
+    Widget arrow(IconData icon, String tip, VoidCallback? onTap) => Tooltip(
+          message: tip,
+          child: Material(
+            color: CoursesColors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+              side: BorderSide(
+                color: onTap == null ? CoursesColors.line : CoursesColors.wine500,
+                width: 1.4,
+              ),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: onTap,
+              child: SizedBox(
+                width: 34,
+                height: 64,
+                child: Icon(
+                  icon,
+                  color: onTap == null ? CoursesColors.gray400 : CoursesColors.wine600,
+                ),
+              ),
+            ),
+          ),
+        );
+
+    return Column(
+      children: [
+        Container(
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: CoursesColors.white,
+            border: Border(bottom: BorderSide(color: CoursesColors.line)),
+          ),
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: _outlineOpen ? 'Ocultar esquema' : 'Mostrar esquema',
+                icon: Icon(
+                  _outlineOpen ? Icons.menu_open_rounded : Icons.menu_rounded,
+                  color: CoursesColors.gray700,
+                ),
+                onPressed: () => setState(() => _outlineOpen = !_outlineOpen),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  '${_numberOf(lesson)}  ${lesson.title}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: CoursesColors.ink,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.5,
+                  ),
+                ),
+              ),
+              Text(
+                '${index + 1} / ${lessons.length}',
+                style: TextStyle(color: CoursesColors.muted, fontSize: 13),
+              ),
+              const SizedBox(width: 8),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Stack(
+            children: [
+              Positioned.fill(child: _reader(store, lesson, showBack: false)),
+              Positioned(
+                left: 10,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: arrow(Icons.chevron_left_rounded, 'Leccion anterior',
+                      prev == null ? null : () => _open(prev)),
+                ),
+              ),
+              Positioned(
+                right: 10,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: arrow(
+                    Icons.chevron_right_rounded,
+                    blocked && next != null
+                        ? 'Completa esta leccion para continuar'
+                        : 'Siguiente leccion',
+                    next == null || blocked
+                        ? null
+                        : () => _open(next),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Numero de la leccion dentro del curso, por ejemplo "2.3".
+  String _numberOf(CourseLesson l) {
+    for (var i = 0; i < _course.modules.length; i++) {
+      final j = _course.modules[i].lessons.indexOf(l);
+      if (j >= 0) return '${i + 1}.${j + 1}';
+    }
+    return '';
   }
 
   Widget _reader(
@@ -203,14 +348,19 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
     final lessons = _lessons;
     final index = lessons.indexOf(lesson);
     CourseModule? module;
-    for (final m in _course.modules) {
-      if (m.lessons.contains(lesson)) module = m;
+    var moduleIndex = 0;
+    for (var i = 0; i < _course.modules.length; i++) {
+      if (_course.modules[i].lessons.contains(lesson)) {
+        module = _course.modules[i];
+        moduleIndex = i;
+      }
     }
     return LessonReader(
       key: ValueKey(lesson.id),
       course: _course,
       lesson: lesson,
       moduleTitle: module?.title ?? '',
+      moduleNumber: moduleIndex + 1,
       lessonNumber: module == null ? 0 : module.lessons.indexOf(lesson) + 1,
       lessonTotal: module?.lessons.length ?? 0,
       track: store.isEnrolled(_course) && store.canEnroll,
@@ -236,65 +386,234 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
       );
     }
     final enrolled = store.isEnrolled(_course);
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(
-          'ESQUEMA DEL CURSO',
-          style: TextStyle(
-            color: CoursesColors.muted,
-            fontWeight: FontWeight.w800,
-            fontSize: 12,
-          ),
-        ),
-        const SizedBox(height: 10),
-        for (final m in _course.modules)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: CoursePanel(
-              padding: EdgeInsets.zero,
-              child: Theme(
-                data: ThemeData(
-                  dividerColor: Colors.transparent,
-                  colorScheme: ColorScheme.fromSeed(
-                    seedColor: CoursesColors.primary,
-                  ),
-                ),
-                child: ExpansionTile(
-                  initiallyExpanded: true,
-                  shape: const Border(),
-                  collapsedShape: const Border(),
-                  title: Text(
-                    m.title,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: CoursesColors.ink,
-                    ),
-                  ),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        enrolled
-                            ? '${store.completedInModule(_course, m)} de ${m.lessons.length} lecciones'
-                            : '${m.lessons.length} lecciones',
-                      ),
-                      if (enrolled) ...[
-                        const SizedBox(height: 6),
-                        CourseProgressBar(
-                          value: store.percentInModule(_course, m) / 100,
-                        ),
-                      ],
-                    ],
-                  ),
+    final q = _query.trim().toLowerCase();
+    return Container(
+      color: CoursesColors.white,
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: CoursesColors.line)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    for (final l in m.lessons) _lessonTile(store, l, selected),
+                    Icon(Icons.menu_book_rounded,
+                        size: 18, color: CoursesColors.wine700),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Esquema del curso',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: CoursesColors.ink,
+                        fontSize: 15,
+                      ),
+                    ),
                   ],
                 ),
+                const SizedBox(height: 4),
+                Container(
+                  height: 3,
+                  width: 128,
+                  decoration: BoxDecoration(
+                    color: CoursesColors.wine600,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 40,
+                  child: TextField(
+                    onChanged: (v) => setState(() => _query = v),
+                    style: const TextStyle(fontSize: 14),
+                    decoration: InputDecoration(
+                      hintText: 'Buscar en el esquema',
+                      prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                      filled: true,
+                      fillColor: CoursesColors.gray100,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 24),
+              children: [
+                for (var i = 0; i < _course.modules.length; i++)
+                  if (q.isEmpty ||
+                      _course.modules[i].title.toLowerCase().contains(q) ||
+                      _course.modules[i].lessons
+                          .any((l) => l.title.toLowerCase().contains(q)))
+                    _moduleSection(store, i, selected, enrolled, q),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _moduleSection(
+    LocalCourseStore store,
+    int i,
+    CourseLesson? selected,
+    bool enrolled,
+    String q,
+  ) {
+    final m = _course.modules[i];
+    final open = q.isNotEmpty || !_collapsed.contains(m.id);
+    final percent = enrolled ? store.percentInModule(_course, m) : 0;
+    final lessons = [
+      for (var j = 0; j < m.lessons.length; j++)
+        if (q.isEmpty ||
+            m.title.toLowerCase().contains(q) ||
+            m.lessons[j].title.toLowerCase().contains(q))
+          j,
+    ];
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: CoursesColors.line)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: () => setState(() {
+              if (!_collapsed.remove(m.id)) _collapsed.add(m.id);
+            }),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 12, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'MODULO ${i + 1}',
+                              style: TextStyle(
+                                color: CoursesColors.wine600,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 11,
+                                letterSpacing: 1.2,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              m.title,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: CoursesColors.ink,
+                                fontSize: 14.5,
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      AnimatedRotation(
+                        turns: open ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 200),
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: open ? CoursesColors.wine600 : CoursesColors.gray100,
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 20,
+                            color: open ? Colors.white : CoursesColors.gray700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: enrolled ? percent / 100 : 0,
+                            minHeight: 5,
+                            backgroundColor: CoursesColors.gray100,
+                            valueColor: AlwaysStoppedAnimation(
+                              CoursesColors.wine600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        enrolled
+                            ? '$percent%'
+                            : '${m.lessons.length} lecc.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: CoursesColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
-      ],
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: open
+                ? Column(
+                    children: [
+                      if (m.lessons.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                          child: Text(
+                            'Sin lecciones todavia.',
+                            style: TextStyle(color: CoursesColors.muted, fontSize: 13),
+                          ),
+                        ),
+                      for (var k = 0; k < lessons.length; k++)
+                        _lessonTile(
+                          store,
+                          m.lessons[lessons[k]],
+                          selected,
+                          '${i + 1}.${lessons[k] + 1}',
+                          first: k == 0,
+                          last: k == lessons.length - 1,
+                        ),
+                      const SizedBox(height: 8),
+                    ],
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ],
+      ),
     );
   }
 
@@ -302,25 +621,114 @@ class _CourseClassroomPageState extends State<CourseClassroomPage> {
     LocalCourseStore store,
     CourseLesson l,
     CourseLesson? selected,
-  ) {
+    String number, {
+    bool first = false,
+    bool last = false,
+  }) {
     final enrolled = store.isEnrolled(_course);
     final done = enrolled && store.isLessonDone(_course, l.id);
     final locked = enrolled && !store.isLessonUnlocked(_course, l);
-    return ListTile(
-      dense: true,
-      selected: selected?.id == l.id,
-      selectedTileColor: CoursesColors.wine50,
-      leading: Icon(
-        done
-            ? Icons.check_circle_rounded
-            : (locked ? Icons.lock_outline : Icons.play_circle_outline),
-        color: done ? CoursesColors.wine600 : CoursesColors.gray400,
+    final current = selected?.id == l.id;
+
+    Widget node;
+    if (done) {
+      node = Container(
+        width: 20,
+        height: 20,
+        decoration: BoxDecoration(
+          color: CoursesColors.wine600,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.check_rounded, size: 14, color: Colors.white),
+      );
+    } else if (locked) {
+      node = Container(
+        width: 20,
+        height: 20,
+        decoration: BoxDecoration(
+          color: CoursesColors.gray100,
+          shape: BoxShape.circle,
+          border: Border.all(color: CoursesColors.gray400),
+        ),
+        child: Icon(Icons.lock_rounded, size: 11, color: CoursesColors.gray400),
+      );
+    } else {
+      node = Container(
+        width: 20,
+        height: 20,
+        decoration: BoxDecoration(
+          color: CoursesColors.white,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: current ? CoursesColors.wine600 : CoursesColors.gray400,
+            width: current ? 5 : 1.6,
+          ),
+        ),
+      );
+    }
+
+    return Material(
+      color: current ? CoursesColors.wine50 : Colors.transparent,
+      child: InkWell(
+        onTap: () => _open(l),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                width: 4,
+                color: current ? CoursesColors.wine600 : Colors.transparent,
+              ),
+              const SizedBox(width: 18),
+              SizedBox(
+                width: 22,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned(
+                      top: first ? 22 : 0,
+                      bottom: last ? null : 0,
+                      height: last ? 22 : null,
+                      child: Container(
+                        width: 2,
+                        color: CoursesColors.line,
+                      ),
+                    ),
+                    node,
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '$number  ${l.title}',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          height: 1.35,
+                          fontWeight: current ? FontWeight.w800 : FontWeight.w500,
+                          color: locked ? CoursesColors.muted : CoursesColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        locked ? 'Completa la leccion anterior' : l.duration,
+                        style: TextStyle(fontSize: 12, color: CoursesColors.muted),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+            ],
+          ),
+        ),
       ),
-      title: Text(l.title),
-      subtitle: Text(
-        locked ? 'Completa la leccion anterior' : l.duration,
-      ),
-      onTap: () => _open(l),
     );
   }
 

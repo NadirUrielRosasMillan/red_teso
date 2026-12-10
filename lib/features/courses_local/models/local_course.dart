@@ -1163,9 +1163,26 @@ class LocalCourse {
     requirements
       ..clear()
       ..addAll(o.requirements);
-    modules
-      ..clear()
-      ..addAll(o.modules);
+    // Se actualizan en su lugar los modulos, lecciones y bloques que ya
+    // existen (mismo id) para que una pantalla abierta, como el editor de
+    // contenido, siga escribiendo sobre los objetos que se guardan.
+    _mergeById<CourseModule>(modules, o.modules, (m) => m.id, (a, b) {
+      a.title = b.title;
+      a.description = b.description;
+      _mergeById<CourseLesson>(a.lessons, b.lessons, (l) => l.id, (x, y) {
+        x.title = y.title;
+        x.description = y.description;
+        x.duration = y.duration;
+        _mergeById<ContentBlock>(x.blocks, y.blocks, (k) => k.id, (p, q) {
+          p.kind = q.kind;
+          p.title = q.title;
+          p.content = q.content;
+          p.url = q.url;
+          p.caption = q.caption;
+          p.data = q.data;
+        });
+      });
+    });
     sessions
       ..clear()
       ..addAll(o.sessions);
@@ -1179,4 +1196,28 @@ class LocalCourse {
       ..clear()
       ..addAll(o.news);
   }
+}
+
+/// Reemplaza el contenido de [target] por [incoming] conservando las
+/// instancias que ya existian con el mismo id (se copian sus datos).
+void _mergeById<T>(
+  List<T> target,
+  List<T> incoming,
+  String Function(T item) idOf,
+  void Function(T current, T fresh) copy,
+) {
+  final old = <String, T>{for (final t in target) idOf(t): t};
+  final next = <T>[];
+  for (final n in incoming) {
+    final o = old[idOf(n)];
+    if (o != null && !identical(o, n)) {
+      copy(o, n);
+      next.add(o);
+    } else {
+      next.add(n);
+    }
+  }
+  target
+    ..clear()
+    ..addAll(next);
 }
