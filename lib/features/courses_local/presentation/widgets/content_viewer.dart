@@ -126,16 +126,9 @@ class ContentBlockView extends StatelessWidget {
     if (b.kind == ContentKind.rich) {
       final doc = RichDoc.fromMap(b.data);
       if (!doc.hasContent) return const SizedBox.shrink();
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          color: CoursesColors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: CoursesColors.line),
-        ),
-        child: RichDocView(doc: doc),
-      );
+      // El contenido enriquecido va directo sobre la pagina, como en los
+      // cursos de NetAcad: titulos, ilustraciones y texto sin recuadro.
+      return RichDocView(doc: doc);
     }
 
     final Widget media;

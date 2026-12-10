@@ -10,12 +10,35 @@ class RichStyle {
 
   static const Map<String, String> familyLabels = {
     'default': 'Predeterminada',
-    'serif': 'Serif (Merriweather)',
-    'mono': 'Codigo (Source Code Pro)',
-    'rounded': 'Redondeada (Nunito)',
+    'poppins': 'Poppins',
+    'montserrat': 'Montserrat',
+    'roboto': 'Roboto',
+    'opensans': 'Open Sans',
+    'raleway': 'Raleway',
+    'oswald': 'Oswald',
+    'rounded': 'Nunito',
+    'serif': 'Merriweather',
+    'playfair': 'Playfair Display',
+    'lora': 'Lora',
+    'slab': 'Roboto Slab',
+    'mono': 'Source Code Pro',
   };
 
-  static const List<int> sizes = [12, 14, 16, 18, 20, 24, 28, 32, 40, 48];
+  static const List<int> sizes = [
+    8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 32, 36, 40, 48, 56, 64, 72,
+  ];
+
+  /// Estilos de parrafo, como en Word.
+  static const Map<int, String> headingLabels = {
+    0: 'Texto normal',
+    5: 'Titulo principal',
+    6: 'Subtitulo',
+    1: 'Titulo 1',
+    2: 'Titulo 2',
+    3: 'Titulo 3',
+    4: 'Titulo 4',
+    7: 'Cita',
+  };
 
   static TextStyle family(String? f, TextStyle base) {
     switch (f) {
@@ -25,41 +48,117 @@ class RichStyle {
         return GoogleFonts.sourceCodePro(textStyle: base);
       case 'rounded':
         return GoogleFonts.nunito(textStyle: base);
+      case 'poppins':
+        return GoogleFonts.poppins(textStyle: base);
+      case 'montserrat':
+        return GoogleFonts.montserrat(textStyle: base);
+      case 'roboto':
+        return GoogleFonts.roboto(textStyle: base);
+      case 'opensans':
+        return GoogleFonts.openSans(textStyle: base);
+      case 'raleway':
+        return GoogleFonts.raleway(textStyle: base);
+      case 'oswald':
+        return GoogleFonts.oswald(textStyle: base);
+      case 'playfair':
+        return GoogleFonts.playfairDisplay(textStyle: base);
+      case 'lora':
+        return GoogleFonts.lora(textStyle: base);
+      case 'slab':
+        return GoogleFonts.robotoSlab(textStyle: base);
       default:
         return base;
     }
   }
 
+  /// Tamano por defecto de cada estilo de parrafo.
+  static double defaultSize(int heading) {
+    switch (heading) {
+      case 1:
+        return 32;
+      case 2:
+        return 26;
+      case 3:
+        return 21;
+      case 4:
+        return 18;
+      case 5:
+        return 44;
+      case 6:
+        return 20;
+      case 7:
+        return 18;
+      default:
+        return 16;
+    }
+  }
+
   /// Estilo base de un parrafo segun su tipo (normal o titulo) y ajustes.
   static TextStyle paragraph(RichElement e) {
-    var size = e.size ?? 16;
+    final size = e.size ?? defaultSize(e.heading);
     FontWeight? weight;
+    FontStyle? fontStyle;
     var color = CoursesColors.gray700;
+    var height = 1.6;
+    double? spacing;
     switch (e.heading) {
       case 1:
-        size = e.size ?? 30;
-        weight = FontWeight.w800;
-        color = CoursesColors.ink;
-        break;
       case 2:
-        size = e.size ?? 24;
         weight = FontWeight.w800;
         color = CoursesColors.ink;
+        height = 1.25;
         break;
       case 3:
-        size = e.size ?? 19;
+      case 4:
         weight = FontWeight.w700;
         color = CoursesColors.ink;
+        height = 1.3;
+        break;
+      case 5:
+        weight = FontWeight.w900;
+        color = CoursesColors.ink;
+        height = 1.1;
+        spacing = -0.5;
+        break;
+      case 6:
+        weight = FontWeight.w500;
+        color = CoursesColors.wine700;
+        height = 1.4;
+        break;
+      case 7:
+        fontStyle = FontStyle.italic;
+        color = CoursesColors.wine800;
+        height = 1.55;
         break;
     }
     final s = TextStyle(
       fontSize: size,
-      height: 1.5,
+      height: e.lineHeight ?? height,
       fontWeight: weight,
+      fontStyle: fontStyle,
+      letterSpacing: e.letterSpacing ?? spacing,
       color: e.color != null ? Color(e.color!) : color,
     );
     return family(e.family, s);
   }
+
+  /// Texto de una celda, cuadro o portada con la fuente indicada.
+  static TextStyle plain({
+    double size = 16,
+    double height = 1.6,
+    FontWeight? weight,
+    Color? color,
+    String? fontFamily,
+  }) =>
+      family(
+        fontFamily,
+        TextStyle(
+          fontSize: size,
+          height: height,
+          fontWeight: weight,
+          color: color ?? CoursesColors.gray700,
+        ),
+      );
 
   static TextStyle span(SpanAttrs a, TextStyle base) {
     var s = base;
@@ -67,7 +166,12 @@ class RichStyle {
     return s.copyWith(
       fontWeight: a.bold ? FontWeight.w800 : null,
       fontStyle: a.italic ? FontStyle.italic : null,
-      decoration: a.underline ? TextDecoration.underline : null,
+      decoration: (a.underline || a.strike)
+          ? TextDecoration.combine([
+              if (a.underline) TextDecoration.underline,
+              if (a.strike) TextDecoration.lineThrough,
+            ])
+          : null,
       fontSize: a.size,
       color: a.color == null ? null : Color(a.color!),
       backgroundColor: a.bg == null ? null : Color(a.bg!),
