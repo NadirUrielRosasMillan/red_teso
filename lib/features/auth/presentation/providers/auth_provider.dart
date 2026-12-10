@@ -292,24 +292,22 @@ class AuthProvider extends ChangeNotifier {
     _timer?.cancel();
     _timer = null;
 
+    // El registro de actividad puede quedar pendiente si no hay conexión.
+    // Iniciarlo sin esperarlo permite que cerrar sesión siga siendo inmediato.
+    unawaited(
+      ActivityLogService.logActivity(
+        action: 'Salió de la aplicación',
+        status: 'Inactivo',
+      ),
+    );
+
     try {
-      try {
-        await ActivityLogService.logActivity(
-          action: 'Salió de la aplicación',
-          status: 'Inactivo',
-        );
-      } catch (e) {
-        debugPrint('No se pudo registrar la salida: $e');
-      }
+      await _auth.signOut();
     } finally {
-      try {
-        await _auth.signOut();
-      } finally {
-        _user = null;
-        _userType = UserType.none;
-        _isLoading = false;
-        notifyListeners();
-      }
+      _user = null;
+      _userType = UserType.none;
+      _isLoading = false;
+      notifyListeners();
     }
   }
 

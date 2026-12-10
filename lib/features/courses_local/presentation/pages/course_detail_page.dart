@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/nexus_motion.dart';
 import '../../data/local_course_store.dart';
 import '../../models/local_course.dart';
 import '../local_courses_pages.dart';
@@ -24,22 +25,32 @@ class CoursePreviewPage extends StatelessWidget {
     return Theme(
       data: coursesTheme(),
       child: AnimatedBuilder(
-        animation: LocalCourseStore.instance,
+        animation: kNexusUi,
         builder: (context, _) {
           final width = MediaQuery.sizeOf(context).width;
           final wide = width >= 900;
           final pad = width >= 640 ? 24.0 : 16.0;
 
           final side = <Widget>[
-            _actionCard(context),
+            NexusReveal(
+              index: 2,
+              child: _actionCard(context),
+            ),
             const SizedBox(height: 16),
-            CertificatePanel(course: course, studentMode: studentMode),
+            NexusReveal(
+              index: 3,
+              child: CertificatePanel(course: course, studentMode: studentMode),
+            ),
           ];
+          var i = 3;
           final main = <Widget>[
-            ..._about(),
-            ..._modulesSection(),
-            ..._evaluationsSection(),
-            ..._sessionsSection(),
+            for (final w in [
+              ..._about(),
+              ..._modulesSection(),
+              ..._evaluationsSection(),
+              ..._sessionsSection(),
+            ])
+              NexusReveal(index: ++i, child: w),
           ];
 
           return Scaffold(
@@ -52,7 +63,10 @@ class CoursePreviewPage extends StatelessWidget {
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(pad, 12, pad, 40),
                   children: [
-                    _hero(),
+                    NexusReveal(
+                      offset: const Offset(0, 40),
+                      child: _hero(),
+                    ),
                     const SizedBox(height: 16),
                     if (wide)
                       Row(
@@ -95,11 +109,24 @@ class CoursePreviewPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            height: 170,
+            height: 220,
             child: Stack(
               fit: StackFit.expand,
               children: [
-                CourseCover(course: course),
+                Hero(
+                  tag: 'nexus-cover-${course.id}',
+                  child: CourseCover(course: course),
+                ),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00000000), Color(0x8C140A0E)],
+                      stops: [0.4, 1],
+                    ),
+                  ),
+                ),
                 if (course.certificate)
                   const Positioned(
                     right: 12,
@@ -127,17 +154,18 @@ class CoursePreviewPage extends StatelessWidget {
                     if (!course.published)
                       const CoursePill(
                         text: 'Borrador',
-                        background: CoursesColors.ink,
-                        foreground: CoursesColors.white,
+                        background: CoursesColors.inkFixed,
+                        foreground: CoursesColors.onBrand,
                       ),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Text(
                   course.title,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
+                  style: TextStyle(
+                    fontSize: 26,
+                    letterSpacing: -0.5,
+                    fontWeight: FontWeight.w900,
                     color: CoursesColors.ink,
                     height: 1.2,
                   ),
@@ -146,8 +174,8 @@ class CoursePreviewPage extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     'Imparte: ${course.instructor}',
-                    style: const TextStyle(
-                      color: CoursesColors.green700,
+                    style: TextStyle(
+                      color: CoursesColors.wine700,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -156,7 +184,8 @@ class CoursePreviewPage extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     course.summary,
-                    style: const TextStyle(
+                    textAlign: TextAlign.justify,
+                    style: TextStyle(
                       color: CoursesColors.muted,
                       fontSize: 15,
                       height: 1.4,
@@ -201,11 +230,11 @@ class CoursePreviewPage extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 17, color: CoursesColors.green700),
+        Icon(icon, size: 17, color: CoursesColors.wine700),
         const SizedBox(width: 5),
         Text(
           text,
-          style: const TextStyle(color: CoursesColors.gray700, fontSize: 13),
+          style: TextStyle(color: CoursesColors.gray700, fontSize: 13),
         ),
       ],
     );
@@ -224,10 +253,10 @@ class CoursePreviewPage extends StatelessWidget {
     final children = <Widget>[
       Text(
         price,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 28,
           fontWeight: FontWeight.w800,
-          color: CoursesColors.green700,
+          color: CoursesColors.wine700,
         ),
       ),
       const SizedBox(height: 12),
@@ -235,7 +264,7 @@ class CoursePreviewPage extends StatelessWidget {
 
     if (!studentMode) {
       children.addAll([
-        const Text(
+        Text(
           'Vista previa del profesor',
           style: TextStyle(
             fontWeight: FontWeight.w700,
@@ -247,7 +276,7 @@ class CoursePreviewPage extends StatelessWidget {
           course.published
               ? 'Este curso esta publicado y visible para los alumnos.'
               : 'Este curso es un borrador y no aparece en el catalogo.',
-          style: const TextStyle(color: CoursesColors.muted),
+          style: TextStyle(color: CoursesColors.muted),
         ),
         const SizedBox(height: 14),
         _classroomButton(context, 'Entrar al aula virtual'),
@@ -271,7 +300,7 @@ class CoursePreviewPage extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(
+                NexusPageRoute(
                   builder: (_) => LiveSessionsPage(course: course),
                 ),
               ),
@@ -279,8 +308,8 @@ class CoursePreviewPage extends StatelessWidget {
               label: const Text('Ver sesiones en vivo'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(48, 48),
-                foregroundColor: CoursesColors.green800,
-                side: const BorderSide(color: CoursesColors.green300),
+                foregroundColor: CoursesColors.wine800,
+                side: BorderSide(color: CoursesColors.wine300),
               ),
             ),
           ),
@@ -290,7 +319,7 @@ class CoursePreviewPage extends StatelessWidget {
       children.addAll([
         Text(
           '${course.duration} - nivel ${course.level}',
-          style: const TextStyle(color: CoursesColors.muted),
+          style: TextStyle(color: CoursesColors.muted),
         ),
         const SizedBox(height: 14),
         if (store.canEnroll) ...[
@@ -310,13 +339,13 @@ class CoursePreviewPage extends StatelessWidget {
           ),
           if (!course.isFree) ...[
             const SizedBox(height: 10),
-            const Text(
+            Text(
               'El pago en linea aun no esta integrado: esta inscripcion no genera ningun cargo.',
               style: TextStyle(color: CoursesColors.muted, fontSize: 12),
             ),
           ],
         ] else
-          const Text(
+          Text(
             'Solo los alumnos pueden inscribirse a los cursos.',
             style: TextStyle(color: CoursesColors.muted),
           ),
@@ -337,7 +366,7 @@ class CoursePreviewPage extends StatelessWidget {
       child: FilledButton.icon(
         onPressed: () => Navigator.push(
           context,
-          MaterialPageRoute(
+          NexusPageRoute(
             builder: (_) => CourseClassroomPage(course: course),
           ),
         ),
@@ -354,16 +383,17 @@ class CoursePreviewPage extends StatelessWidget {
       const CourseSectionTitle('Sobre el curso'),
       Text(
         course.description,
-        style: const TextStyle(
+        textAlign: TextAlign.justify,
+        style: TextStyle(
           fontSize: 15,
-          height: 1.5,
+          height: 1.6,
           color: CoursesColors.gray700,
         ),
       ),
       if (course.objectives.isNotEmpty) ...[
         const CourseSectionTitle('Que vas a lograr'),
         for (final s in course.objectives)
-          _bullet(Icons.check_circle_rounded, CoursesColors.green600, s),
+          _bullet(Icons.check_circle_rounded, CoursesColors.wine600, s),
       ],
       if (course.requirements.isNotEmpty) ...[
         const CourseSectionTitle('Requisitos'),
@@ -397,8 +427,9 @@ class CoursePreviewPage extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                height: 1.4,
+              textAlign: TextAlign.justify,
+              style: TextStyle(
+                height: 1.5,
                 color: CoursesColors.gray700,
               ),
             ),
@@ -410,11 +441,11 @@ class CoursePreviewPage extends StatelessWidget {
 
   List<Widget> _modulesSection() {
     final store = LocalCourseStore.instance;
-    final canMark = studentMode && store.isEnrolled(course);
+    final tracking = studentMode && store.isEnrolled(course);
     return [
       const CourseSectionTitle('Contenido del curso'),
       if (course.modules.isEmpty)
-        const Text(
+        Text(
           'El profesor aun no agrega modulos.',
           style: TextStyle(color: CoursesColors.muted),
         ),
@@ -435,46 +466,47 @@ class CoursePreviewPage extends StatelessWidget {
                 collapsedShape: const Border(),
                 title: Text(
                   m.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: CoursesColors.ink,
                   ),
                 ),
-                subtitle: Text(
-                  canMark
-                      ? '${m.lessons.where((l) => store.isLessonDone(course, l.id)).length} de ${m.lessons.length} lecciones'
-                      : '${m.lessons.length} lecciones',
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tracking
+                          ? '${store.completedInModule(course, m)} de ${m.lessons.length} lecciones'
+                          : '${m.lessons.length} lecciones',
+                    ),
+                    if (tracking) ...[
+                      const SizedBox(height: 6),
+                      CourseProgressBar(
+                        value: store.percentInModule(course, m) / 100,
+                      ),
+                    ],
+                  ],
                 ),
                 children: [
                   for (final l in m.lessons)
                     ListTile(
                       dense: true,
                       leading: Icon(
-                        Icons.play_circle_outline,
-                        color: store.isLessonDone(course, l.id) && canMark
-                            ? CoursesColors.green600
+                        tracking && store.isLessonDone(course, l.id)
+                            ? Icons.check_circle_rounded
+                            : (tracking && !store.isLessonUnlocked(course, l)
+                                ? Icons.lock_outline
+                                : Icons.play_circle_outline),
+                        color: tracking && store.isLessonDone(course, l.id)
+                            ? CoursesColors.wine600
                             : CoursesColors.gray400,
                       ),
                       title: Text(l.title),
                       subtitle: Text(
                         '${l.duration} - ${l.blocks.length} elementos',
                       ),
-                      trailing: canMark
-                          ? IconButton(
-                              tooltip: store.isLessonDone(course, l.id)
-                                  ? 'Marcar como pendiente'
-                                  : 'Marcar como completada',
-                              icon: Icon(
-                                store.isLessonDone(course, l.id)
-                                    ? Icons.check_circle_rounded
-                                    : Icons.radio_button_unchecked,
-                                color: store.isLessonDone(course, l.id)
-                                    ? CoursesColors.green600
-                                    : CoursesColors.gray400,
-                              ),
-                              onPressed: () =>
-                                  store.toggleLesson(course, l.id),
-                            )
+                      trailing: tracking && store.isLessonDone(course, l.id)
+                          ? const CoursePill(text: 'Completada')
                           : null,
                     ),
                 ],
@@ -496,9 +528,9 @@ class CoursePreviewPage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             child: ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(
+              leading: Icon(
                 Icons.quiz_outlined,
-                color: CoursesColors.green700,
+                color: CoursesColors.wine700,
               ),
               title: Text(e.title),
               subtitle: Text('${e.questionCount} preguntas'),
@@ -522,9 +554,9 @@ class CoursePreviewPage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             child: ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(
+              leading: Icon(
                 Icons.videocam_outlined,
-                color: CoursesColors.green700,
+                color: CoursesColors.wine700,
               ),
               title: Text(s.title),
               subtitle: Text('${s.date} - ${s.time} - ${s.mode}'),

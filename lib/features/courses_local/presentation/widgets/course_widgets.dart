@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
+import '../../models/careers.dart';
 import '../../models/local_course.dart';
 import '../theme/courses_theme.dart';
+import 'nexus_motion.dart';
 
 /// Etiqueta redondeada pequena.
 class CoursePill extends StatelessWidget {
   const CoursePill({
     super.key,
     required this.text,
-    this.background = CoursesColors.green100,
-    this.foreground = CoursesColors.green800,
+    Color? background,
+    Color? foreground,
     this.icon,
-  });
+  })  : _background = background,
+        _foreground = foreground;
 
   final String text;
-  final Color background;
-  final Color foreground;
+  final Color? _background;
+  final Color? _foreground;
+  Color get background => _background ?? CoursesColors.wine100;
+  Color get foreground => _foreground ?? CoursesColors.wine800;
   final IconData? icon;
 
   @override
@@ -66,7 +71,7 @@ class CourseProgressBar extends StatelessWidget {
         if (label != null) ...[
           Text(
             label!,
-            style: const TextStyle(
+            style: TextStyle(
               color: CoursesColors.muted,
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -74,17 +79,51 @@ class CourseProgressBar extends StatelessWidget {
           ),
           const SizedBox(height: 6),
         ],
-        ClipRRect(
+        _AnimatedBar(value: v),
+      ],
+    );
+  }
+}
+
+class _AnimatedBar extends StatelessWidget {
+  const _AnimatedBar({required this.value});
+
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: value),
+      duration: nexusReduceMotion(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 1100),
+      curve: NexusCurves.out,
+      builder: (context, v, _) => Container(
+        height: 8,
+        decoration: BoxDecoration(
+          color: CoursesColors.wine100,
           borderRadius: BorderRadius.circular(8),
-          child: LinearProgressIndicator(
-            value: v,
-            minHeight: 8,
-            backgroundColor: CoursesColors.green100,
-            valueColor:
-                const AlwaysStoppedAnimation<Color>(CoursesColors.green600),
+        ),
+        alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(
+          widthFactor: v.clamp(0.0, 1.0),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              gradient: const LinearGradient(
+                colors: [CoursesColors.brand800, CoursesColors.brand500],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: CoursesColors.wine600.withValues(alpha: 0.35),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -101,8 +140,8 @@ class CertificateBadge extends StatelessWidget {
     return CoursePill(
       text: 'Con certificado',
       icon: Icons.workspace_premium_rounded,
-      background: onDark ? CoursesColors.white : CoursesColors.green100,
-      foreground: CoursesColors.green800,
+      background: onDark ? CoursesColors.white : CoursesColors.wine100,
+      foreground: CoursesColors.wine800,
     );
   }
 }
@@ -117,95 +156,233 @@ class CertificateStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (state) {
       case CertificateState.notOffered:
-        return const CoursePill(
+        return CoursePill(
           text: 'Sin certificado',
           icon: Icons.block_rounded,
           background: CoursesColors.gray100,
           foreground: CoursesColors.muted,
         );
       case CertificateState.locked:
-        return const CoursePill(
+        return CoursePill(
           text: 'Certificado pendiente',
           icon: Icons.lock_outline_rounded,
           background: CoursesColors.gray100,
           foreground: CoursesColors.gray700,
         );
       case CertificateState.eligible:
-        return const CoursePill(
+        return CoursePill(
           text: 'Certificado disponible',
           icon: Icons.verified_outlined,
-          background: CoursesColors.green200,
-          foreground: CoursesColors.green900,
+          background: CoursesColors.wine200,
+          foreground: CoursesColors.wine900,
         );
       case CertificateState.issued:
-        return const CoursePill(
+        return CoursePill(
           text: 'Certificado obtenido',
           icon: Icons.verified_rounded,
-          background: CoursesColors.green600,
-          foreground: CoursesColors.white,
+          background: CoursesColors.wine600,
+          foreground: CoursesColors.onBrand,
         );
     }
   }
 }
 
-/// Portada del curso. Con coverUrl muestra la imagen; si esta vacia o falla,
-/// genera un degradado verde o gris segun la categoria.
+/// Portada predisenada de Nexus Aprende (no necesita subir archivos).
+/// Se guarda en coverUrl como "nexus:<key>".
+class NexusCoverPreset {
+  const NexusCoverPreset(this.key, this.label, this.icon, this.colors);
+
+  final String key;
+  final String label;
+  final IconData icon;
+  final List<Color> colors;
+}
+
+const List<NexusCoverPreset> kNexusCoverPresets = [
+  NexusCoverPreset('codigo', 'Programacion', Icons.code_rounded,
+      [CoursesColors.brand900, CoursesColors.brand600]),
+  NexusCoverPreset('datos', 'Datos e IA', Icons.auto_graph_rounded,
+      [Color(0xFF1E1A1C), CoursesColors.brand700]),
+  NexusCoverPreset('redes', 'Redes', Icons.hub_rounded,
+      [CoursesColors.brand800, Color(0xFF3B383A)]),
+  NexusCoverPreset('seguridad', 'Ciberseguridad', Icons.shield_rounded,
+      [Color(0xFF141214), CoursesColors.brand800]),
+  NexusCoverPreset('negocios', 'Negocios', Icons.trending_up_rounded,
+      [CoursesColors.brand700, CoursesColors.brand500]),
+  NexusCoverPreset('finanzas', 'Finanzas', Icons.account_balance_rounded,
+      [Color(0xFF2A2628), CoursesColors.brand600]),
+  NexusCoverPreset('cocina', 'Cocina', Icons.restaurant_rounded,
+      [CoursesColors.brand800, CoursesColors.brand500]),
+  NexusCoverPreset('reposteria', 'Reposteria', Icons.cake_rounded,
+      [CoursesColors.brand600, Color(0xFFC06A84)]),
+  NexusCoverPreset('industria', 'Industria', Icons.precision_manufacturing_rounded,
+      [Color(0xFF3B383A), CoursesColors.brand800]),
+  NexusCoverPreset('seguridad_ind', 'Seguridad e higiene', Icons.health_and_safety_rounded,
+      [CoursesColors.brand900, Color(0xFF4A4547)]),
+  NexusCoverPreset('ambiente', 'Medio ambiente', Icons.eco_rounded,
+      [Color(0xFF2E2B2C), CoursesColors.brand600]),
+  NexusCoverPreset('auto', 'Automotriz', Icons.directions_car_filled_rounded,
+      [Color(0xFF141214), CoursesColors.brand700]),
+  NexusCoverPreset('energia', 'Energias', Icons.solar_power_rounded,
+      [CoursesColors.brand800, Color(0xFF6E6A6C)]),
+  NexusCoverPreset('idiomas', 'Idiomas', Icons.translate_rounded,
+      [CoursesColors.brand700, Color(0xFF3B383A)]),
+  NexusCoverPreset('liderazgo', 'Habilidades', Icons.groups_rounded,
+      [CoursesColors.brand600, CoursesColors.brand900]),
+  NexusCoverPreset('diseno', 'Diseno', Icons.palette_rounded,
+      [Color(0xFF232023), CoursesColors.brand500]),
+];
+
+const Map<String, String> _kCategoryPreset = {
+  'Programacion y Desarrollo de Software': 'codigo',
+  'Ciberseguridad': 'seguridad',
+  'Redes y Telecomunicaciones': 'redes',
+  'Ciencia de Datos e Inteligencia Artificial': 'datos',
+  'Negocios y Emprendimiento': 'negocios',
+  'Habilidades Blandas': 'liderazgo',
+  'Idiomas': 'idiomas',
+  'Ingenieria y Energias Renovables': 'energia',
+  'Gastronomia y Cocina': 'cocina',
+  'Manufactura y Calidad': 'industria',
+  'Seguridad e Higiene': 'seguridad_ind',
+  'Contabilidad y Finanzas': 'finanzas',
+  'Medio Ambiente y Sustentabilidad': 'ambiente',
+  'Automotriz y Mecanica': 'auto',
+  'Diseno y Comunicacion': 'diseno',
+};
+
+NexusCoverPreset? coverPresetByKey(String key) {
+  for (final p in kNexusCoverPresets) {
+    if (p.key == key) return p;
+  }
+  return null;
+}
+
+/// Portada por defecto segun la categoria del curso.
+NexusCoverPreset coverPresetFor(LocalCourse course) {
+  final url = course.coverUrl.trim();
+  if (url.startsWith('nexus:')) {
+    final p = coverPresetByKey(url.substring(6));
+    if (p != null) return p;
+  }
+  final k = _kCategoryPreset[course.category];
+  if (k != null) return coverPresetByKey(k)!;
+  var sum = 0;
+  for (final u in course.category.codeUnits) {
+    sum += u;
+  }
+  return kNexusCoverPresets[sum % kNexusCoverPresets.length];
+}
+
+/// Portada del curso. Acepta:
+/// - una URL de imagen (subida o pegada),
+/// - "nexus:<key>" para una portada predisenada,
+/// - "tesoem:<carrera>" para la ilustracion oficial de una carrera.
+/// Sin portada, dibuja la portada predisenada de su categoria.
 class CourseCover extends StatelessWidget {
   const CourseCover({super.key, required this.course, this.height});
 
   final LocalCourse course;
   final double? height;
 
-  static const List<List<Color>> _gradients = [
-    [CoursesColors.green900, CoursesColors.green600],
-    [CoursesColors.green800, CoursesColors.green500],
-    [Color(0xFF1F2933), CoursesColors.green700],
-    [CoursesColors.gray700, CoursesColors.green600],
-  ];
-
-  List<Color> get _colors {
-    var sum = 0;
-    for (final u in course.category.codeUnits) {
-      sum += u;
+  @override
+  Widget build(BuildContext context) {
+    final url = course.coverUrl.trim();
+    Widget content;
+    if (url.startsWith('tesoem:')) {
+      final career = careerByShort(url.substring(7));
+      content = career == null
+          ? NexusPresetCover(preset: coverPresetFor(course))
+          : Image.asset(
+              career.asset,
+              fit: BoxFit.cover,
+              alignment: const Alignment(0, -0.35),
+              cacheWidth: 640,
+            );
+    } else if (url.isEmpty || url.startsWith('nexus:')) {
+      content = NexusPresetCover(preset: coverPresetFor(course));
+    } else {
+      content = Image.network(
+        url,
+        fit: BoxFit.cover,
+        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+        errorBuilder: (context, error, stack) =>
+            NexusPresetCover(preset: coverPresetFor(course)),
+      );
     }
-    return _gradients[sum % _gradients.length];
+    return SizedBox(height: height, width: double.infinity, child: content);
   }
+}
 
-  Widget _fallback() {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: _colors,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: const Center(
-        child: Icon(
-          Icons.school_rounded,
-          size: 64,
-          color: CoursesColors.green200,
-        ),
-      ),
-    );
-  }
+/// Dibujo de una portada predisenada: degradado, anillos y un icono grande
+/// recortado en la esquina, con un icono pequeno en placa de vidrio.
+class NexusPresetCover extends StatelessWidget {
+  const NexusPresetCover({super.key, required this.preset});
+
+  final NexusCoverPreset preset;
 
   @override
   Widget build(BuildContext context) {
-    final Widget content = course.coverUrl.trim().isEmpty
-        ? _fallback()
-        : Image.network(
-            course.coverUrl.trim(),
-            fit: BoxFit.cover,
-            webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-            errorBuilder: (context, error, stack) => _fallback(),
-          );
-    return SizedBox(
-      height: height,
-      width: double.infinity,
-      child: content,
-    );
+    return LayoutBuilder(builder: (context, box) {
+      final h = box.maxHeight.isFinite ? box.maxHeight : 160.0;
+      final small = h < 100;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: preset.colors,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned(right: -h * 0.3, top: -h * 0.3, child: _ring(h * 1.1)),
+            Positioned(right: h * 0.05, top: h * 0.05, child: _ring(h * 0.6)),
+            Positioned(
+              right: -h * 0.12,
+              bottom: -h * 0.18,
+              child: Icon(
+                preset.icon,
+                size: h * 0.95,
+                color: CoursesColors.onBrand.withValues(alpha: 0.12),
+              ),
+            ),
+            Center(
+              child: Container(
+                padding: EdgeInsets.all(small ? 8 : 14),
+                decoration: BoxDecoration(
+                  color: CoursesColors.onBrand.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(small ? 12 : 20),
+                  border: Border.all(
+                    color: CoursesColors.onBrand.withValues(alpha: 0.22),
+                  ),
+                ),
+                child: Icon(
+                  preset.icon,
+                  size: small ? 22 : 38,
+                  color: CoursesColors.onBrand,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    });
   }
+
+  Widget _ring(double size) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: CoursesColors.onBrand.withValues(alpha: 0.09),
+            width: 1.2,
+          ),
+        ),
+      );
 }
 
 /// Titulo de seccion consistente.
@@ -217,14 +394,34 @@ class CourseSectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 22, bottom: 10),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w800,
-          color: CoursesColors.ink,
-        ),
+      padding: const EdgeInsets.only(top: 24, bottom: 12),
+      child: Row(
+        children: [
+          Container(
+            width: 4,
+            height: 20,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(4),
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [CoursesColors.brand500, CoursesColors.brand800],
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: CoursesColors.ink,
+                letterSpacing: -0.2,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -249,8 +446,9 @@ class CoursePanel extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: CoursesColors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: CoursesColors.line),
+        boxShadow: CoursesColors.depth(0.12),
       ),
       child: child,
     );
@@ -260,6 +458,10 @@ class CoursePanel extends StatelessWidget {
 /// Icono y nombre de cada tipo de bloque de contenido.
 IconData contentKindIcon(ContentKind k) {
   switch (k) {
+    case ContentKind.rich:
+      return Icons.article_outlined;
+    case ContentKind.question:
+      return Icons.help_outline_rounded;
     case ContentKind.text:
       return Icons.text_fields;
     case ContentKind.image:
@@ -277,6 +479,10 @@ IconData contentKindIcon(ContentKind k) {
 
 String contentKindLabel(ContentKind k) {
   switch (k) {
+    case ContentKind.rich:
+      return 'Contenido enriquecido';
+    case ContentKind.question:
+      return 'Pregunta';
     case ContentKind.text:
       return 'Texto';
     case ContentKind.image:
@@ -312,12 +518,12 @@ class CourseErrorBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline, color: CoursesColors.gray700),
+          Icon(Icons.error_outline, color: CoursesColors.gray700),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(color: CoursesColors.gray700),
+              style: TextStyle(color: CoursesColors.gray700),
             ),
           ),
         ],
@@ -326,7 +532,7 @@ class CourseErrorBanner extends StatelessWidget {
   }
 }
 
-/// Boton principal con degradado verde y sombra suave.
+/// Boton principal con degradado guinda, sombra profunda y rebote al tocar.
 class CoursePrimaryButton extends StatelessWidget {
   const CoursePrimaryButton({
     super.key,
@@ -353,21 +559,22 @@ class CoursePrimaryButton extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [CoursesColors.green700, CoursesColors.green500],
+              colors: [CoursesColors.brand800, CoursesColors.brand600],
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
-                color: CoursesColors.green600.withValues(alpha: 0.28),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
+                color: CoursesColors.wine700.withValues(alpha: 0.32),
+                blurRadius: 16,
+                offset: const Offset(0, 8),
+                spreadRadius: -4,
               ),
             ],
           ),
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             onTap: onPressed,
             child: Padding(
               padding: EdgeInsets.symmetric(
@@ -379,7 +586,7 @@ class CoursePrimaryButton extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (icon != null) ...[
-                    Icon(icon, size: 18, color: CoursesColors.white),
+                    Icon(icon, size: 18, color: CoursesColors.onBrand),
                     const SizedBox(width: 8),
                   ],
                   Flexible(
@@ -388,7 +595,7 @@ class CoursePrimaryButton extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: CoursesColors.white,
+                        color: CoursesColors.onBrand,
                         fontWeight: FontWeight.w700,
                         fontSize: small ? 13 : 14,
                       ),
@@ -401,6 +608,9 @@ class CoursePrimaryButton extends StatelessWidget {
         ),
       ),
     );
-    return expand ? SizedBox(width: double.infinity, child: button) : button;
+    final pressable = NexusPressable(scale: 0.96, haptic: true, child: button);
+    return expand
+        ? SizedBox(width: double.infinity, child: pressable)
+        : pressable;
   }
 }

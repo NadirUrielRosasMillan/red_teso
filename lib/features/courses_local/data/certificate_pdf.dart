@@ -11,9 +11,9 @@ import '../models/local_course.dart';
 class CertificatePdf {
   CertificatePdf._();
 
-  static const PdfColor _green = PdfColor.fromInt(0xFF1B6B45);
-  static const PdfColor _greenDark = PdfColor.fromInt(0xFF0F3D2A);
-  static const PdfColor _greenSoft = PdfColor.fromInt(0xFFE3F4EA);
+  static const PdfColor _green = PdfColor.fromInt(0xFF7A1E3A);
+  static const PdfColor _greenDark = PdfColor.fromInt(0xFF3E0A1A);
+  static const PdfColor _greenSoft = PdfColor.fromInt(0xFFF6E7EC);
   static const PdfColor _gray = PdfColor.fromInt(0xFF616E7C);
 
   static Future<pw.Font> _font(
@@ -38,7 +38,7 @@ class CertificatePdf {
 
     final doc = pw.Document(
       title: 'Certificado ${d.folio}',
-      author: 'AGORA Aprende TESOEM',
+      author: 'NEXUS Aprende TESOEM',
     );
 
     doc.addPage(
@@ -70,7 +70,7 @@ class CertificatePdf {
                     pw.Column(
                       children: [
                         pw.Text(
-                          'AGORA APRENDE',
+                          'NEXUS APRENDE',
                           style: pw.TextStyle(
                             font: bold,
                             fontSize: 13,
@@ -152,7 +152,7 @@ class CertificatePdf {
                         ),
                         pw.SizedBox(height: 2),
                         pw.Text(
-                          'Verifica la autenticidad de este certificado con su folio en AGORA Aprende.',
+                          'Verifica la autenticidad de este certificado con su folio en NEXUS Aprende.',
                           style: const pw.TextStyle(fontSize: 9, color: _gray),
                         ),
                       ],

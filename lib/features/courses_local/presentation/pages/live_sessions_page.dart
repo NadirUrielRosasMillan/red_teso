@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../data/local_course_store.dart';
+import '../widgets/nexus_motion.dart';
 import '../../models/local_course.dart';
 import '../theme/courses_theme.dart';
 import '../widgets/content_viewer.dart';
@@ -17,7 +17,7 @@ class LiveSessionsPage extends StatelessWidget {
     return Theme(
       data: coursesTheme(),
       child: AnimatedBuilder(
-        animation: LocalCourseStore.instance,
+        animation: kNexusUi,
         builder: (context, _) {
           final sessions = course.sessions;
           return Scaffold(
@@ -30,7 +30,7 @@ class LiveSessionsPage extends StatelessWidget {
                   children: [
                     Text(
                       course.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         color: CoursesColors.ink,
@@ -41,7 +41,7 @@ class LiveSessionsPage extends StatelessWidget {
                       sessions.length == 1
                           ? '1 sesion programada'
                           : '${sessions.length} sesiones programadas',
-                      style: const TextStyle(color: CoursesColors.muted),
+                      style: TextStyle(color: CoursesColors.muted),
                     ),
                     const SizedBox(height: 16),
                     if (sessions.isEmpty)
@@ -81,13 +81,13 @@ class _SessionCard extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
-                decoration: const BoxDecoration(
-                  color: CoursesColors.green100,
+                decoration: BoxDecoration(
+                  color: CoursesColors.wine100,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   online ? Icons.videocam : Icons.place_outlined,
-                  color: CoursesColors.green700,
+                  color: CoursesColors.wine700,
                 ),
               ),
               const SizedBox(width: 12),
@@ -97,7 +97,7 @@ class _SessionCard extends StatelessWidget {
                   children: [
                     Text(
                       session.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: CoursesColors.ink,
@@ -127,15 +127,15 @@ class _SessionCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               session.description,
-              style: const TextStyle(color: CoursesColors.muted, height: 1.4),
+              style: TextStyle(color: CoursesColors.muted, height: 1.4),
             ),
           ],
           if (session.url.trim().isNotEmpty) ...[
             const SizedBox(height: 10),
             SelectableText(
               session.url,
-              style: const TextStyle(
-                color: CoursesColors.green700,
+              style: TextStyle(
+                color: CoursesColors.wine700,
                 fontSize: 13,
               ),
             ),
@@ -158,8 +158,8 @@ class _SessionCard extends StatelessWidget {
               label: const Text('Unirme a la sesion'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(48, 44),
-                foregroundColor: CoursesColors.green800,
-                side: const BorderSide(color: CoursesColors.green300),
+                foregroundColor: CoursesColors.wine800,
+                side: BorderSide(color: CoursesColors.wine300),
               ),
             ),
           ],
@@ -176,7 +176,7 @@ class _SessionCard extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           text,
-          style: const TextStyle(color: CoursesColors.gray700, fontSize: 13),
+          style: TextStyle(color: CoursesColors.gray700, fontSize: 13),
         ),
       ],
     );
@@ -188,7 +188,7 @@ class _EmptySessions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.all(40),
       child: Column(
         children: [

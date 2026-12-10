@@ -2,10 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:red_teso/features/auth/presentation/providers/auth_provider.dart';
-import 'package:red_teso/features/courses/presentation/pages/course_catalog_page.dart';
 import 'package:red_teso/features/student/presentation/pages/student_dashboard_page.dart';
 import 'package:red_teso/features/courses_local/presentation/local_courses_pages.dart';
 import 'package:red_teso/features/company/presentation/pages/company_dashboard_page.dart';
+import 'package:red_teso/features/agora_impulsa/presentation/pages/agora_impulsa_page.dart';
+
+const _nexusGreen = Color(0xFF0B5D3B);
+const _nexusGreenSecondary = Color(0xFF1E8449);
+const _nexusGreenLight = Color(0xFFA8D5A2);
+const _nexusTextMuted = Color(0xFF66756B);
 
 class EcosystemSelectorPage extends StatefulWidget {
   const EcosystemSelectorPage({super.key});
@@ -13,6 +18,7 @@ class EcosystemSelectorPage extends StatefulWidget {
   @override
   State<EcosystemSelectorPage> createState() => _EcosystemSelectorPageState();
 }
+
 class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
   late final PageController _controller;
   int _selectedIndex = 0;
@@ -20,39 +26,39 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
   final List<_Experience> _experiences = const [
     _Experience(
       id: 'talento',
-      title: 'ÁGORA Talento',
+      title: 'NEXUS Talento',
       eyebrow: 'BOLSA DE TRABAJO',
       subtitle: 'Conecta con tu próxima oportunidad.',
       description:
           'Encuentra vacantes, presenta tu perfil y conecta con empresas.',
       icon: Icons.work_rounded,
       image: 'assets/images/experiences/talento.png',
-      colors: [Color(0xFF12366A), Color(0xFF2467B5)],
+      colors: [_nexusGreen, _nexusGreenSecondary],
       available: true,
     ),
     _Experience(
       id: 'aprende',
-      title: 'ÁGORA Aprende',
+      title: 'NEXUS Aprende',
       eyebrow: 'CURSOS Y HABILIDADES',
       subtitle: 'Aprende. Crece. Evoluciona.',
       description:
           'Explora cursos prácticos y desarrolla habilidades para tu futuro.',
       icon: Icons.school_rounded,
       image: 'assets/images/experiences/aprende.png',
-      colors: [Color(0xFF147A9D), Color(0xFF61BFEA)],
+      colors: [_nexusGreenSecondary, _nexusGreenLight],
       available: true,
     ),
     _Experience(
       id: 'impulsa',
-      title: 'ÁGORA Impulsa',
+      title: 'NEXUS Impulsa',
       eyebrow: 'CÓDIGO COLABORATIVO',
       subtitle: 'Comparte código. Impulsa ideas.',
       description:
           'Dona o adopta código para ayudar a crecer proyectos de la comunidad.',
       icon: Icons.rocket_launch_rounded,
       image: 'assets/images/experiences/impulsa.png',
-      colors: [Color(0xFF157C83), Color(0xFF5EBF9C)],
-      available: false,
+      colors: [_nexusGreen, _nexusGreenLight],
+      available: true,
     ),
   ];
 
@@ -70,8 +76,11 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
 
   void _openExperience(_Experience experience, UserType userType) {
     if (!experience.available) return;
-
-    debugPrint('ÁGORA APRENDE -> rol recibido: ${userType.name}');
+    if (experience.id == 'talento' &&
+        userType != UserType.alumno &&
+        userType != UserType.empresa) {
+      return;
+    }
 
     final Widget destination;
     if (experience.id == 'talento') {
@@ -79,14 +88,11 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
           ? const CompanyDashboardPage()
           : const StudentDashboardPage();
     } else if (experience.id == 'aprende') {
-  if (userType == UserType.profesor) {
-    destination = const TeacherCoursesPage();
-  } else if (userType == UserType.alumno) {
-    destination = const StudentCoursesPage();
-  } else {
-    destination = const CourseCatalogPage();
-  }
-} else {
+      // Cada rol ve su propia vista dentro de AGORA Aprende (incluida la empresa).
+      destination = const LearningHubPage();
+    } else if (experience.id == 'impulsa') {
+      destination = const AgoraImpulsaPage();
+    } else {
       return;
     }
 
@@ -99,7 +105,10 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
     if (userType == UserType.empresa) {
       return _experiences.where((item) => item.id != 'impulsa').toList();
     }
-    if (userType == UserType.alumno || userType == UserType.profesor) {
+    if (userType == UserType.profesor) {
+      return _experiences.where((item) => item.id != 'talento').toList();
+    }
+    if (userType == UserType.alumno) {
       return _experiences;
     }
     return [];
@@ -113,11 +122,11 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
 
     if (experiences.isEmpty) {
       return const Scaffold(
-        backgroundColor: Color(0xFF071A36),
+        backgroundColor: Colors.white,
         body: Center(
           child: Text(
             'No tienes experiencias disponibles.',
-            style: TextStyle(color: Colors.white),
+            style: TextStyle(color: Colors.black),
           ),
         ),
       );
@@ -133,20 +142,9 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
     final isWide = MediaQuery.sizeOf(context).width >= 940;
 
     return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF092B57),
-              Color(0xFF174E87),
-              Color(0xFFB9D7F3),
-              Color(0xFFFFFFFF),
-            ],
-            stops: [0, .28, .68, 1],
-          ),
-        ),
+      backgroundColor: Colors.white,
+      body: ColoredBox(
+        color: Colors.white,
         child: Stack(
           children: [
             SafeArea(
@@ -182,23 +180,23 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
                               ? Icons.play_arrow_rounded
                               : Icons.lock_outline_rounded,
                           size: 24,
+                          color: Colors.black,
                         ),
                         label: Text(
                           selected.available
                               ? 'ENTRAR A ${selected.title.toUpperCase()}'
-                              : 'ÁGORA IMPULSA · PRÓXIMAMENTE',
+                              : 'NEXUS IMPULSA · PRÓXIMAMENTE',
                           style: const TextStyle(
+                            color: Colors.black,
                             fontWeight: FontWeight.w900,
                             letterSpacing: .8,
                           ),
                         ),
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF6AD7FF),
-                          disabledBackgroundColor:
-                              Colors.white.withValues(alpha: .16),
-                          foregroundColor: const Color(0xFF071A36),
-                          disabledForegroundColor:
-                              Colors.white.withValues(alpha: .65),
+                          backgroundColor: _nexusGreenLight,
+                          disabledBackgroundColor: const Color(0xFFE0E5E2),
+                          foregroundColor: Colors.black,
+                          disabledForegroundColor: _nexusTextMuted,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(15),
                           ),
@@ -221,13 +219,13 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
       child: Row(
         children: [
           Image.asset(
-            'assets/images/branding/agora_icono_app.png',
+            'assets/images/branding/nexus_icon_1024.png',
             width: 58,
             height: 58,
             fit: BoxFit.contain,
             errorBuilder: (_, __, ___) => const Icon(
               Icons.hub_rounded,
-              color: Color(0xFF6AD7FF),
+              color: _nexusGreenSecondary,
               size: 46,
             ),
           ),
@@ -237,9 +235,9 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ÁGORA',
+                  'NEXUS',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: _nexusGreen,
                     fontSize: 23,
                     height: 1,
                     fontWeight: FontWeight.w900,
@@ -250,7 +248,7 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
                 Text(
                   'ECOSISTEMA UNIVERSITARIO',
                   style: TextStyle(
-                    color: Color(0xFFB7D8FF),
+                    color: _nexusGreenSecondary,
                     fontSize: 9,
                     letterSpacing: 1.2,
                     fontWeight: FontWeight.w700,
@@ -263,8 +261,8 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
             tooltip: 'Cerrar sesión',
             onPressed: () => context.read<AuthProvider>().logout(),
             style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: .12),
-              foregroundColor: Colors.white,
+              backgroundColor: _nexusGreen.withValues(alpha: .08),
+              foregroundColor: _nexusGreen,
             ),
             icon: const Icon(Icons.logout_rounded),
           ),
@@ -281,7 +279,7 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
           Text(
             '¡Bienvenido, $greeting!',
             style: const TextStyle(
-              color: Color(0xFFB7D8FF),
+              color: _nexusGreenSecondary,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -291,7 +289,7 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
             'ELIGE TU SIGUIENTE PASO',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white,
+              color: _nexusGreen,
               fontSize: 27,
               fontWeight: FontWeight.w900,
               letterSpacing: .8,
@@ -302,7 +300,7 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
             'Tres experiencias. Un solo ecosistema.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: .72),
+              color: _nexusTextMuted,
               fontSize: 13,
             ),
           ),
@@ -410,8 +408,8 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
           height: 7,
           decoration: BoxDecoration(
             color: index == selectedIndex
-                ? const Color(0xFF6AD7FF)
-                : Colors.white.withValues(alpha: .38),
+                ? _nexusGreenSecondary
+                : _nexusGreenLight,
             borderRadius: BorderRadius.circular(8),
           ),
         ),
@@ -471,16 +469,15 @@ class _ExperienceCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(selected ? 27 : 23),
         border: Border.all(
-          color: selected
-              ? const Color(0xFF8DE4FF)
-              : Colors.white.withValues(alpha: .46),
+          color:
+              selected ? _nexusGreenLight : _nexusGreen.withValues(alpha: .24),
           width: selected ? 3 : 1.2,
         ),
         boxShadow: [
           BoxShadow(
             color: selected
-                ? const Color(0xFF3FC8FF).withValues(alpha: .32)
-                : Colors.black.withValues(alpha: .30),
+                ? _nexusGreenSecondary.withValues(alpha: .22)
+                : _nexusGreen.withValues(alpha: .14),
             blurRadius: selected ? 32 : 18,
             offset: const Offset(0, 15),
           ),
@@ -516,8 +513,8 @@ class _ExperienceCard extends StatelessWidget {
                       colors: [
                         Colors.black.withValues(alpha: .02),
                         Colors.black.withValues(alpha: .08),
-                        const Color(0xFF06162D).withValues(alpha: .58),
-                        const Color(0xFF06162D).withValues(alpha: .97),
+                        _nexusGreen.withValues(alpha: .58),
+                        _nexusGreen.withValues(alpha: .96),
                       ],
                       stops: const [0, .38, .68, 1],
                     ),
@@ -631,7 +628,7 @@ class _ExperienceCard extends StatelessWidget {
                               experience.available
                                   ? Icons.touch_app_rounded
                                   : Icons.schedule_rounded,
-                              color: const Color(0xFF8DE4FF),
+                              color: _nexusGreenLight,
                               size: 16,
                             ),
                             const SizedBox(width: 6),
@@ -640,7 +637,7 @@ class _ExperienceCard extends StatelessWidget {
                                   ? 'SELECCIONAR EXPERIENCIA'
                                   : 'PRÓXIMAMENTE',
                               style: const TextStyle(
-                                color: Color(0xFF8DE4FF),
+                                color: _nexusGreenLight,
                                 fontSize: 9,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: .7,
