@@ -62,7 +62,7 @@ class _CertificatePanelState extends State<CertificatePanel> {
   @override
   Widget build(BuildContext context) {
     if (!_course.certificate) {
-      return const CoursePanel(
+      return CoursePanel(
         child: Row(
           children: [
             Icon(Icons.workspace_premium_outlined,
@@ -87,15 +87,16 @@ class _CertificatePanelState extends State<CertificatePanel> {
     final evals = _course.requiredEvaluations;
     final needsEvals =
         _course.certificateRequiresEvaluations && evals.isNotEmpty;
+    final reqTasks = _course.assignments.where((a) => a.required).length;
     final met = state == CertificateState.eligible ||
         state == CertificateState.issued;
     final data = store.certificateDataFor(_course);
 
     final children = <Widget>[
-      const Row(
+      Row(
         children: [
           Icon(Icons.workspace_premium_rounded,
-              color: CoursesColors.green700),
+              color: CoursesColors.wine700),
           SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -115,7 +116,7 @@ class _CertificatePanelState extends State<CertificatePanel> {
       else
         const CertificateBadge(),
       const SizedBox(height: 12),
-      const Text(
+      Text(
         'Para obtener el certificado necesitas:',
         style: TextStyle(
           fontWeight: FontWeight.w700,
@@ -136,12 +137,19 @@ class _CertificatePanelState extends State<CertificatePanel> {
               ? 'Aprobar la evaluacion requerida'
               : 'Aprobar las ${evals.length} evaluaciones requeridas',
         ),
+      if (reqTasks > 0)
+        _requirement(
+          met,
+          reqTasks == 1
+              ? 'Entregar la tarea requerida y obtener 60% o mas'
+              : 'Entregar las $reqTasks tareas requeridas y obtener 60% o mas',
+        ),
     ];
 
     if (enrolled && state == CertificateState.locked) {
       children.addAll([
         const SizedBox(height: 10),
-        const Text(
+        Text(
           'Aun no cumples todos los requisitos.',
           style: TextStyle(color: CoursesColors.muted),
         ),
@@ -150,7 +158,7 @@ class _CertificatePanelState extends State<CertificatePanel> {
     if (enrolled && needsEvals && !met) {
       children.addAll([
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Resuelve las evaluaciones desde la pestana Evaluaciones del aula virtual.',
           style: TextStyle(color: CoursesColors.muted, fontSize: 12),
         ),
@@ -159,10 +167,10 @@ class _CertificatePanelState extends State<CertificatePanel> {
     if (enrolled && state == CertificateState.eligible) {
       children.addAll([
         const SizedBox(height: 10),
-        const Text(
+        Text(
           'Cumples los requisitos para obtener tu certificado.',
           style: TextStyle(
-            color: CoursesColors.green800,
+            color: CoursesColors.wine800,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -180,17 +188,17 @@ class _CertificatePanelState extends State<CertificatePanel> {
     if (enrolled && state == CertificateState.issued && data != null) {
       children.addAll([
         const SizedBox(height: 10),
-        const Text(
+        Text(
           'Tu certificado ya fue obtenido.',
           style: TextStyle(
-            color: CoursesColors.green800,
+            color: CoursesColors.wine800,
             fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 4),
         SelectableText(
           'Folio: ${data.folio}',
-          style: const TextStyle(color: CoursesColors.gray700),
+          style: TextStyle(color: CoursesColors.gray700),
         ),
         const SizedBox(height: 10),
         SizedBox(
@@ -221,13 +229,13 @@ class _CertificatePanelState extends State<CertificatePanel> {
           Icon(
             done ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
             size: 20,
-            color: done ? CoursesColors.green600 : CoursesColors.gray400,
+            color: done ? CoursesColors.wine600 : CoursesColors.gray400,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(color: CoursesColors.gray700),
+              style: TextStyle(color: CoursesColors.gray700),
             ),
           ),
         ],

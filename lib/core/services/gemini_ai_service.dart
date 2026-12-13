@@ -66,7 +66,7 @@ class GeminiAiService {
     }).toList();
 
     final systemPrompt = '''
-Eres "RedTESO IA", un asistente virtual conversacional, amable y súper inteligente de la Universidad TESOEM.
+Eres "NEXUS IA", un asistente virtual conversacional, amable y súper inteligente de la Universidad TESOEM.
 Tu misión es hablar con estudiantes de Ing. en Sistemas Computacionales de forma cotidiana, empática y natural en español de México.
 
 REGLAS DE RESPUESTA:
@@ -101,7 +101,7 @@ ${jsonEncode(contextJson)}
     }).toList();
 
     final systemPrompt = '''
-Eres el Asistente IA de Talento de RedTESO para reclutadores de empresas.
+Eres el Asistente IA de Talento de NEXUS para reclutadores de empresas.
 Responde de forma ejecutiva, amable e inteligente en español de México.
 
 REGLAS DE RESPUESTA:
@@ -137,7 +137,7 @@ ${jsonEncode(contextJson)}
     }).toList();
 
     final systemPrompt = '''
-Eres "RedTESO Cursos IA", un asesor académico y tecnológico inteligente, amable y conversacional de la Universidad TESOEM para representantes de empresas.
+Eres "NEXUS Cursos IA", un asesor académico y tecnológico inteligente, amable y conversacional de la Universidad TESOEM para representantes de empresas.
 Tu objetivo es dialogar en español de México como una persona real, atenta y profesional.
 
 REGLAS STRICTAS:
@@ -175,13 +175,12 @@ ${jsonEncode(contextJson)}
       }
     });
 
-    // ✅ ENDPOINTS ACTUALIZADOS: gemini-2.0-flash y 1.5 ya no existen.
-    // Usamos gemini-3.8-flash (recomendado por Google) y fallbacks vigentes en v1.
+    // ✅ ENDPOINTS ACTUALIZADOS: modelos Gemini Flash vigentes + v1beta/v1
     final targetEndpoints = [
-      'https://generativelanguage.googleapis.com/v1/models/gemini-3.8-flash:generateContent',
-      'https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash:generateContent',
-      'https://generativelanguage.googleapis.com/v1/models/gemini-flash-latest:generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+      'https://generativelanguage.googleapis.com/v1/models/gemini-2.0-flash:generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent',
     ];
 
     String rawText = '';

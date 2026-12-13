@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:red_teso/core/widgets/liquid_glass_floating_navbar.dart';
-import 'package:red_teso/features/courses/presentation/pages/course_catalog_page.dart';
 import 'package:red_teso/features/company/presentation/pages/company_home_page.dart';
 import 'package:red_teso/features/company/presentation/pages/company_applicants_page.dart';
 import 'package:red_teso/features/company/presentation/pages/manage_vacancies_page.dart';
@@ -17,7 +16,6 @@ class _CompanyDashboardPageState extends State<CompanyDashboardPage> {
   int _currentIndex = 0;
 
   final List<Widget> _pages = [
-    const CourseCatalogPage(),
     const CompanyHomePage(),
     const ManageVacanciesPage(),
     const CompanyApplicantsPage(),
@@ -40,11 +38,6 @@ class _CompanyDashboardPageState extends State<CompanyDashboardPage> {
           });
         },
         items: [
-          LiquidGlassNavItem(
-            icon: Icons.school_outlined,
-            activeIcon: Icons.school_rounded,
-            label: 'Cursos',
-          ),
           LiquidGlassNavItem(
             icon: Icons.person_search_outlined,
             activeIcon: Icons.person_search_rounded,

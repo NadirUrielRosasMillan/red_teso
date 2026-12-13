@@ -77,11 +77,83 @@ match /learning_certificates/{folio} {
 }
 ```
 
-No se necesitan indices compuestos: todas las consultas usan un solo filtro de igualdad.
+## Entregas de tareas (fase 4)
+
+Dentro de `match /databases/{database}/documents { ... }`. El id del documento es
+`{courseId}_{assignmentId}_{uid}`.
+
+```
+match /learning_submissions/{subId} {
+  allow read: if isSignedIn() && (
+    resource.data.userId == request.auth.uid ||
+    resource.data.ownerId == request.auth.uid ||
+    isAdminUser());
+  allow create: if isSignedIn() && userType() == 'alumno' &&
+    request.resource.data.userId == request.auth.uid &&
+    subId.matches('.*_' + request.auth.uid + '$');
+  allow update: if isSignedIn() && (
+    (resource.data.userId == request.auth.uid &&
+      resource.data.status != 'graded') ||
+    resource.data.ownerId == request.auth.uid ||
+    isAdminUser());
+  allow delete: if isAdminUser();
+}
+```
+
+## Correo del certificado (fase 5)
+
+Al emitirse un certificado, la app crea un documento en la coleccion `mail` con el
+correo del alumno y el PDF adjunto. Lo envia la extension de Firebase
+**Trigger Email from Firestore** (plan Blaze). Pasos:
+
+1. Firebase Console > Extensions > instalar "Trigger Email from Firestore".
+2. Coleccion de correos: `mail`. Configura tu SMTP (por ejemplo Gmail con
+   contrasena de aplicacion, o SendGrid).
+3. Agrega esta regla dentro de `match /databases/{database}/documents { ... }`.
+   Solo permite que el alumno cree correos dirigidos a su propio correo y
+   nadie puede leerlos desde la app:
+
+```
+match /mail/{mailId} {
+  allow create: if isSignedIn() &&
+    request.resource.data.userId == request.auth.uid &&
+    request.resource.data.to == [request.auth.token.email];
+  allow read, update, delete: if false;
+}
+```
+
+Sin la extension el documento solo queda guardado y no pasa nada mas: el
+certificado se emite igual.
+
+El panel de seguimiento del profesor usa la regla de `learning_enrollments` que ya
+existe (el profesor dueno del curso y el admin pueden leer las inscripciones).
+
+## Solicitudes de cotizacion de empresas (fase 7)
+
+La pestana "Mis solicitudes" de la empresa lee `course_requests` filtrando por
+`companyId`. Si esa coleccion ya tiene reglas propias, confirma que permitan esto:
+
+```
+match /course_requests/{reqId} {
+  allow create: if isSignedIn() && request.resource.data.companyId == request.auth.uid;
+  allow read: if isSignedIn() && (resource.data.companyId == request.auth.uid || isAdminUser());
+  allow update: if isAdminUser();
+}
+```
 
 ## Storage
 
+Las entregas de los alumnos se guardan en `learning/{courseId}/entregas/{uid}/archivo`.
+Los alumnos solo pueden escribir en su propia carpeta; el resto de `learning/` es
+solo para profesor y admin.
+
 ```
+match /learning/{courseId}/entregas/{uid}/{fileName} {
+  allow read: if request.auth != null;
+  allow write: if request.auth != null && request.auth.uid == uid &&
+    request.resource.size < 25 * 1024 * 1024;
+}
+
 match /learning/{courseId}/{fileName} {
   allow read: if request.auth != null;
   allow write: if request.auth != null &&
@@ -89,6 +161,9 @@ match /learning/{courseId}/{fileName} {
     request.resource.size < 200 * 1024 * 1024;
 }
 ```
+
+Nota: `{courseId}` no puede contener `/`, asi que las rutas de entregas llevan un
+nivel mas y por eso necesitan su propia regla (arriba).
 
 ## Limites que conviene conocer
 

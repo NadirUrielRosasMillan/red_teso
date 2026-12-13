@@ -24,7 +24,7 @@ dependencies:
   provider: ^6.1.1
   google_fonts: ^6.1.0
   intl: ^0.19.0
-  file_picker: ^13.1.0
+  file_picker: ^13.4.0
   # AGORA Aprende: certificados en PDF
   pdf: ^3.11.0
   printing: ^5.14.0
@@ -48,10 +48,10 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/branding/agora_app_icon_1024.png"
+  image_path: "assets/images/branding/nexus_icon_1024.png"
   remove_alpha_ios: true
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/images/branding/agora_app_icon_1024.png"
+  adaptive_icon_foreground: "assets/images/branding/nexus_icon_1024.png"
 
 flutter:
 

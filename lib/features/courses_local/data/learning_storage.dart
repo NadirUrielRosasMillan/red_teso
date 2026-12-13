@@ -100,6 +100,18 @@ class LearningStorage {
       final url = await ref.getDownloadURL();
       return UploadedFile(url: url, name: picked.name);
     } on FirebaseException catch (e) {
+      if (e.code == 'unauthorized' || e.code == 'permission-denied') {
+        throw 'No se pudo subir el archivo: las reglas de Firebase Storage '
+            'no permiten escribir en learning/. Mientras tanto puedes elegir '
+            'una portada prediseñada o pegar un enlace.';
+      }
+      if (e.code == 'unknown' || e.code == 'bucket-not-found' ||
+          e.code == 'project-not-found') {
+        throw 'No se pudo subir el archivo (${e.code}): Firebase Storage no '
+            'esta activo en el proyecto (requiere el plan Blaze) o falta la '
+            'configuracion CORS para web. Mientras tanto usa una portada '
+            'prediseñada o pega un enlace.';
+      }
       throw 'No se pudo subir el archivo (${e.code}). Revisa las reglas de Storage.';
     } catch (e) {
       throw 'No se pudo subir el archivo: $e';
