@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -547,6 +548,12 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
 
   // ------------------------------------------------------------- toolbar
 
+  /// Ancho de cada boton de la barra; se reduce cuando la ventana es angosta.
+  double _tbW = 36;
+
+  /// Barra compacta: menus mas angostos y sin atajos repetidos.
+  bool _compact = false;
+
   Widget _tb(
     IconData icon,
     String tip,
@@ -561,7 +568,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
           borderRadius: BorderRadius.circular(8),
           onTap: onTap,
           child: Container(
-            width: 36,
+            width: _tbW,
             height: 36,
             decoration: BoxDecoration(
               color: active ? CoursesColors.wine100 : null,
@@ -617,8 +624,8 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
 
   Widget _group(String label, List<Widget> children) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(6, 4, 6, 2),
-      margin: const EdgeInsets.only(right: 6),
+      padding: EdgeInsets.fromLTRB(_compact ? 3 : 6, 4, _compact ? 3 : 6, 2),
+      margin: EdgeInsets.only(right: _compact ? 3 : 6),
       decoration: BoxDecoration(
         border: Border(right: BorderSide(color: CoursesColors.line)),
       ),
@@ -726,7 +733,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
             ),
           ),
       ],
-      child: _chip(Icons.title, label, width: 156, enabled: isP),
+      child: _chip(Icons.title, label, width: _compact ? 118 : 156, enabled: isP),
     );
   }
 
@@ -748,7 +755,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
       child: _chip(
         Icons.font_download_outlined,
         RichStyle.familyLabels[fam] ?? 'Predeterminada',
-        width: 150,
+        width: _compact ? 118 : 150,
       ),
     );
   }
@@ -824,7 +831,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 1),
         child: SizedBox(
-          width: 36,
+          width: _tbW,
           height: 36,
           child: Icon(
             Icons.format_line_spacing,
@@ -927,7 +934,33 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
     );
   }
 
+  /// Barra de herramientas tipo Word. Siempre ocupa una sola fila: se
+  /// compacta segun el ancho disponible y, si aun asi no cabe, se desplaza
+  /// de lado (con la rueda del raton, arrastrando o con las flechas).
   Widget _toolbar(bool wide) {
+    return ExcludeFocus(
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: CoursesColors.gray100,
+          border: Border(bottom: BorderSide(color: CoursesColors.line)),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // Ancho que ocupa la barra completa con cada tamano.
+            _compact = box.maxWidth < 1600;
+            _tbW = box.maxWidth < 1600 ? 33 : 36;
+            return _ScrollStrip(
+              child: Row(children: _toolbarGroups(wide)),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _toolbarGroups(bool wide) {
     final e = _el;
     final isP = e != null && e.type == 'p';
     final text = _hasText;
@@ -1016,11 +1049,14 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
       ]),
       _group('Insertar', [
         _insertMenu(),
-        _tb(Icons.table_chart_outlined, 'Insertar tabla', _insertTable),
-        _tb(Icons.vertical_split_outlined, 'Imagen con texto',
-            () => _insertImage('left')),
-        _tb(Icons.slideshow_outlined, 'Portada tipo diapositiva',
-            () => _insert(_template('portada'))),
+        // En la barra compacta estos atajos viven solo en el menu Insertar.
+        if (!_compact) ...[
+          _tb(Icons.table_chart_outlined, 'Insertar tabla', _insertTable),
+          _tb(Icons.vertical_split_outlined, 'Imagen con texto',
+              () => _insertImage('left')),
+          _tb(Icons.slideshow_outlined, 'Portada tipo diapositiva',
+              () => _insert(_template('portada'))),
+        ],
       ]),
       _group('Pagina', [
         _tb(Icons.palette_outlined, 'Color de fondo de la pagina', () async {
@@ -1031,23 +1067,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
         }),
       ]),
     ];
-
-    return ExcludeFocus(
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: CoursesColors.gray100,
-          border: Border(bottom: BorderSide(color: CoursesColors.line)),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
-        child: wide
-            ? Wrap(runSpacing: 2, children: groups)
-            : SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(children: groups),
-              ),
-      ),
-    );
+    return groups;
   }
 
   /// Barra que cambia segun el elemento elegido (tabla, imagen, portada...).
@@ -1136,24 +1156,36 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
           border: Border(bottom: BorderSide(color: CoursesColors.wine200)),
         ),
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              Icon(icon, size: 18, color: CoursesColors.wine700),
-              const SizedBox(width: 6),
-              Text(
-                title,
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: CoursesColors.wine800,
-                ),
+        child: Builder(builder: (context) {
+          final head = <Widget>[
+            Icon(icon, size: 18, color: CoursesColors.wine700),
+            const SizedBox(width: 6),
+            Text(
+              title,
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: CoursesColors.wine800,
               ),
-              const SizedBox(width: 10),
-              ...items,
-            ],
-          ),
-        ),
+            ),
+            const SizedBox(width: 10),
+          ];
+          // En pantallas anchas las herramientas bajan a otra fila en vez
+          // de cortarse; en celular se desplazan de lado.
+          if (MediaQuery.sizeOf(context).width >= 700) {
+            return Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              runSpacing: 6,
+              children: [
+                Row(mainAxisSize: MainAxisSize.min, children: head),
+                ...items,
+              ],
+            );
+          }
+          return _ScrollStrip(
+            fade: CoursesColors.wine50,
+            child: Row(children: [...head, ...items]),
+          );
+        }),
       ),
     );
   }
@@ -1585,7 +1617,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
   Widget _page(Widget child) {
     return Container(
       decoration: BoxDecoration(
-        color: _doc.bg != null ? Color(_doc.bg!) : CoursesColors.white,
+        color: _doc.bg != null ? CoursesColors.surfaceFor(_doc.bg!) : CoursesColors.white,
         borderRadius: BorderRadius.circular(6),
         boxShadow: [
           BoxShadow(
@@ -1836,7 +1868,7 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
       w = Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Color(e.bg!),
+          color: CoursesColors.surfaceFor(e.bg!),
           borderRadius: BorderRadius.circular(12),
         ),
         child: w,
@@ -2259,6 +2291,156 @@ class _RichDocEditorPageState extends State<RichDocEditorPage> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Fila que se desplaza de lado cuando no cabe: acepta la rueda del raton,
+/// arrastrar con el raton o el dedo, y muestra flechas en los extremos.
+class _ScrollStrip extends StatefulWidget {
+  const _ScrollStrip({required this.child, this.fade});
+
+  final Widget child;
+
+  /// Color del fondo de la barra, para difuminar las orillas.
+  final Color? fade;
+
+  @override
+  State<_ScrollStrip> createState() => _ScrollStripState();
+}
+
+class _ScrollStripState extends State<_ScrollStrip> {
+  final _ctrl = ScrollController();
+  bool _left = false;
+  bool _right = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl.addListener(_update);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+  }
+
+  @override
+  void didUpdateWidget(covariant _ScrollStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+  }
+
+  void _update() {
+    if (!mounted || !_ctrl.hasClients) return;
+    final p = _ctrl.position;
+    final l = p.pixels > 1;
+    final r = p.pixels < p.maxScrollExtent - 1;
+    if (l != _left || r != _right) {
+      setState(() {
+        _left = l;
+        _right = r;
+      });
+    }
+  }
+
+  void _jump(double dir) {
+    if (!_ctrl.hasClients) return;
+    final p = _ctrl.position;
+    _ctrl.animateTo(
+      (p.pixels + dir * p.viewportDimension * 0.7)
+          .clamp(0.0, p.maxScrollExtent),
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Widget _arrow(bool left) {
+    final bg = widget.fade ?? CoursesColors.gray100;
+    return Positioned(
+      left: left ? 0 : null,
+      right: left ? null : 0,
+      top: 0,
+      bottom: 0,
+      child: Container(
+        width: 44,
+        alignment: left ? Alignment.centerLeft : Alignment.centerRight,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: left ? Alignment.centerLeft : Alignment.centerRight,
+            end: left ? Alignment.centerRight : Alignment.centerLeft,
+            colors: [bg, bg, bg.withValues(alpha: 0)],
+            stops: const [0, 0.55, 1],
+          ),
+        ),
+        child: Material(
+          color: CoursesColors.white,
+          shape: CircleBorder(side: BorderSide(color: CoursesColors.line)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _jump(left ? -1 : 1),
+            child: Tooltip(
+              message: left ? 'Ver herramientas anteriores' : 'Ver mas herramientas',
+              child: SizedBox(
+                width: 26,
+                height: 26,
+                child: Icon(
+                  left ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                  size: 18,
+                  color: CoursesColors.gray700,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (_) {
+        _update();
+        return false;
+      },
+      child: Stack(
+        children: [
+          Listener(
+            // La rueda vertical del raton tambien mueve la barra de lado.
+            onPointerSignal: (event) {
+              if (event is PointerScrollEvent &&
+                  _ctrl.hasClients &&
+                  event.scrollDelta.dx == 0 &&
+                  event.scrollDelta.dy != 0) {
+                final p = _ctrl.position;
+                _ctrl.jumpTo((p.pixels + event.scrollDelta.dy)
+                    .clamp(0.0, p.maxScrollExtent));
+              }
+            },
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(
+                scrollbars: false,
+                dragDevices: {
+                  PointerDeviceKind.touch,
+                  PointerDeviceKind.mouse,
+                  PointerDeviceKind.trackpad,
+                  PointerDeviceKind.stylus,
+                },
+              ),
+              child: SingleChildScrollView(
+                controller: _ctrl,
+                scrollDirection: Axis.horizontal,
+                child: widget.child,
+              ),
+            ),
+          ),
+          if (_left) _arrow(true),
+          if (_right) _arrow(false),
+        ],
       ),
     );
   }

@@ -9,8 +9,8 @@ import 'nexus_motion.dart';
 /// Bienvenida cinematografica de ConectaTEC Aprende.
 ///
 /// Se muestra encima de [child] una sola vez por sesion de la app:
-/// 1. La "N" se traza con luz y una orbita la rodea.
-/// 2. El nombre entra letra por letra y "APRENDE" se abre en espaciado.
+/// 1. Aparece el logo de ConectaTEC y un anillo guinda lo rodea.
+/// 2. "ConectaTEC" entra letra por letra y "APRENDE" se abre en espaciado.
 /// 3. Un circulo se expande desde el centro y revela la pantalla real,
 ///    que ya estaba cargando debajo (no se pierde tiempo de carga).
 /// Tocar la pantalla la salta. Con "reducir movimiento" no se muestra.
@@ -125,8 +125,16 @@ class _NexusIntroSplashState extends State<NexusIntroSplash>
     final markSize = math.min(size.shortestSide * 0.34, 168.0);
     final maxR = math.sqrt(size.width * size.width + size.height * size.height);
 
-    final content = NexusAurora(
-      intensity: 1.2,
+    final body = DecoratedBox(
+      // Estilo ConectaTEC: fondo blanco limpio con un brillo guinda suave.
+      decoration: const BoxDecoration(
+        gradient: RadialGradient(
+          center: Alignment(0, -0.25),
+          radius: 1.1,
+          colors: [Color(0xFFFFFFFF), Color(0xFFFBF5F7), Color(0xFFF3E6EA)],
+          stops: [0, 0.55, 1],
+        ),
+      ),
       child: Center(
         child: Transform.scale(
           scale: 1 + 0.12 * reveal,
@@ -139,31 +147,73 @@ class _NexusIntroSplashState extends State<NexusIntroSplash>
                   width: markSize,
                   height: markSize,
                   child: CustomPaint(
-                    painter: _MarkPainter(draw: draw, orbit: orbit),
+                    painter: _RingPainter(draw: draw, orbit: orbit),
+                    child: Center(
+                      child: Opacity(
+                        opacity: _seg(0.08, 0.36),
+                        child: Transform.scale(
+                          scale: 0.7 +
+                              0.3 * _seg(0.08, 0.42, Curves.easeOutBack),
+                          child: Container(
+                            width: markSize * 0.66,
+                            height: markSize * 0.66,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius:
+                                  BorderRadius.circular(markSize * 0.18),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF0C244A)
+                                      .withValues(alpha: 0.12),
+                                  blurRadius: 24,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
+                            padding: EdgeInsets.all(markSize * 0.02),
+                            child: Image.asset(
+                              'assets/images/branding/logo_ct.jpeg',
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => Icon(
+                                Icons.school_rounded,
+                                size: markSize * 0.36,
+                                color: CoursesColors.brand700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-                SizedBox(height: markSize * 0.18),
-                _StaggerWord(
-                  text: 'Nexus',
-                  progress: title,
-                  style: TextStyle(
-                    color: CoursesColors.onBrand,
-                    fontSize: math.min(size.width * 0.12, 54),
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -1.5,
-                    height: 1,
+                SizedBox(height: markSize * 0.16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _StaggerWord(
+                      text: 'ConectaTEC',
+                      progress: title,
+                      style: TextStyle(
+                        color: CoursesColors.brand700,
+                        fontSize: math.min(size.width * 0.11, 52),
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -1,
+                        height: 1,
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Opacity(
                   opacity: sub,
                   child: Text(
                     'APRENDE',
                     style: TextStyle(
-                      color: CoursesColors.brand200,
+                      color: CoursesColors.brand600,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 2 + 10 * sub,
+                      letterSpacing: 2 + 8 * sub,
                     ),
                   ),
                 ),
@@ -173,8 +223,8 @@ class _NexusIntroSplashState extends State<NexusIntroSplash>
                     opacity: _seg(0.55, 0.8),
                     child: Text(
                       widget.greeting!,
-                      style: TextStyle(
-                        color: CoursesColors.onBrand.withValues(alpha: 0.75),
+                      style: const TextStyle(
+                        color: Color(0xFF6E6A6C),
                         fontSize: 15,
                       ),
                     ),
@@ -187,6 +237,8 @@ class _NexusIntroSplashState extends State<NexusIntroSplash>
       ),
     );
 
+    // Material transparente: sin el, Flutter subraya los textos en amarillo.
+    final content = Material(type: MaterialType.transparency, child: body);
     if (reveal <= 0) return content;
     // Abre un hueco circular que crece desde el centro.
     return ClipPath(
@@ -234,130 +286,94 @@ class _StaggerWord extends StatelessWidget {
   }
 }
 
-/// Monograma "N" trazado con luz y una orbita elíptica.
-class _MarkPainter extends CustomPainter {
-  _MarkPainter({required this.draw, required this.orbit});
+/// Anillo guinda que se traza alrededor del logo de ConectaTEC, con una
+/// chispa de luz en la punta y una orbita azul (el color del logo).
+class _RingPainter extends CustomPainter {
+  _RingPainter({required this.draw, required this.orbit});
 
   final double draw;
   final double orbit;
 
+  static const _blue = Color(0xFF1B3A7A);
+
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
+    final c = Offset(size.width / 2, size.height / 2);
+    final r = size.width * 0.47;
+    final rect = Rect.fromCircle(center: c, radius: r);
+    const start = -math.pi / 2;
 
-    // Placa de fondo con brillo.
-    final plate = RRect.fromRectAndRadius(
-      Rect.fromLTWH(w * 0.06, h * 0.06, w * 0.88, h * 0.88),
-      Radius.circular(w * 0.24),
-    );
-    final plateOpacity = (draw * 1.6).clamp(0.0, 1.0);
-    canvas.drawRRect(
-      plate.shift(Offset(0, h * 0.04)),
-      Paint()
-        ..color = Colors.black.withValues(alpha: 0.35 * plateOpacity)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
-    );
-    canvas.drawRRect(
-      plate,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          Offset(0, 0),
-          Offset(w, h),
-          [
-            CoursesColors.brand600.withValues(alpha: plateOpacity),
-            CoursesColors.brand900.withValues(alpha: plateOpacity),
-          ],
-        ),
-    );
-    canvas.drawRRect(
-      plate,
+    // Pista tenue.
+    canvas.drawCircle(
+      c,
+      r,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = CoursesColors.onBrand.withValues(alpha: 0.18 * plateOpacity),
+        ..strokeWidth = size.width * 0.012
+        ..color = CoursesColors.brand300.withValues(alpha: 0.35 * draw),
     );
 
-    // Trazo de la N.
-    final n = Path()
-      ..moveTo(w * 0.32, h * 0.72)
-      ..lineTo(w * 0.32, h * 0.28)
-      ..lineTo(w * 0.68, h * 0.72)
-      ..lineTo(w * 0.68, h * 0.28);
-    final metric = n.computeMetrics().first;
-    final part = metric.extractPath(0, metric.length * draw);
-    final stroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = w * 0.095;
-    canvas.drawPath(
-      part,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..strokeWidth = w * 0.13
-        ..color = CoursesColors.brand300.withValues(alpha: 0.45)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
-    );
-    canvas.drawPath(
-      part,
-      stroke
-        ..shader = ui.Gradient.linear(
-          Offset(w * 0.3, h * 0.3),
-          Offset(w * 0.7, h * 0.7),
-          [CoursesColors.onBrand, CoursesColors.brand200],
-        ),
-    );
-
-    // Punto de luz en la punta del trazo.
-    if (draw > 0 && draw < 1) {
-      final tip = metric.getTangentForOffset(metric.length * draw)!.position;
-      canvas.drawCircle(
-        tip,
-        w * 0.07,
-        Paint()
-          ..color = CoursesColors.onBrand.withValues(alpha: 0.8)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
-      );
-    }
-
-    // Orbita.
-    if (orbit > 0) {
-      canvas.save();
-      canvas.translate(w / 2, h / 2);
-      canvas.rotate(-0.42);
-      final oval = Rect.fromCenter(
-        center: Offset.zero,
-        width: w * 1.12,
-        height: h * 0.42,
-      );
+    if (draw > 0) {
+      final sweep = math.pi * 2 * draw;
       canvas.drawArc(
-        oval,
-        math.pi * 0.15,
-        math.pi * 2 * 0.82 * orbit,
+        rect,
+        start,
+        sweep,
         false,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.round
-          ..strokeWidth = w * 0.028
+          ..strokeWidth = size.width * 0.03
           ..shader = ui.Gradient.sweep(
-            Offset.zero,
-            [
-              CoursesColors.onBrand.withValues(alpha: 0),
-              CoursesColors.onBrand,
-              CoursesColors.brand300,
+            c,
+            const [
+              CoursesColors.brand500,
+              CoursesColors.brand700,
+              CoursesColors.brand900,
             ],
-            [0, 0.6, 1],
+            const [0, 0.6, 1],
+            TileMode.clamp,
+            start,
+            start + math.pi * 2,
           ),
+      );
+      if (draw < 1) {
+        final a = start + sweep;
+        canvas.drawCircle(
+          c + Offset(math.cos(a), math.sin(a)) * r,
+          size.width * 0.045,
+          Paint()
+            ..color = CoursesColors.brand500.withValues(alpha: 0.6)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+        );
+      }
+    }
+
+    if (orbit > 0) {
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.rotate(-0.42);
+      canvas.drawArc(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: size.width * 1.18,
+          height: size.height * 0.4,
+        ),
+        math.pi * 0.15,
+        math.pi * 2 * 0.5 * orbit,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = size.width * 0.016
+          ..color = _blue.withValues(alpha: 0.55 * orbit),
       );
       canvas.restore();
     }
   }
 
   @override
-  bool shouldRepaint(_MarkPainter old) =>
+  bool shouldRepaint(_RingPainter old) =>
       old.draw != draw || old.orbit != orbit;
 }
 

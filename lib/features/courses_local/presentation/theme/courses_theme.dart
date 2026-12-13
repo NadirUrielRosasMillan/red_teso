@@ -56,6 +56,23 @@ class CoursesColors {
 
   static Color get primary => wine700;
 
+  /// Fondo elegido por el profesor (pagina, parrafo, resaltado) adaptado al
+  /// tema. En modo oscuro un fondo claro (menta, amarillo...) se vuelve un
+  /// tono oscuro con un toque de ese color, para que el texto claro se lea.
+  static Color surfaceFor(int argb) {
+    final c = Color(argb);
+    if (!dark || c.computeLuminance() < 0.35) return c;
+    return Color.alphaBlend(c.withValues(alpha: 0.16), white);
+  }
+
+  /// Color de letra elegido por el profesor adaptado al tema. En modo oscuro
+  /// el negro o los tonos muy oscuros pasan al color de texto normal.
+  static Color textFor(int argb) {
+    final c = Color(argb);
+    if (!dark || c.computeLuminance() >= 0.12) return c;
+    return ink;
+  }
+
   /// Degradado principal (heroes, botones, splash).
   static const LinearGradient heroGradient = LinearGradient(
     colors: [brand900, brand700, brand600],
