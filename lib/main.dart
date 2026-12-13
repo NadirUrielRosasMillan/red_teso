@@ -83,7 +83,7 @@ class _NexusAppState extends State<NexusApp> {
           return const AuthWrapper();
         }
 
-        // La única entrada para usuarios sin sesión es el login de NEXUS.
+        // La única entrada para usuarios sin sesión es el login de CONECTATEC.
         return const LoginPage();
       },
     );

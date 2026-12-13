@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:red_teso/core/widgets/profile_photo_avatar.dart';
 
 import '../../data/local_course_store.dart';
 import '../../data/nexus_prefs.dart';
@@ -70,7 +71,6 @@ class NexusAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final photo = nexusUserPhoto();
     final initials = _initials(nexusUserName());
     final fallback = DecoratedBox(
       decoration: const BoxDecoration(gradient: CoursesColors.heroGradient),
@@ -85,29 +85,36 @@ class NexusAvatar extends StatelessWidget {
         ),
       ),
     );
-    return Container(
-      width: size,
-      height: size,
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const SweepGradient(colors: [
-          CoursesColors.brand500,
-          CoursesColors.brand900,
-          CoursesColors.brand300,
-          CoursesColors.brand500,
-        ]),
-        boxShadow: CoursesColors.depth(0.2),
-      ),
-      child: ClipOval(
-        child: photo == null
-            ? fallback
-            : Image.network(
-                photo,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stack) => fallback,
-              ),
-      ),
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.userChanges(),
+      initialData: FirebaseAuth.instance.currentUser,
+      builder: (context, snapshot) {
+        final photo = snapshot.data?.photoURL ?? nexusUserPhoto();
+        return Container(
+          width: size,
+          height: size,
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const SweepGradient(colors: [
+              CoursesColors.brand500,
+              CoursesColors.brand900,
+              CoursesColors.brand300,
+              CoursesColors.brand500,
+            ]),
+            boxShadow: CoursesColors.depth(0.2),
+          ),
+          child: ClipOval(
+            child: photo == null
+                ? fallback
+                : Image.network(
+                    photo,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stack) => fallback,
+                  ),
+          ),
+        );
+      },
     );
   }
 }
@@ -257,6 +264,11 @@ class NexusAccountButton extends StatelessWidget {
           showNexusSettings(context);
         } else if (i == 102) {
           Navigator.of(context).maybePop();
+        } else if (i == 103) {
+          showDialog<void>(
+            context: context,
+            builder: (_) => const EditProfilePhotoDialog(),
+          );
         }
       },
       itemBuilder: (_) => [
@@ -300,6 +312,7 @@ class NexusAccountButton extends StatelessWidget {
           NexusPrefs.instance.dark ? 'Modo claro' : 'Modo oscuro',
         ),
         _item(101, Icons.tune_rounded, 'Personalizar'),
+        _item(103, Icons.camera_alt_outlined, 'Cambiar foto de perfil'),
         const PopupMenuDivider(),
         _item(102, Icons.logout_rounded, 'Salir de ConectaTEC Aprende'),
       ],
