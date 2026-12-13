@@ -1,4 +1,4 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -159,7 +159,7 @@ class _VacancyDetailPageState extends State<VacancyDetailPage> {
                 Text('¡Postulación enviada exitosamente!', style: GoogleFonts.inter()),
               ],
             ),
-            backgroundColor: AppTheme.primaryGreen,
+            backgroundColor: AppTheme.guinda,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -181,9 +181,9 @@ class _VacancyDetailPageState extends State<VacancyDetailPage> {
     const isDark = false;
     const pageBackground = Colors.white;
     const cardBackground = Colors.white;
-    const mainText = Color(0xFF111814);
-    const mutedText = Color(0xFF66756B);
-    const borderColor = Color(0xFFE0E5E2);
+    const mainText = Color(0xFF141214);
+    const mutedText = Color(0xFF6E6A6C);
+    const borderColor = Color(0xFFE6E3E4);
     final v = widget.vacancy;
     final puesto = v['puesto'] ?? 'Vacante';
     final empresa = v['empresa'] ?? 'Empresa Colaboradora';
@@ -220,7 +220,7 @@ class _VacancyDetailPageState extends State<VacancyDetailPage> {
         ),
         title: Text('Detalle de Vacante', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.white)),
         foregroundColor: Colors.white,
-        backgroundColor: AppTheme.primaryTurquoise,
+        backgroundColor: AppTheme.guinda,
         elevation: 0,
         scrolledUnderElevation: 0,
       ),
@@ -254,7 +254,7 @@ class _VacancyDetailPageState extends State<VacancyDetailPage> {
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [AppTheme.nexusGreen, AppTheme.nexusGreenSecondary],
+                    colors: [AppTheme.guinda, AppTheme.guindaSecondary],
                   ),
                   borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: AppTheme.accentColor.withValues(alpha: 0.85), width: 1.1),
@@ -317,14 +317,14 @@ class _VacancyDetailPageState extends State<VacancyDetailPage> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppTheme.nexusGreenLight.withValues(alpha: 0.35),
+                      color: AppTheme.dorado.withValues(alpha: 0.35),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppTheme.nexusGreen),
+                      border: Border.all(color: AppTheme.guinda),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.check_circle_rounded, color: AppTheme.nexusGreen, size: 22),
+                        const Icon(Icons.check_circle_rounded, color: AppTheme.guinda, size: 22),
                         const SizedBox(width: 10),
                         Text(
                           'Ya estás postulado a esta vacante',
@@ -353,7 +353,7 @@ class _VacancyDetailPageState extends State<VacancyDetailPage> {
                 ],
               )
             else if (_isApplying)
-              const Center(child: CircularProgressIndicator(color: AppTheme.nexusGreen))
+              const Center(child: CircularProgressIndicator(color: AppTheme.guinda))
             else
               SizedBox(
                 width: double.infinity,
@@ -361,13 +361,13 @@ class _VacancyDetailPageState extends State<VacancyDetailPage> {
                 child: ElevatedButton(
                   onPressed: _apply,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.nexusGreenLight,
-                    foregroundColor: Colors.black,
+                    backgroundColor: AppTheme.guinda,
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   child: Text(
                     'POSTULARME AHORA 🚀',
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15, letterSpacing: 0.5, color: Colors.black),
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15, letterSpacing: 0.5, color: Colors.white),
                   ),
                 ),
               ),
@@ -380,10 +380,10 @@ class _VacancyDetailPageState extends State<VacancyDetailPage> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _buildBadgeChip(Icons.category_rounded, tipo, AppTheme.nexusGreen),
-                _buildBadgeChip(Icons.monetization_on_rounded, '\$$apoyo MXN/mes', AppTheme.nexusGreenSecondary),
-                _buildBadgeChip(Icons.grade_rounded, 'GPA Mín: $gpa', AppTheme.nexusGreen),
-                if (ingles) _buildBadgeChip(Icons.translate_rounded, 'Inglés Requerido', AppTheme.nexusGreenSecondary),
+                _buildBadgeChip(Icons.category_rounded, tipo, AppTheme.guinda),
+                _buildBadgeChip(Icons.monetization_on_rounded, '\$$apoyo MXN/mes', AppTheme.guindaSecondary),
+                _buildBadgeChip(Icons.grade_rounded, 'GPA Mín: $gpa', AppTheme.guinda),
+                if (ingles) _buildBadgeChip(Icons.translate_rounded, 'Inglés Requerido', AppTheme.guindaSecondary),
               ],
             ),
 
@@ -397,9 +397,9 @@ class _VacancyDetailPageState extends State<VacancyDetailPage> {
               padding: const EdgeInsets.all(16),
               width: double.infinity,
               decoration: BoxDecoration(
-                color: AppTheme.nexusGreenLight.withValues(alpha: 0.12),
+                color: AppTheme.dorado.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppTheme.nexusGreenLight.withValues(alpha: 0.55)),
+                border: Border.all(color: AppTheme.dorado.withValues(alpha: 0.55)),
               ),
               child: Text(
                 v['descripcion'] ?? 'Sin descripción disponible.',

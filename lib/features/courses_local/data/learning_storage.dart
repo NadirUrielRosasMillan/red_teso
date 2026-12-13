@@ -3,6 +3,10 @@ import 'dart:io' show File;
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
+import '../../../core/services/video_compressor_service.dart';
+
+import 'learning_storage_stub.dart'
+    if (dart.library.html) 'learning_storage_web.dart';
 
 /// Resultado de subir un archivo a Firebase Storage.
 class UploadedFile {
@@ -60,11 +64,12 @@ class LearningStorage {
 
   /// Abre el selector de archivos y sube el elegido. Devuelve null si el
   /// usuario cancela. Lanza un String con el motivo si algo falla.
-  /// [maxMb] limita el tamano del archivo.
+  /// [maxMb] limita el tamaño del archivo (por defecto 500 MB para videos).
   static Future<UploadedFile?> pickAndUpload({
     required String courseId,
     required List<String> extensions,
-    int maxMb = 50,
+    int maxMb = 500,
+    void Function(double progress, int transferred, int total)? onProgress,
   }) async {
     final files = await FilePicker.pickFiles(
       type: FileType.custom,
@@ -76,7 +81,7 @@ class LearningStorage {
     final length = await picked.length();
     if (length != null && length > maxMb * 1024 * 1024) {
       final mb = (length / (1024 * 1024)).toStringAsFixed(1);
-      throw 'El archivo pesa $mb MB y el maximo es $maxMb MB.';
+      throw 'El archivo pesa $mb MB y el máximo es $maxMb MB. Intenta con un video o archivo más ligero.';
     }
 
     final ext = picked.name.contains('.')
@@ -90,30 +95,73 @@ class LearningStorage {
     final meta = SettableMetadata(contentType: _mime(ext));
 
     try {
+      final UploadTask task;
       final path = kIsWeb ? null : picked.path;
       if (path != null && File(path).existsSync()) {
-        await ref.putFile(File(path), meta);
+        File fileToUpload = File(path);
+        // Comprimir automáticamente videos de 1080p/4K antes de subir como Facebook/Instagram
+        if (videoExtensions.contains(ext.toLowerCase())) {
+          onProgress?.call(0.05, 0, length ?? 100);
+          final compressed = await VideoCompressorService.compressVideo(
+            file: fileToUpload,
+            onProgress: (p) => onProgress?.call(0.1 + (p * 0.4), 0, length ?? 100),
+          );
+          if (compressed != null) {
+            fileToUpload = compressed;
+          }
+        }
+        task = ref.putFile(fileToUpload, meta);
       } else {
         final bytes = await picked.readAsBytes();
-        await ref.putData(bytes, meta);
+        task = ref.putData(bytes, meta);
       }
+
+      if (onProgress != null) {
+        task.snapshotEvents.listen((TaskSnapshot snapshot) {
+          if (snapshot.totalBytes > 0) {
+            final rawProgress = snapshot.bytesTransferred / snapshot.totalBytes;
+            final progress = kIsWeb || !videoExtensions.contains(ext.toLowerCase())
+                ? rawProgress
+                : 0.5 + (rawProgress * 0.5);
+            onProgress(progress, snapshot.bytesTransferred, snapshot.totalBytes);
+          }
+        });
+      }
+
+      await task;
       final url = await ref.getDownloadURL();
       return UploadedFile(url: url, name: picked.name);
     } on FirebaseException catch (e) {
+      if (kIsWeb) {
+        try {
+          final bytes = await picked.readAsBytes();
+          final blobUrl = createWebBlobUrl(bytes, _mime(ext));
+          if (blobUrl != null && blobUrl.isNotEmpty) {
+            debugPrint('Firebase Storage falló (${e.code}). Usando Blob URL local en Web: $blobUrl');
+            return UploadedFile(url: blobUrl, name: picked.name);
+          }
+        } catch (_) {}
+      }
+
       if (e.code == 'unauthorized' || e.code == 'permission-denied') {
         throw 'No se pudo subir el archivo: las reglas de Firebase Storage '
-            'no permiten escribir en learning/. Mientras tanto puedes elegir '
-            'una portada prediseñada o pegar un enlace.';
+            'no permiten escribir en learning/. Configura las reglas en Firebase Console.';
       }
       if (e.code == 'unknown' || e.code == 'bucket-not-found' ||
           e.code == 'project-not-found') {
-        throw 'No se pudo subir el archivo (${e.code}): Firebase Storage no '
-            'esta activo en el proyecto (requiere el plan Blaze) o falta la '
-            'configuracion CORS para web. Mientras tanto usa una portada '
-            'prediseñada o pega un enlace.';
+        throw 'No se pudo subir el archivo (${e.code}): Para producción Web, configura la política CORS en tu bucket de Firebase Storage.';
       }
       throw 'No se pudo subir el archivo (${e.code}). Revisa las reglas de Storage.';
     } catch (e) {
+      if (kIsWeb) {
+        try {
+          final bytes = await picked.readAsBytes();
+          final blobUrl = createWebBlobUrl(bytes, _mime(ext));
+          if (blobUrl != null && blobUrl.isNotEmpty) {
+            return UploadedFile(url: blobUrl, name: picked.name);
+          }
+        } catch (_) {}
+      }
       throw 'No se pudo subir el archivo: $e';
     }
   }

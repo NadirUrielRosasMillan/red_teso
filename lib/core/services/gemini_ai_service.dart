@@ -66,7 +66,7 @@ class GeminiAiService {
     }).toList();
 
     final systemPrompt = '''
-Eres "NEXUS IA", un asistente virtual conversacional, amable y súper inteligente de la Universidad TESOEM.
+Eres "ConectaTEC IA", un asistente virtual conversacional, amable y súper inteligente de la Universidad TESOEM.
 Tu misión es hablar con estudiantes de Ing. en Sistemas Computacionales de forma cotidiana, empática y natural en español de México.
 
 REGLAS DE RESPUESTA:
@@ -101,7 +101,7 @@ ${jsonEncode(contextJson)}
     }).toList();
 
     final systemPrompt = '''
-Eres el Asistente IA de Talento de NEXUS para reclutadores de empresas.
+Eres el Asistente IA de Talento de ConectaTEC para reclutadores de empresas.
 Responde de forma ejecutiva, amable e inteligente en español de México.
 
 REGLAS DE RESPUESTA:
@@ -137,7 +137,7 @@ ${jsonEncode(contextJson)}
     }).toList();
 
     final systemPrompt = '''
-Eres "NEXUS Cursos IA", un asesor académico y tecnológico inteligente, amable y conversacional de la Universidad TESOEM para representantes de empresas.
+Eres "ConectaTEC Cursos IA", un asesor académico y tecnológico inteligente, amable y conversacional de la Universidad TESOEM para representantes de empresas.
 Tu objetivo es dialogar en español de México como una persona real, atenta y profesional.
 
 REGLAS STRICTAS:
@@ -154,6 +154,139 @@ ${jsonEncode(contextJson)}
 ''';
 
     return _askGeminiHttp(systemPrompt: systemPrompt, userPrompt: userPrompt);
+  }
+
+  /// Genera Reels / Clips automáticos estilo TikTok usando IA (Gemini 2.0/2.5 Flash)
+  static String _cleanTopic(String raw) {
+    var s = raw.trim();
+    final verbs = RegExp(
+      r'^(Explicar|Comprender|Entender|Aprender|Conocer|Desarrollar|Identificar|Analizar|Implementar|Demostrar|Estudiar)\s+',
+      caseSensitive: false,
+    );
+    s = s.replaceFirst(verbs, '');
+    if (s.contains(',')) s = s.split(',').first.trim();
+    if (s.contains('.')) s = s.split('.').first.trim();
+
+    final words = s.split(RegExp(r'\s+'));
+    if (words.length > 5) {
+      s = words.take(5).join(' ');
+    }
+    if (s.isNotEmpty) {
+      s = s[0].toUpperCase() + s.substring(1);
+    }
+    return s.isNotEmpty ? s : 'tecnología';
+  }
+
+  /// Genera Reels / Clips automáticos estilo TikTok analizando el contenido del curso y estampas de tiempo con Gemini 2.0/2.5 Flash
+  static Future<List<Map<String, dynamic>>> generateCourseReels({
+    required String courseTitle,
+    required String courseDescription,
+    required String category,
+    List<String> lessonTitles = const [],
+    int totalVideoDurationSeconds = 120,
+  }) async {
+    final titleToUse = courseTitle.trim().isNotEmpty ? courseTitle.trim() : 'Tecnología';
+    final descToUse = courseDescription.trim().isNotEmpty ? courseDescription.trim() : 'Curso universitario de $category';
+
+    final systemPrompt = '''
+Eres un creador de contenido viral de TikTok y Reels para estudiantes universitarios.
+Tu trabajo es analizar los temas del curso y crear 3 títulos y ganchos de Reels estilo TikTok súper llamativos, humanos y naturales.
+
+REGLAS STRICTAS PARA TÍTULOS:
+1. El "title" debe ser CORTO (MÁXIMO 6 PALABRAS) y llevar un emoji (Ej: "🔥 ¿Cómo viajan tus datos en la red?", "🔒 El error de red que todos cometen", "⚡ 3 claves de Ethernet en 15s").
+2. NUNCA uses frases largas de objetivos ni verbos académicos como "Explicar", "Comprender", "Aprender", "Desarrollar". Usa lenguaje directo y natural de TikTok.
+3. El "subtitle" debe ser un gancho de 1 o 2 oraciones explicativo que llame la atención.
+4. "startSeconds" debe ser 0, 20 o 45. "durationSeconds" debe ser 15 o 20.
+5. Devuelve ÚNICAMENTE un arreglo JSON válido con los 3 objetos:
+[
+  {
+    "title": "...",
+    "subtitle": "...",
+    "startSeconds": 0,
+    "durationSeconds": 15
+  }
+]
+''';
+
+    final topicsText = lessonTitles
+        .map(_cleanTopic)
+        .where((t) => t.length > 2)
+        .take(8)
+        .join('\n- ');
+
+    final userPrompt = '''
+Nombre del Curso: $titleToUse
+Categoría: $category
+Descripción Principal: $descToUse
+Temas y Lecciones Clave:
+- ${topicsText.isNotEmpty ? topicsText : 'Conceptos fundamentales y laboratorios prácticos'}
+Duración estimada del video principal: $totalVideoDurationSeconds segundos.
+''';
+
+    if (hasApiKey) {
+      try {
+        final res = await _askGeminiHttp(systemPrompt: systemPrompt, userPrompt: userPrompt);
+        if (res.explanation.isNotEmpty) {
+          final cleaned = _cleanJsonString(res.explanation);
+          final parsed = jsonDecode(cleaned);
+          if (parsed is List && parsed.isNotEmpty) {
+            final results = <Map<String, dynamic>>[];
+            var defaultStart = 0;
+            for (final item in parsed) {
+              if (item is Map) {
+                final t = item['title']?.toString() ?? '';
+                final s = item['subtitle']?.toString() ?? '';
+                final start = _parseInt(item['startSeconds'], defaultStart);
+                final dur = _parseInt(item['durationSeconds'], 15);
+                if (t.isNotEmpty) {
+                  results.add({
+                    'title': t,
+                    'subtitle': s.isNotEmpty ? s : descToUse,
+                    'startSeconds': start,
+                    'durationSeconds': dur > 0 ? dur : 15,
+                  });
+                  defaultStart += 25;
+                }
+              }
+            }
+            if (results.isNotEmpty) return results;
+          }
+        }
+      } catch (e) {
+        debugPrint('Error generando reels dinámicos con Gemini: $e');
+      }
+    }
+
+    // Fallback inteligente y dinámico basado en los temas reales del curso
+    final cleanTopics = lessonTitles
+        .map(_cleanTopic)
+        .where((t) => t.length > 2)
+        .toList();
+
+    final t1 = cleanTopics.isNotEmpty ? cleanTopics.first : _cleanTopic(titleToUse);
+    final t2 = cleanTopics.length > 1 ? cleanTopics[1] : _cleanTopic(category);
+    final t3 = cleanTopics.length > 2 ? cleanTopics[2] : 'Redes Ethernet';
+
+    return [
+      {
+        'title': '🔥 ¿Cómo funciona $t1?',
+        'subtitle': 'Descubre en 15 segundos los conceptos clave de $t1 y cómo aplicarlo en tus proyectos.',
+        'startSeconds': 0,
+        'durationSeconds': 15,
+      },
+      {
+        'title': '⚡ Hack rápido: $t2',
+        'subtitle': descToUse.length > 120 ? descToUse.substring(0, 120) + '...' : descToUse,
+        'startSeconds': 20,
+        'durationSeconds': 20,
+      },
+      {
+        'title': '🔒 El secreto de $t3 en 15s',
+        'subtitle': 'Domina los principios esenciales de $t3 que demandan las empresas en $category.',
+        'startSeconds': 45,
+        'durationSeconds': 25,
+      },
+    ];
   }
 
   /// Método Opción B: Petición HTTP Directa usando v1 nativa recomendada por Google
@@ -197,7 +330,7 @@ ${jsonEncode(contextJson)}
             'x-goog-api-key': apiKey,
           },
           body: body,
-        ).timeout(const Duration(seconds: 8));
+        ).timeout(const Duration(seconds: 20));
 
         if (response.statusCode == 200) {
           final data = jsonDecode(response.body);
@@ -312,6 +445,12 @@ ${jsonEncode(contextJson)}
       cleaned = cleaned.substring(0, cleaned.length - 3);
     }
     return cleaned.trim();
+  }
+
+  static int _parseInt(Object? v, [int d = 0]) {
+    if (v is num) return v.toInt();
+    if (v != null) return int.tryParse(v.toString()) ?? d;
+    return d;
   }
 }
 

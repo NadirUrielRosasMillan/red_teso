@@ -51,7 +51,7 @@ class _NexusAppState extends State<NexusApp> {
     return Consumer<ThemeProvider>(
       builder: (context, themeProvider, child) {
         return MaterialApp(
-          title: 'NEXUS',
+          title: 'ConectaTEC',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
@@ -71,7 +71,7 @@ class _NexusAppState extends State<NexusApp> {
           return const Scaffold(
             body: Center(
               child: CircularProgressIndicator(
-                color: AppTheme.primaryGreen,
+                color: AppTheme.guinda,
                 strokeWidth: 2.5,
               ),
             ),
@@ -101,7 +101,7 @@ class AuthWrapper extends StatelessWidget {
           return const Scaffold(
             body: Center(
               child: CircularProgressIndicator(
-                color: AppTheme.primaryGreen,
+                color: AppTheme.guinda,
                 strokeWidth: 2.5,
               ),
             ),
@@ -117,7 +117,7 @@ class AuthWrapper extends StatelessWidget {
           case UserType.profesor:
           case UserType.empresa:
             // El selector filtra las experiencias según el rol.
-            // Las empresas únicamente verán NEXUS Talento.
+            // Las empresas únicamente verán ConectaTEC Talento.
             return const EcosystemSelectorPage();
           case UserType.admin:
             return const AdminDashboardPage();

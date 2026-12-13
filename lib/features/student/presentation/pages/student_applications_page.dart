@@ -1,4 +1,4 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -13,15 +13,14 @@ import 'package:red_teso/core/widgets/theme_toggle_button.dart';
 class StudentApplicationsPage extends StatelessWidget {
   const StudentApplicationsPage({super.key});
 
-  static const Color _background = Colors.white;
-  static const Color _wine = Color(0xFF0B5D3B); // _nexusGreen
-  static const Color _wineLight = Color(0xFF1E8449); // _nexusGreenSecondary
-  static const Color _gold = Color(0xFFA8D5A2); // _nexusGreenLight
-  static const Color _text = Color(0xFF111814);
-  static const Color _muted = Color(0xFF66756B); // _nexusTextMuted
-  static const Color _border = Color(0xFFE0E5E2);
+  static const Color _wine = Color(0xFF691C32); // _nexusGreen
+  static const Color _wineLight = Color(0xFF9F2241); // _nexusGreenSecondary
+  static const Color _gold = Color(0xFFDDC9A3); // _nexusGreenLight
+  static const Color _text = Color(0xFF141214);
+  static const Color _muted = Color(0xFF6E6A6C); // _nexusTextMuted
+  static const Color _border = Color(0xFFE6E3E4);
   static const Color _green = Color(0xFF1E8449);
-  static const Color _blue = Color(0xFF0B5D3B);
+  static const Color _blue = Color(0xFF691C32);
   static const Color _orange = Color(0xFFD97706);
   static const Color _red = Color(0xFFC64B54);
 
@@ -99,8 +98,8 @@ class StudentApplicationsPage extends StatelessWidget {
             ElevatedButton(
               onPressed: () => Navigator.pop(dialogContext, true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: _gold,
-                foregroundColor: Colors.black,
+                backgroundColor: _wine,
+                foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -109,7 +108,7 @@ class StudentApplicationsPage extends StatelessWidget {
               child: Text(
                 'Eliminar',
                 style: GoogleFonts.inter(
-                  color: Colors.black,
+                  color: Colors.white,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -482,7 +481,7 @@ class StudentApplicationsPage extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(18, 12, 18, 0),
       padding: const EdgeInsets.all(19),
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F8F7),
+        color: const Color(0xFFF6F4F5),
         borderRadius: BorderRadius.circular(23),
         border: Border.all(
           color: _gold,
@@ -904,7 +903,7 @@ class StudentApplicationsPage extends StatelessWidget {
                     width: 100,
                     height: 100,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF6F8F7),
+                      color: const Color(0xFFF6F4F5),
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: _gold,
@@ -958,7 +957,7 @@ class StudentApplicationsPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(17),
               decoration: const BoxDecoration(
-                color: Color(0xFFF6F8F7),
+                color: Color(0xFFF6F4F5),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -998,7 +997,7 @@ class StudentApplicationsPage extends StatelessWidget {
       children: List.generate(
         3,
         (index) => Shimmer.fromColors(
-          baseColor: const Color(0xFFE0E5E2),
+          baseColor: const Color(0xFFE6E3E4),
           highlightColor: Colors.white,
           child: Container(
             height: 170,

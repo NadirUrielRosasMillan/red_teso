@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:red_teso/core/widgets/conectatec_logo.dart';
 import 'package:red_teso/features/auth/presentation/providers/auth_provider.dart';
 import 'package:red_teso/features/auth/presentation/widgets/verification_success_dialog.dart';
 
@@ -15,9 +16,9 @@ class RegisterPage extends StatefulWidget {
 
 class _RegisterPageState extends State<RegisterPage>
     with SingleTickerProviderStateMixin {
-  static const Color _greenPrimary = Color(0xFF0B5D3B);
-  static const Color _greenSecondary = Color(0xFF1E8449);
-  static const Color _greenLight = Color(0xFFA8D5A2);
+  static const Color _greenPrimary = Color(0xFF691C32);
+  static const Color _greenSecondary = Color(0xFF9F2241);
+  static const Color _greenLight = Color(0xFFDDC9A3);
   static const Color _textMuted = Color(0xFF6B7280);
 
   final _emailController = TextEditingController();
@@ -137,7 +138,7 @@ class _RegisterPageState extends State<RegisterPage>
                               _buildAnimatedLogo(),
                               const SizedBox(height: 8),
                               const Text(
-                                'NEXUS',
+                                'ConectaTEC',
                                 style: TextStyle(
                                   color: _greenPrimary,
                                   fontSize: 25,
@@ -404,19 +405,19 @@ class _RegisterPageState extends State<RegisterPage>
                                               onPressed: _register,
                                               icon: const Icon(
                                                 Icons.arrow_forward_rounded,
-                                                color: Colors.black,
+                                                color: Colors.white,
                                               ),
                                               label: const Text(
                                                 'FINALIZAR REGISTRO',
                                                 style: TextStyle(
-                                                  color: Colors.black,
+                                                  color: Colors.white,
                                                   fontWeight: FontWeight.w800,
                                                   letterSpacing: .5,
                                                 ),
                                               ),
                                               style: FilledButton.styleFrom(
-                                                backgroundColor: _greenLight,
-                                                foregroundColor: Colors.black,
+                                                backgroundColor: _greenPrimary,
+                                                foregroundColor: Colors.white,
                                                 shape: RoundedRectangleBorder(
                                                   borderRadius:
                                                       BorderRadius.circular(14),
@@ -449,107 +450,20 @@ class _RegisterPageState extends State<RegisterPage>
   }
 
   Widget _buildAnimatedLogo() {
-    const markWidth = 154.0;
-    const markHeight = 122.0;
-
-    return AnimatedBuilder(
-      animation: _logoOrbitController,
-      builder: (context, _) {
-        final angle = _logoOrbitController.value * math.pi * 2;
-        const tilt = -.28;
-
-        return SizedBox(
-          width: markWidth,
-          height: markHeight,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              ShaderMask(
-                blendMode: BlendMode.srcIn,
-                shaderCallback: (bounds) => const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    _greenLight,
-                    _greenSecondary,
-                    _greenPrimary,
-                  ],
-                ).createShader(bounds),
-                child: Text(
-                  'N',
-                  style: GoogleFonts.spaceGrotesk(
-                    fontSize: 94,
-                    height: 1,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -9,
-                  ),
-                ),
-              ),
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: _RegisterOrbitPainter(
-                    progress: _logoOrbitController.value,
-                  ),
-                ),
-              ),
-              ...List.generate(3, (index) {
-                final nodeAngle = angle + index * math.pi * 2 / 3;
-                const rx = 62.0;
-                const ry = 25.0;
-                final x = rx * math.cos(nodeAngle);
-                final y = ry * math.sin(nodeAngle);
-                final nodeX = x * math.cos(tilt) - y * math.sin(tilt);
-                final nodeY = x * math.sin(tilt) + y * math.cos(tilt);
-                final icon = switch (index) {
-                  0 => Icons.work_rounded,
-                  1 => Icons.school_rounded,
-                  _ => Icons.lightbulb_outline_rounded,
-                };
-
-                return Positioned(
-                  left: markWidth / 2 + nodeX - 15,
-                  top: markHeight / 2 + nodeY - 15,
-                  child: Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [_greenSecondary, _greenPrimary],
-                      ),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white, width: 1.7),
-                      boxShadow: [
-                        BoxShadow(
-                          color: _greenPrimary.withValues(alpha: .2),
-                          blurRadius: 9,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: index == 2
-                        ? Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Icon(icon, color: Colors.white, size: 18),
-                              const Positioned(
-                                right: 1,
-                                bottom: 1,
-                                child: Icon(
-                                  Icons.settings_rounded,
-                                  color: Colors.white,
-                                  size: 9,
-                                ),
-                              ),
-                            ],
-                          )
-                        : Icon(icon, color: Colors.white, size: 17),
-                  ),
-                );
-              }),
-            ],
+    return Center(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Image.asset(
+          'assets/images/branding/logo_animado.gif',
+          width: 115,
+          height: 115,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => const ConectaTecLogo(
+            size: 90,
+            showBadgeBackground: true,
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -558,15 +472,15 @@ class _RegisterPageState extends State<RegisterPage>
       labelText: label,
       prefixIcon: Icon(icon, color: _greenSecondary, size: 20),
       filled: true,
-      fillColor: const Color(0xFFF6F9F7),
+      fillColor: const Color(0xFFF8F5F6),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFFDCE9DF)),
+        borderSide: const BorderSide(color: Color(0xFFEADDE1)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFFDCE9DF)),
+        borderSide: const BorderSide(color: Color(0xFFEADDE1)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -591,56 +505,13 @@ class _RegisterPageState extends State<RegisterPage>
   }
 }
 
-class _RegisterOrbitPainter extends CustomPainter {
-  final double progress;
-
-  const _RegisterOrbitPainter({required this.progress});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final orbit = Rect.fromCenter(
-      center: center,
-      width: size.width * .9,
-      height: size.height * .44,
-    );
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(-.28);
-    final localOrbit = orbit.shift(-center);
-    canvas.drawOval(
-      localOrbit,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.8
-        ..color = const Color(0xFF1E8449).withValues(alpha: .55),
-    );
-    canvas.drawArc(
-      localOrbit,
-      math.pi * (.08 + progress * .28),
-      math.pi * .72,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = 3.2
-        ..color = const Color(0xFFA8D5A2).withValues(alpha: .92),
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _RegisterOrbitPainter oldDelegate) =>
-      oldDelegate.progress != progress;
-}
-
 class _RegisterBgPainter extends CustomPainter {
   const _RegisterBgPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
-    const lightGreen = Color(0xFFA8D5A2);
-    const green = Color(0xFF1E8449);
+    const lightGreen = Color(0xFFDDC9A3);
+    const green = Color(0xFF9F2241);
 
     final topRight = Path()
       ..moveTo(size.width * .78, 0)

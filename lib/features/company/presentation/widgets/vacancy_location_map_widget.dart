@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:latlong2/latlong.dart';
@@ -149,9 +149,9 @@ class _VacancyLocationMapWidgetState extends State<VacancyLocationMapWidget> {
   Widget build(BuildContext context) {
     const isDark = false;
     const cardBackground = Colors.white;
-    const mainText = Color(0xFF111814);
-    const mutedText = Color(0xFF66756B);
-    const borderColor = Color(0xFFE0E5E2);
+    const mainText = Color(0xFF141214);
+    const mutedText = Color(0xFF6E6A6C);
+    const borderColor = Color(0xFFE6E3E4);
     final targetLatLng = _resolveTargetLatLng();
     final isRemote = widget.locationName.toLowerCase().contains('remoto') || widget.distanceKm == 0;
 
@@ -314,15 +314,15 @@ class _VacancyLocationMapWidgetState extends State<VacancyLocationMapWidget> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
-                        color: AppTheme.nexusGreen.withValues(alpha: 0.94),
+                        color: AppTheme.guinda.withValues(alpha: 0.94),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppTheme.nexusGreenLight.withValues(alpha: 0.6)),
+                        border: Border.all(color: AppTheme.dorado.withValues(alpha: 0.6)),
                         boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6)],
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.directions_bus_rounded, color: AppTheme.nexusGreenLight, size: 16),
+                          const Icon(Icons.directions_bus_rounded, color: AppTheme.dorado, size: 16),
                           const SizedBox(width: 8),
                           Text(
                             isRemote
@@ -381,10 +381,10 @@ class _VacancyLocationMapWidgetState extends State<VacancyLocationMapWidget> {
                     right: 0,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      color: AppTheme.nexusGreen.withValues(alpha: 0.94),
+                      color: AppTheme.guinda.withValues(alpha: 0.94),
                       child: Row(
                         children: [
-                          const Icon(Icons.alt_route_rounded, color: AppTheme.nexusGreenLight, size: 16),
+                          const Icon(Icons.alt_route_rounded, color: AppTheme.dorado, size: 16),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -491,9 +491,9 @@ class _LocationPickerModalState extends State<LocationPickerModal> {
     const isDark = false;
     const modalBackground = Colors.white;
     const cardBackground = Colors.white;
-    const mainText = Color(0xFF111814);
-    const mutedText = Color(0xFF66756B);
-    const borderColor = Color(0xFFE0E5E2);
+    const mainText = Color(0xFF141214);
+    const mutedText = Color(0xFF6E6A6C);
+    const borderColor = Color(0xFFE6E3E4);
     return Container(
       height: MediaQuery.of(context).size.height * 0.88,
       decoration: const BoxDecoration(
@@ -620,10 +620,10 @@ class _LocationPickerModalState extends State<LocationPickerModal> {
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
-                            avatar: Icon(preset.icon, size: 15, color: isSel ? Colors.black : AppTheme.nexusGreen),
+                            avatar: Icon(preset.icon, size: 15, color: isSel ? Colors.black : AppTheme.guinda),
                             label: Text(preset.title, style: GoogleFonts.inter(fontSize: 11.5, color: Colors.black, fontWeight: FontWeight.bold)),
                             selected: isSel,
-                            selectedColor: AppTheme.nexusGreenLight,
+                            selectedColor: AppTheme.dorado,
                             backgroundColor: Colors.white,
                             onSelected: (_) => _selectPreset(preset),
                           ),
@@ -641,13 +641,13 @@ class _LocationPickerModalState extends State<LocationPickerModal> {
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppTheme.nexusGreen.withValues(alpha: 0.94),
+                      color: AppTheme.guinda.withValues(alpha: 0.94),
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.place_rounded, color: AppTheme.nexusGreenLight, size: 24),
+                        const Icon(Icons.place_rounded, color: AppTheme.dorado, size: 24),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -660,7 +660,7 @@ class _LocationPickerModalState extends State<LocationPickerModal> {
                               ),
                               Text(
                                 '⏱️ ~$_commuteMinutes min ($_distanceKm km desde TESOEM)',
-                                style: GoogleFonts.inter(color: AppTheme.nexusGreenLight, fontSize: 11.5, fontWeight: FontWeight.bold),
+                                style: GoogleFonts.inter(color: AppTheme.dorado, fontSize: 11.5, fontWeight: FontWeight.bold),
                               ),
                             ],
                           ),
@@ -696,13 +696,13 @@ class _LocationPickerModalState extends State<LocationPickerModal> {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.nexusGreenLight,
-                  foregroundColor: Colors.black,
+                  backgroundColor: AppTheme.guinda,
+                  foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 child: Text(
                   'CONFIRMAR UBICACIÓN SELECCIONADA 📍',
-                  style: GoogleFonts.outfit(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 14.5),
+                  style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.5),
                 ),
               ),
             ),

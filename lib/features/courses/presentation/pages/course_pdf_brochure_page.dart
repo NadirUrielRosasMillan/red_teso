@@ -78,13 +78,13 @@ class _CoursePdfBrochurePageState extends State<CoursePdfBrochurePage> with Sing
             ),
             Text(
               'Documento Oficial para Recursos Humanos • TESOEM',
-              style: GoogleFonts.inter(fontSize: 10.5, color: AppTheme.nexusTextMuted),
+              style: GoogleFonts.inter(fontSize: 10.5, color: AppTheme.textMuted),
             ),
           ],
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.download_rounded, color: AppTheme.nexusGreen),
+            icon: const Icon(Icons.download_rounded, color: AppTheme.guinda),
             tooltip: 'Descargar PDF',
             onPressed: () => _downloadPdf(context),
           ),
@@ -202,7 +202,7 @@ class _CoursePdfBrochurePageState extends State<CoursePdfBrochurePage> with Sing
                                       style: GoogleFonts.outfit(
                                         fontSize: 9.5,
                                         fontWeight: FontWeight.w600,
-                                        color: AppTheme.nexusTextMuted,
+                                        color: AppTheme.textMuted,
                                       ),
                                     ),
                                     const SizedBox(height: 3),
@@ -211,7 +211,7 @@ class _CoursePdfBrochurePageState extends State<CoursePdfBrochurePage> with Sing
                                       style: GoogleFonts.inter(
                                         fontSize: 8.5,
                                         fontWeight: FontWeight.bold,
-                                        color: AppTheme.nexusTextMuted,
+                                        color: AppTheme.textMuted,
                                       ),
                                     ),
                                   ],
@@ -221,7 +221,7 @@ class _CoursePdfBrochurePageState extends State<CoursePdfBrochurePage> with Sing
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.nexusGreenLight,
+                                  color: AppTheme.dorado,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
@@ -258,7 +258,7 @@ class _CoursePdfBrochurePageState extends State<CoursePdfBrochurePage> with Sing
                             style: GoogleFonts.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppTheme.nexusTextMuted,
+                              color: AppTheme.textMuted,
                             ),
                           ),
 
@@ -432,14 +432,14 @@ class _CoursePdfBrochurePageState extends State<CoursePdfBrochurePage> with Sing
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: () => _downloadPdf(context),
-                      icon: const Icon(Icons.download_rounded, color: Colors.black, size: 16),
+                      icon: const Icon(Icons.download_rounded, color: Colors.white, size: 16),
                       label: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text('DESCARGAR PDF 📥', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.black, fontSize: 12)),
+                        child: Text('DESCARGAR PDF 📥', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 12)),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.nexusGreenLight,
-                        foregroundColor: Colors.black,
+                        backgroundColor: AppTheme.guinda,
+                        foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
                         elevation: 0,
@@ -452,14 +452,14 @@ class _CoursePdfBrochurePageState extends State<CoursePdfBrochurePage> with Sing
                       onPressed: () {
                         CourseQuoteModal.show(context, course: widget.course);
                       },
-                      icon: const Icon(Icons.request_quote_rounded, color: Colors.black, size: 16),
+                      icon: const Icon(Icons.request_quote_rounded, color: Colors.white, size: 16),
                       label: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text('COTIZAR 💼', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.black, fontSize: 12)),
+                        child: Text('COTIZAR 💼', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 12)),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.nexusGreenLight,
-                        foregroundColor: Colors.black,
+                        backgroundColor: AppTheme.guinda,
+                        foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
                         elevation: 0,

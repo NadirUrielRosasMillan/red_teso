@@ -1,4 +1,4 @@
-﻿import 'dart:ui';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -43,7 +43,7 @@ class LiquidGlassFloatingNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const inactiveColor = AppTheme.nexusTextMuted;
+    const inactiveColor = AppTheme.textMuted;
 
     return Container(
       margin: const EdgeInsets.fromLTRB(18, 0, 18, 20),
@@ -100,7 +100,7 @@ class LiquidGlassFloatingNavBar extends StatelessWidget {
                               ),
                               decoration: isSelected
                                   ? BoxDecoration(
-                                      color: AppTheme.nexusGreenLight,
+                                      color: AppTheme.dorado,
                                       borderRadius: BorderRadius.circular(24),
                                     )
                                   : const BoxDecoration(),

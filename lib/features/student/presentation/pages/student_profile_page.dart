@@ -1,9 +1,10 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:red_teso/core/widgets/conectatec_logo.dart';
 import 'package:red_teso/features/auth/presentation/providers/auth_provider.dart';
 import 'package:red_teso/core/widgets/theme_toggle_button.dart';
 
@@ -23,14 +24,14 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
   late final TextEditingController _phoneController;
   late final TextEditingController _skillController;
 
-  static const Color _wine = Color(0xFF0B5D3B);
-  static const Color _wineDark = Color(0xFF0B5D3B);
-  static const Color _wineLight = Color(0xFF1E8449);
-  static const Color _gold = Color(0xFFA8D5A2);
+  static const Color _wine = Color(0xFF691C32);
+  static const Color _wineDark = Color(0xFF691C32);
+  static const Color _wineLight = Color(0xFF9F2241);
+  static const Color _gold = Color(0xFFDDC9A3);
   static const Color _cream = Colors.white;
-  static const Color _ink = Color(0xFF111814);
-  static const Color _muted = Color(0xFF66756B);
-  static const Color _border = Color(0xFFE0E5E2);
+  static const Color _ink = Color(0xFF141214);
+  static const Color _muted = Color(0xFF6E6A6C);
+  static const Color _border = Color(0xFFE6E3E4);
   static const Color _green = Color(0xFF1E8449);
   static const Color _red = Color(0xFFB42336);
 
@@ -40,7 +41,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
   Color get _textColor => _ink;
   Color get _mutedColor => _muted;
   Color get _borderColor => _border;
-  Color get _fieldBackground => const Color(0xFFF6F8F7);
+  Color get _fieldBackground => const Color(0xFFF6F4F5);
 
   double _gpa = 8.0;
   String _modality = 'Servicio Social';
@@ -271,7 +272,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
             child: const Text('Cancelar'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: _gold, foregroundColor: Colors.black),
+            style: ElevatedButton.styleFrom(backgroundColor: _wine, foregroundColor: Colors.white),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Salir'),
           ),
@@ -375,7 +376,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                             const SizedBox(height: 16),
                             Center(
                               child: Text(
-                                'NEXUS TALENTO · TU FUTURO PROFESIONAL',
+                                'ConectaTEC TALENTO · TU FUTURO PROFESIONAL',
                                 style: GoogleFonts.poppins(
                                   color: _mutedColor,
                                   fontSize: 10,
@@ -415,18 +416,9 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
             child: Row(
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: _wine,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Image.asset(
-                    'assets/images/branding/nexus_icon_1024.png',
-                    fit: BoxFit.cover,
-                  ),
+                const ConectaTecLogo(
+                  size: 34,
+                  showBadgeBackground: true,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -435,7 +427,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'NEXUS Talento',
+                        'ConectaTEC Talento',
                         style: GoogleFonts.poppins(
                           color: Colors.white,
                           fontSize: 20,
@@ -685,7 +677,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                 width: 52,
                 child: ElevatedButton(
                   onPressed: _addSkill,
-                  style: ElevatedButton.styleFrom(backgroundColor: _gold, foregroundColor: Colors.black, padding: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                  style: ElevatedButton.styleFrom(backgroundColor: _wine, foregroundColor: Colors.white, padding: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                   child: const Icon(Icons.add_rounded),
                 ),
               ),
@@ -830,8 +822,8 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
           ElevatedButton(
             onPressed: isUploading ? null : () => _pickAndUploadDocument(docType),
             style: ElevatedButton.styleFrom(
-              backgroundColor: _gold,
-              foregroundColor: Colors.black,
+              backgroundColor: _wine,
+              foregroundColor: Colors.white,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
               minimumSize: const Size(0, 38),
@@ -841,9 +833,9 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(hasFile ? Icons.refresh_rounded : Icons.file_upload_outlined, size: 16, color: Colors.black),
+                Icon(hasFile ? Icons.refresh_rounded : Icons.file_upload_outlined, size: 16, color: Colors.white),
                 const SizedBox(width: 5),
-                Text(hasFile ? 'CAMBIAR' : 'SUBIR', style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 10, color: Colors.black)),
+                Text(hasFile ? 'CAMBIAR' : 'SUBIR', style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 10, color: Colors.white)),
               ],
             ),
           ),
@@ -858,9 +850,9 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
       width: double.infinity,
       child: ElevatedButton.icon(
         onPressed: _saveProfile,
-        style: ElevatedButton.styleFrom(backgroundColor: _gold, foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-        icon: const Icon(Icons.save_rounded, color: Colors.black),
-        label: Text('Guardar cambios', style: GoogleFonts.poppins(fontWeight: FontWeight.w700, color: Colors.black)),
+        style: ElevatedButton.styleFrom(backgroundColor: _wine, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+        icon: const Icon(Icons.save_rounded, color: Colors.white),
+        label: Text('Guardar cambios', style: GoogleFonts.poppins(fontWeight: FontWeight.w700, color: Colors.white)),
       ),
     );
   }

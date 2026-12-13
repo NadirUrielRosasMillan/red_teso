@@ -103,14 +103,14 @@ class _CourseXRayPlayerPageState extends State<CourseXRayPlayerPage> {
               'Reproductor Interactivo X-Ray • TESOEM',
               style: GoogleFonts.inter(
                 fontSize: 11,
-                color: AppTheme.nexusTextMuted,
+                color: AppTheme.textMuted,
               ),
             ),
           ],
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.request_quote_rounded, color: AppTheme.nexusGreen),
+            icon: const Icon(Icons.request_quote_rounded, color: AppTheme.guinda),
             tooltip: 'Solicitar Cotización',
             onPressed: () {
               CourseQuoteModal.show(context, course: widget.course);
@@ -119,7 +119,7 @@ class _CourseXRayPlayerPageState extends State<CourseXRayPlayerPage> {
           IconButton(
             icon: Icon(
               _showXRay ? Icons.subtitles_rounded : Icons.subtitles_outlined,
-              color: _showXRay ? AppTheme.nexusGreen : AppTheme.nexusTextMuted,
+              color: _showXRay ? AppTheme.guinda : AppTheme.textMuted,
             ),
             tooltip: 'Modo X-Ray Talento',
             onPressed: () {
@@ -297,12 +297,12 @@ class _CourseXRayPlayerPageState extends State<CourseXRayPlayerPage> {
                               Container(
                                 padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.nexusGreenLight.withOpacity(0.4),
+                                  color: AppTheme.dorado.withOpacity(0.4),
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Icon(
                                   Icons.people_alt_rounded,
-                                  color: AppTheme.nexusGreen,
+                                  color: AppTheme.guinda,
                                   size: 18,
                                 ),
                               ),
@@ -321,7 +321,7 @@ class _CourseXRayPlayerPageState extends State<CourseXRayPlayerPage> {
                           IconButton(
                             icon: Icon(
                               _showXRay ? Icons.keyboard_arrow_down_rounded : Icons.keyboard_arrow_up_rounded,
-                              color: AppTheme.nexusTextMuted,
+                              color: AppTheme.textMuted,
                             ),
                             onPressed: () {
                               setState(() {
@@ -340,7 +340,7 @@ class _CourseXRayPlayerPageState extends State<CourseXRayPlayerPage> {
                             padding: const EdgeInsets.symmetric(vertical: 20),
                             child: Text(
                               'Este curso corporativo es impartido por el cuerpo docente verificado del TESOEM.',
-                              style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 13),
+                              style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 13),
                             ),
                           )
                         else
@@ -395,7 +395,7 @@ class _CourseXRayPlayerPageState extends State<CourseXRayPlayerPage> {
                                                 Text(
                                                   student.roleInCourse,
                                                   style: GoogleFonts.inter(
-                                                    color: AppTheme.nexusGreen,
+                                                    color: AppTheme.guinda,
                                                     fontSize: 11.5,
                                                     fontWeight: FontWeight.w600,
                                                   ),
@@ -417,7 +417,7 @@ class _CourseXRayPlayerPageState extends State<CourseXRayPlayerPage> {
                                         child: Text(
                                           '🎓 ${student.career} • GPA: ${student.gpa}',
                                           style: GoogleFonts.inter(
-                                            color: AppTheme.nexusTextMuted,
+                                            color: AppTheme.textMuted,
                                             fontSize: 11,
                                           ),
                                         ),
@@ -447,7 +447,7 @@ class _CourseXRayPlayerPageState extends State<CourseXRayPlayerPage> {
                                           width: double.infinity,
                                           padding: const EdgeInsets.symmetric(vertical: 8),
                                           decoration: BoxDecoration(
-                                            color: AppTheme.nexusGreenLight,
+                                            color: AppTheme.dorado,
                                             borderRadius: BorderRadius.circular(12),
                                           ),
                                           child: Center(

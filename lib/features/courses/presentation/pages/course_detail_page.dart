@@ -79,7 +79,7 @@ class CourseDetailPage extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        'NEXUS ',
+                        'ConectaTEC ',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           color: AppTheme.textSecondaryLight,
@@ -98,14 +98,14 @@ class CourseDetailPage extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppTheme.primaryTurquoise.withAlpha(20),
+                          color: AppTheme.guinda.withAlpha(20),
                           borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: AppTheme.primaryTurquoise.withAlpha(50)),
+                          border: Border.all(color: AppTheme.guinda.withAlpha(50)),
                         ),
                         child: Text(
                           course.category,
                           style: GoogleFonts.plusJakartaSans(
-                            color: AppTheme.primaryTurquoise,
+                            color: AppTheme.guinda,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
@@ -198,14 +198,14 @@ class CourseDetailPage extends StatelessWidget {
                         CourseQuoteModal.show(context, course: course);
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.nexusGreenLight,
-                        foregroundColor: Colors.black,
+                        backgroundColor: AppTheme.guinda,
+                        foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                       child: Text(
                         'Cotizar Acceso Corporativo',
-                        style: GoogleFonts.plusJakartaSans(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 14),
+                        style: GoogleFonts.plusJakartaSans(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                       ),
                     ),
                   ),
@@ -282,11 +282,11 @@ class CourseDetailPage extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryTurquoise,
+                              color: AppTheme.guinda,
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppTheme.primaryTurquoise.withAlpha(100),
+                                  color: AppTheme.guinda.withAlpha(100),
                                   blurRadius: 10,
                                 ),
                               ],
@@ -329,10 +329,10 @@ class CourseDetailPage extends StatelessWidget {
                           ),
                         );
                       },
-                      icon: const Icon(Icons.picture_as_pdf_rounded, color: AppTheme.primaryTurquoise, size: 18),
+                      icon: const Icon(Icons.picture_as_pdf_rounded, color: AppTheme.guinda, size: 18),
                       label: Text(
                         'Descargar Broshure (PDF)',
-                        style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.primaryTurquoise),
+                        style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.guinda),
                       ),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: AppTheme.borderLight),
@@ -372,7 +372,7 @@ class CourseDetailPage extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 16.0),
       child: Row(
         children: [
-          Icon(icon, color: AppTheme.primaryTurquoise, size: 22),
+          Icon(icon, color: AppTheme.guinda, size: 22),
           const SizedBox(width: 16),
           Text(
             text,
@@ -391,11 +391,11 @@ class CourseDetailPage extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppTheme.primaryTurquoise.withAlpha(20),
+        color: AppTheme.guinda.withAlpha(20),
         shape: BoxShape.circle,
-        border: Border.all(color: AppTheme.primaryTurquoise, width: 1.5),
+        border: Border.all(color: AppTheme.guinda, width: 1.5),
       ),
-      child: Icon(icon, color: AppTheme.primaryTurquoise, size: 28),
+      child: Icon(icon, color: AppTheme.guinda, size: 28),
     );
   }
 
@@ -407,7 +407,7 @@ class CourseDetailPage extends StatelessWidget {
         children: [
           Text(
             number,
-            style: GoogleFonts.plusJakartaSans(color: AppTheme.primaryTurquoise, fontSize: 14, fontWeight: FontWeight.bold),
+            style: GoogleFonts.plusJakartaSans(color: AppTheme.guinda, fontSize: 14, fontWeight: FontWeight.bold),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -427,7 +427,7 @@ class CourseDetailPage extends StatelessWidget {
         url,
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) => Container(
-          color: AppTheme.primaryBlue,
+          color: AppTheme.guinda,
           child: const Center(child: Icon(Icons.school_rounded, color: Colors.white, size: 64)),
         ),
       );
@@ -436,13 +436,13 @@ class CourseDetailPage extends StatelessWidget {
         File(url),
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) => Container(
-          color: AppTheme.primaryBlue,
+          color: AppTheme.guinda,
           child: const Center(child: Icon(Icons.school_rounded, color: Colors.white, size: 64)),
         ),
       );
     }
     return Container(
-      color: AppTheme.primaryBlue,
+      color: AppTheme.guinda,
       child: const Center(child: Icon(Icons.school_rounded, color: Colors.white, size: 64)),
     );
   }

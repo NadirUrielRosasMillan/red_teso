@@ -1,4 +1,4 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -164,7 +164,7 @@ class _CompanyProfileEditPageState extends State<CompanyProfileEditPage> {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppTheme.primaryTurquoise, AppTheme.darkTurquoise],
+                    colors: [AppTheme.guinda, AppTheme.guinda],
                   ),
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
@@ -195,7 +195,7 @@ class _CompanyProfileEditPageState extends State<CompanyProfileEditPage> {
                             style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                           ),
                           Text(
-                            'Configuración de cuenta institucional en NEXUS Talento',
+                            'Configuración de cuenta institucional en ConectaTEC Talento',
                             style: GoogleFonts.inter(color: Colors.white.withOpacity(0.85), fontSize: 12),
                           ),
                         ],
@@ -305,13 +305,13 @@ class _CompanyProfileEditPageState extends State<CompanyProfileEditPage> {
                           : ElevatedButton(
                               onPressed: _saveProfile,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppTheme.nexusGreenLight,
-                                foregroundColor: Colors.black,
+                                backgroundColor: AppTheme.guinda,
+                                foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                               ),
                               child: Text(
                                 'GUARDAR PERFIL CORPORATIVO',
-                                style: GoogleFonts.outfit(fontWeight: FontWeight.bold, letterSpacing: 0.8, color: Colors.black),
+                                style: GoogleFonts.outfit(fontWeight: FontWeight.bold, letterSpacing: 0.8, color: Colors.white),
                               ),
                             ),
                     ),

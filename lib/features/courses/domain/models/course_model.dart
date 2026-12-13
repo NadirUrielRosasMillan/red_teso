@@ -47,6 +47,8 @@ class CourseClip {
   final String courseId;
   final String courseTitle;
   final int likes;
+  final int startSeconds;
+  final int durationSeconds;
 
   CourseClip({
     required this.id,
@@ -57,6 +59,8 @@ class CourseClip {
     required this.courseId,
     required this.courseTitle,
     this.likes = 124,
+    this.startSeconds = 0,
+    this.durationSeconds = 15,
   });
 }
 

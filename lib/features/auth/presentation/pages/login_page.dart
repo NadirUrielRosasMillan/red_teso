@@ -1,10 +1,11 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:red_teso/core/widgets/conectatec_logo.dart';
 import 'package:red_teso/features/auth/presentation/pages/register_page.dart';
 import 'package:red_teso/features/auth/presentation/providers/auth_provider.dart';
 import 'package:red_teso/features/admin/presentation/pages/admin_dashboard_page.dart';
@@ -37,10 +38,10 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
   Timer? _logoTapResetTimer;
 
   static const Color _bgWhite = Colors.white;
-  static const Color _greenPrimary = Color(0xFF0B5D3B);
-  static const Color _greenSecondary = Color(0xFF1E8449);
-  static const Color _greenLight = Color(0xFFA8D5A2);
-  static const Color _textDark = Color(0xFF0B5D3B);
+  static const Color _guinda = Color(0xFF691C32);
+  static const Color _guindaSecondary = Color(0xFF9F2241);
+  static const Color _dorado = Color(0xFFDDC9A3);
+  static const Color _textDark = Color(0xFF691C32);
   static const Color _textMuted = Color(0xFF6B7280);
 
   @override
@@ -231,7 +232,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
               child: AnimatedBuilder(
                 animation: _ambientController,
                 builder: (context, _) => CustomPaint(
-                  painter: _LoginGreenBackgroundPainter(
+                  painter: _LoginBackgroundPainter(
                     progress: _ambientController.value,
                   ),
                 ),
@@ -302,75 +303,6 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
     );
   }
 
-  // Diseño para celular
-  Widget _buildMobileLayout() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _buildBrand(),
-        const SizedBox(height: 34),
-        _buildLoginCard(),
-        const SizedBox(height: 24),
-        _buildFooter(),
-      ],
-    );
-  }
-
-  // Diseño de dos columnas para laptop
-  Widget _buildDesktopLayout() {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(right: 40),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildBrand(compact: true),
-                const SizedBox(height: 42),
-                Text(
-                  'Tu siguiente\ncapítulo comienza aquí.',
-                  style: GoogleFonts.spaceGrotesk(
-                    color: _textDark,
-                    fontSize: 48,
-                    fontWeight: FontWeight.w800,
-                    height: 1.05,
-                    letterSpacing: -1,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  'Descubre oportunidades, conecta con empresas '
-                  'y construye el futuro profesional que imaginas.',
-                  style: GoogleFonts.inter(
-                    color: _textMuted,
-                    fontSize: 16,
-                    height: 1.6,
-                  ),
-                ),
-                const SizedBox(height: 32),
-                _buildFeature(
-                  Icons.rocket_launch_rounded,
-                  'Impulsa tu talento',
-                ),
-                const SizedBox(height: 16),
-                _buildFeature(
-                  Icons.hub_rounded,
-                  'Conecta con nuevas oportunidades',
-                ),
-              ],
-            ),
-          ),
-        ),
-        SizedBox(
-          width: 420,
-          child: _buildLoginCard(),
-        ),
-      ],
-    );
-  }
-
   Widget _buildBrand({bool compact = false}) {
     const logoWidth = 184.0;
     const logoHeight = 150.0;
@@ -393,132 +325,24 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
               ),
               child: GestureDetector(
                 onTap: _handleLogoTap,
-                child: AnimatedBuilder(
-                  animation: _orbitController,
-                  builder: (context, _) {
-                    final angle = _orbitController.value * math.pi * 2;
-                    const orbitRotation = -.28;
-                    return SizedBox(
-                      width: logoWidth,
-                      height: logoHeight,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        alignment: Alignment.center,
-                        children: [
-                          ShaderMask(
-                            blendMode: BlendMode.srcIn,
-                            shaderCallback: (bounds) => const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                _greenLight,
-                                _greenSecondary,
-                                _greenPrimary,
-                              ],
-                            ).createShader(bounds),
-                            child: Text(
-                              'N',
-                              style: GoogleFonts.spaceGrotesk(
-                                fontSize: 112,
-                                height: 1,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -10,
-                                shadows: [
-                                  Shadow(
-                                    color: _greenPrimary.withValues(alpha: .2),
-                                    blurRadius: 16,
-                                    offset: const Offset(0, 8),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          Positioned.fill(
-                            child: CustomPaint(
-                              painter: _NexusOrbitPainter(
-                                progress: _orbitController.value,
-                              ),
-                            ),
-                          ),
-                          ...List.generate(3, (index) {
-                            final nodeAngle =
-                                angle + index * math.pi * 2 / 3;
-                            const radiusX = 76.0;
-                            const radiusY = 31.0;
-                            final orbitX = radiusX * math.cos(nodeAngle);
-                            final orbitY = radiusY * math.sin(nodeAngle);
-                            final nodeX = orbitX * math.cos(orbitRotation) -
-                                orbitY * math.sin(orbitRotation);
-                            final nodeY = orbitX * math.sin(orbitRotation) +
-                                orbitY * math.cos(orbitRotation);
-                            final icon = switch (index) {
-                              0 => Icons.work_rounded,
-                              1 => Icons.school_rounded,
-                              _ => Icons.lightbulb_outline_rounded,
-                            };
-
-                            return Positioned(
-                              left: logoWidth / 2 + nodeX - 18,
-                              top: logoHeight / 2 + nodeY - 18,
-                              child: Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      _greenSecondary,
-                                      _greenPrimary,
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 2,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: _greenPrimary.withValues(
-                                        alpha: .22,
-                                      ),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: index == 2
-                                    ? Stack(
-                                        alignment: Alignment.center,
-                                        children: [
-                                          Icon(
-                                            icon,
-                                            color: Colors.white,
-                                            size: 21,
-                                          ),
-                                          const Positioned(
-                                            right: 2,
-                                            bottom: 2,
-                                            child: Icon(
-                                              Icons.settings_rounded,
-                                              color: Colors.white,
-                                              size: 11,
-                                            ),
-                                          ),
-                                        ],
-                                      )
-                                    : Icon(
-                                        icon,
-                                        color: Colors.white,
-                                        size: 20,
-                                      ),
-                              ),
-                            );
-                          }),
-                        ],
+                child: SizedBox(
+                  width: logoWidth,
+                  height: logoHeight,
+                  child: Center(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(28),
+                      child: Image.asset(
+                        'assets/images/branding/logo_animado.gif',
+                        width: 140,
+                        height: 140,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const ConectaTecLogo(
+                          size: 110,
+                          showBadgeBackground: true,
+                        ),
                       ),
-                    );
-                  },
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -533,7 +357,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'NEXUS',
+                  'ConectaTEC',
                   style: GoogleFonts.spaceGrotesk(
                     color: _textDark,
                     fontSize: compact ? 42 : 38,
@@ -546,7 +370,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                   'TU TALENTO ABRE PUERTAS',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
-                    color: _greenPrimary,
+                    color: _guinda,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 3,
@@ -571,12 +395,12 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
             color: Colors.white.withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(32),
             border: Border.all(
-              color: _greenLight.withValues(alpha: 0.8),
+              color: _dorado.withValues(alpha: 0.8),
               width: 1.2,
             ),
             boxShadow: [
               BoxShadow(
-                color: _greenPrimary.withValues(alpha: 0.08),
+                color: _guinda.withValues(alpha: 0.08),
                 blurRadius: 40,
                 offset: const Offset(0, 20),
               ),
@@ -592,7 +416,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                   width: 48,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: _greenPrimary,
+                    color: _guinda,
                     borderRadius: BorderRadius.circular(20),
                   ),
                 ),
@@ -674,11 +498,11 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                             height: 58,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
-                                color: _greenLight,
+                                color: _guinda,
                                 borderRadius: BorderRadius.circular(16),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: _greenPrimary.withValues(alpha: 0.14),
+                                    color: _guinda.withValues(alpha: 0.14),
                                     blurRadius: 15,
                                     offset: const Offset(0, 6),
                                   ),
@@ -693,10 +517,10 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                                         if (mounted) await _login();
                                       },
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: _greenLight,
-                                  disabledBackgroundColor: const Color(0xFFE0E5E2),
+                                  backgroundColor: _guinda,
+                                  disabledBackgroundColor: const Color(0xFFE6E3E4),
                                   shadowColor: Colors.transparent,
-                                  foregroundColor: Colors.black,
+                                  foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(16),
                                   ),
@@ -707,7 +531,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                                         height: 24,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2.5,
-                                          color: Colors.black,
+                                          color: Colors.white,
                                         ),
                                       )
                                     : Row(
@@ -717,7 +541,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                                           Text(
                                             'INICIAR SESIÓN',
                                             style: GoogleFonts.plusJakartaSans(
-                                              color: Colors.black,
+                                              color: Colors.white,
                                               fontWeight: FontWeight.w800,
                                               fontSize: 13,
                                               letterSpacing: 1.2,
@@ -726,7 +550,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                                           const SizedBox(width: 12),
                                           const Icon(
                                             Icons.arrow_forward_rounded,
-                                            color: Colors.black,
+                                            color: Colors.white,
                                             size: 21,
                                           ),
                                         ],
@@ -758,7 +582,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                       TextButton(
                         onPressed: _openRegister,
                         style: TextButton.styleFrom(
-                          foregroundColor: _greenPrimary,
+                          foregroundColor: _guinda,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 4,
                           ),
@@ -822,7 +646,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                 color: _textDark,
                 fontSize: 14,
               ),
-              cursorColor: _greenPrimary,
+              cursorColor: _guinda,
               decoration: InputDecoration(
                 hintText: hint,
                 hintStyle: GoogleFonts.inter(
@@ -831,7 +655,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                 ),
                 prefixIcon: Icon(
                   icon,
-                  color: _greenPrimary,
+                  color: _guinda,
                   size: 20,
                 ),
                 suffixIcon: suffix,
@@ -844,52 +668,18 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide(
-                    color: _greenPrimary.withValues(alpha: 0.15),
+                    color: _guinda.withValues(alpha: 0.15),
                     width: 1.2,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: const BorderSide(
-                    color: _greenPrimary,
+                    color: _guinda,
                     width: 1.5,
                   ),
                 ),
               ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFeature(IconData icon, String text) {
-    return Row(
-      children: [
-        Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: _greenPrimary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(
-              color: _greenPrimary.withValues(alpha: 0.2),
-            ),
-          ),
-          child: Icon(
-            icon,
-            color: _greenPrimary,
-            size: 21,
-          ),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Text(
-            text,
-            style: GoogleFonts.inter(
-              color: _textMuted,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
             ),
           ),
         ),
@@ -911,58 +701,14 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
   }
 }
 
-class _NexusOrbitPainter extends CustomPainter {
+class _LoginBackgroundPainter extends CustomPainter {
   final double progress;
 
-  const _NexusOrbitPainter({required this.progress});
+  const _LoginBackgroundPainter({required this.progress});
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final orbit = Rect.fromCenter(
-      center: center,
-      width: size.width * .9,
-      height: size.height * .44,
-    );
-    final rotation = -.28;
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(rotation);
-    final localOrbit = orbit.shift(-center);
-    canvas.drawOval(
-      localOrbit,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2
-        ..color = const Color(0xFF1E8449).withValues(alpha: .55),
-    );
-    canvas.drawArc(
-      localOrbit,
-      math.pi * (.08 + progress * .28),
-      math.pi * .72,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = 4
-        ..color = const Color(0xFFA8D5A2).withValues(alpha: .9),
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _NexusOrbitPainter oldDelegate) =>
-      oldDelegate.progress != progress;
-}
-
-class _LoginGreenBackgroundPainter extends CustomPainter {
-  final double progress;
-
-  const _LoginGreenBackgroundPainter({required this.progress});
-
-  static const _deepGreen = Color(0xFF0B5D3B);
-  static const _midGreen = Color(0xFF1E8449);
-  static const _softGreen = Color(0xFFA8D5A2);
+  static const _deepGuinda = Color(0xFF691C32);
+  static const _midGuinda = Color(0xFF9F2241);
+  static const _softDorado = Color(0xFFDDC9A3);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -982,7 +728,7 @@ class _LoginGreenBackgroundPainter extends CustomPainter {
       ..close();
     canvas.drawPath(
       topRight,
-      Paint()..color = _softGreen.withValues(alpha: 0.42),
+      Paint()..color = _softDorado.withValues(alpha: 0.42),
     );
 
     final bottomLeft = Path()
@@ -999,13 +745,13 @@ class _LoginGreenBackgroundPainter extends CustomPainter {
       ..close();
     canvas.drawPath(
       bottomLeft,
-      Paint()..color = _softGreen.withValues(alpha: 0.48),
+      Paint()..color = _softDorado.withValues(alpha: 0.48),
     );
 
     final accent = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
-      ..color = _midGreen.withValues(alpha: 0.2);
+      ..color = _midGuinda.withValues(alpha: 0.2);
     final upperArc = Path()
       ..moveTo(size.width * 0.76, 0)
       ..cubicTo(
@@ -1031,7 +777,7 @@ class _LoginGreenBackgroundPainter extends CustomPainter {
       ..drawPath(lowerArc, accent);
 
     final drift = math.sin(progress * math.pi * 2);
-    final dotPaint = Paint()..color = _deepGreen.withValues(alpha: 0.2);
+    final dotPaint = Paint()..color = _deepGuinda.withValues(alpha: 0.2);
     canvas
       ..drawCircle(
         Offset(size.width * 0.91, size.height * (0.25 + drift * .025)),
@@ -1051,7 +797,7 @@ class _LoginGreenBackgroundPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _LoginGreenBackgroundPainter oldDelegate) =>
+  bool shouldRepaint(covariant _LoginBackgroundPainter oldDelegate) =>
       oldDelegate.progress != progress;
 }
 
@@ -1067,8 +813,8 @@ class _AdminAccessDialogState extends State<_AdminAccessDialog> {
   bool _obscurePassword = true;
   String? _errorMessage;
 
-  static const Color _bgDark = Color(0xFF0B5D3B);
-  static const Color _greenLight = Color(0xFFA8D5A2);
+  static const Color _guindaBg = Color(0xFF691C32);
+  static const Color _dorado = Color(0xFFDDC9A3);
 
   @override
   void dispose() {
@@ -1088,14 +834,14 @@ class _AdminAccessDialogState extends State<_AdminAccessDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       scrollable: true,
-      backgroundColor: _bgDark,
+      backgroundColor: _guindaBg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: _greenLight.withValues(alpha: 0.35)),
+        side: BorderSide(color: _dorado.withValues(alpha: 0.35)),
       ),
       title: Row(
         children: [
-          const Icon(Icons.admin_panel_settings_rounded, color: _greenLight),
+          const Icon(Icons.admin_panel_settings_rounded, color: _dorado),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -1126,7 +872,7 @@ class _AdminAccessDialogState extends State<_AdminAccessDialog> {
             decoration: InputDecoration(
               hintText: 'Contraseña',
               hintStyle: GoogleFonts.inter(color: Colors.white38),
-              prefixIcon: const Icon(Icons.lock_outline_rounded, color: _greenLight),
+              prefixIcon: const Icon(Icons.lock_outline_rounded, color: _dorado),
               suffixIcon: IconButton(
                 onPressed: () => setState(
                   () => _obscurePassword = !_obscurePassword,
@@ -1148,7 +894,7 @@ class _AdminAccessDialogState extends State<_AdminAccessDialog> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: _greenLight, width: 1.4),
+                borderSide: const BorderSide(color: _dorado, width: 1.4),
               ),
             ),
           ),
@@ -1171,8 +917,8 @@ class _AdminAccessDialogState extends State<_AdminAccessDialog> {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: _greenLight,
-            foregroundColor: _bgDark,
+            backgroundColor: _dorado,
+            foregroundColor: _guindaBg,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),

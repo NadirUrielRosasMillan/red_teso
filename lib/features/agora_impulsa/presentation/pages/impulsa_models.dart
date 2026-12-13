@@ -28,8 +28,6 @@ JsonMap asJsonMap(Object? raw) {
 String fmtImpulsaDate(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
-/// Redimensiona y comprime la imagen de vista previa a máx. 360 px de ancho
-/// para mantenerla muy ligera en Firestore.
 Future<String?> compressImpulsaPreviewImage(Uint8List rawBytes) async {
   try {
     final codec = await ui.instantiateImageCodec(
@@ -71,32 +69,32 @@ class ImpulsaPalette {
   final bool isDark;
   const ImpulsaPalette(this.isDark);
 
-  static const Color flagGreen = Color(0xFF0B6B3A);
-  static const Color flagGreenMid = Color(0xFF137B4B);
-  static const Color flagGreenBright = Color(0xFF10B981);
-  static const Color flagGreenSoftDark = Color(0xFF0F2E22);
-  static const Color flagGreenSoftLight = Color(0xFFE8F5EE);
+  static const Color flagGreen = Color(0xFF691C32);
+  static const Color flagGreenMid = Color(0xFF9F2241);
+  static const Color flagGreenBright = Color(0xFFE0899F);
+  static const Color flagGreenSoftDark = Color(0xFF35202A);
+  static const Color flagGreenSoftLight = Color(0xFFF7E9ED);
   static const Color buttonGreen = flagGreen;
 
-  Color get bg => isDark ? const Color(0xFF0B1210) : const Color(0xFFF4F7F5);
+  Color get bg => isDark ? const Color(0xFF121011) : const Color(0xFFF7F5F6);
   Color get sidebarBg =>
-      isDark ? const Color(0xFF0E1915) : const Color(0xFF094D2A);
-  Color get card => isDark ? const Color(0xFF121C19) : Colors.white;
+      isDark ? const Color(0xFF1A1014) : const Color(0xFF561026);
+  Color get card => isDark ? const Color(0xFF1C1A1B) : Colors.white;
   Color get subCard =>
-      isDark ? const Color(0xFF172420) : const Color(0xFFF8FBF9);
+      isDark ? const Color(0xFF262325) : const Color(0xFFFAF8F9);
   Color get codeBg =>
-      isDark ? const Color(0xFF090E0C) : const Color(0xFF101916);
+      isDark ? const Color(0xFF0E0C0D) : const Color(0xFF161214);
   Color get border =>
-      isDark ? const Color(0xFF233831) : const Color(0xFFD6E4DC);
+      isDark ? const Color(0xFF3A2A30) : const Color(0xFFE6DDE0);
   Color get textPrimary =>
-      isDark ? const Color(0xFFF1F7F4) : const Color(0xFF0F241B);
+      isDark ? const Color(0xFFF7F1F3) : const Color(0xFF22141A);
   Color get textSecondary =>
-      isDark ? const Color(0xFF9DB5AA) : const Color(0xFF4C665A);
+      isDark ? const Color(0xFFB5A0A8) : const Color(0xFF665058);
   Color get primary => isDark ? flagGreenBright : flagGreen;
   Color get badgeBg => isDark ? flagGreenSoftDark : flagGreenSoftLight;
 
   static const List<Color> memberColors = [
-    Color(0xFF0B6B3A),
+    Color(0xFF691C32),
     Color(0xFF0284C7),
     Color(0xFFD97706),
     Color(0xFF7C3AED),
@@ -218,12 +216,20 @@ class ImpulsaTask {
 
   TaskImportance get importance => TaskImportance.fromKey(importanceKey);
 
+  /// Factor de avance según la columna del tablero Kanban (0 a 4):
+  /// 0 = Backlog/Idea (0%), 1 = Por hacer (25%), 2 = En curso (50%),
+  /// 3 = Pruebas (75%), 4 = Terminado (100%).
+  double get stageProgress => (stage.clamp(0, 4)) / 4.0;
+
   double sharePercentage(List<ImpulsaTask> allTasks) {
     final totalWeight = allTasks.fold<double>(
         0.0, (acc, t) => acc + (t.weight <= 0 ? 1 : t.weight));
     if (totalWeight <= 0) return 0;
     return ((weight <= 0 ? 1 : weight) / totalWeight) * 100.0;
   }
+
+  double earnedSharePercentage(List<ImpulsaTask> allTasks) =>
+      sharePercentage(allTasks) * stageProgress;
 
   JsonMap toMap() => {
     'id': id,
@@ -304,10 +310,7 @@ class ImpulsaRequest {
   final bool motivationLetterIsBinary;
   final List<ImpulsaApplicantMember> applicantMembers;
 
-  /// Votos por correo de cada miembro original: 'pending' | 'accept' | 'reject'
   Map<String, String> memberVotes;
-
-  /// 'pending' | 'approved_by_team' | 'rejected' | 'donated'
   String status;
   final DateTime createdAt;
 
@@ -433,6 +436,9 @@ class ImpulsaProject {
   String? receivedMotivationLetterContent;
   String? previewImageBase64;
   Uint8List? _cachedPreviewBytes;
+  bool hasVideo;
+  int videoDurationSec;
+  String? videoUrl;
 
   ImpulsaProject({
     required this.id,
@@ -464,6 +470,9 @@ class ImpulsaProject {
     this.receivedMotivationLetterName,
     this.receivedMotivationLetterContent,
     this.previewImageBase64,
+    this.hasVideo = false,
+    this.videoDurationSec = 0,
+    this.videoUrl,
   })  : createdAt = createdAt ?? DateTime.now(),
         updatedAt = updatedAt ?? DateTime.now(),
         files = files ?? [],
@@ -472,6 +481,7 @@ class ImpulsaProject {
 
   bool get isRequested => status == 'solicitado';
   bool get isDonated => status == 'donado';
+  bool get hasVideoUrl => videoUrl != null && videoUrl!.trim().isNotEmpty;
 
   bool get hasPreviewImage =>
       previewImageBase64 != null && previewImageBase64!.trim().isNotEmpty;
@@ -487,7 +497,6 @@ class ImpulsaProject {
     }
   }
 
-  /// Etiquetado en otros perfiles únicamente por correo electrónico
   List<String> get memberEmails => {
     ownerEmail.toLowerCase().trim(),
     ...members
@@ -496,6 +505,7 @@ class ImpulsaProject {
   }.toList();
 
   /// Algoritmo de progreso ponderado según la importancia de cada tarea
+  /// multiplicada por el nivel/columna de avance en el tablero Kanban.
   double get weightedProgress {
     if (tasks.isEmpty) return 0.0;
     double totalWeight = 0.0;
@@ -503,9 +513,7 @@ class ImpulsaProject {
     for (final t in tasks) {
       final w = t.weight <= 0 ? 1.0 : t.weight;
       totalWeight += w;
-      if (t.stage == 4) {
-        completedWeight += w;
-      }
+      completedWeight += w * t.stageProgress;
     }
     if (totalWeight <= 0) return 0.0;
     return (completedWeight / totalWeight).clamp(0.0, 1.0);
@@ -557,6 +565,9 @@ class ImpulsaProject {
     'receivedMotivationLetterName': receivedMotivationLetterName,
     'receivedMotivationLetterContent': receivedMotivationLetterContent,
     'previewImageBase64': previewImageBase64,
+    'hasVideo': hasVideo,
+    'videoDurationSec': videoDurationSec,
+    'videoUrl': videoUrl,
   };
 
   static DateTime _parseDate(dynamic v) {
@@ -579,6 +590,7 @@ class ImpulsaProject {
     final resolvedStatus = rawStatus.isNotEmpty
         ? rawStatus
         : (legacyDonated ? 'donado' : 'activo');
+    final rawVideoUrl = (data['videoUrl'] ?? '').toString().trim();
 
     return ImpulsaProject(
       id: doc.id,
@@ -623,6 +635,11 @@ class ImpulsaProject {
       receivedMotivationLetterContent:
       data['receivedMotivationLetterContent']?.toString(),
       previewImageBase64: data['previewImageBase64']?.toString(),
+      hasVideo: data['hasVideo'] == true,
+      videoDurationSec: (data['videoDurationSec'] is num)
+          ? (data['videoDurationSec'] as num).toInt()
+          : 0,
+      videoUrl: rawVideoUrl.isEmpty ? null : rawVideoUrl,
     );
   }
 
@@ -688,7 +705,7 @@ class ImpulsaProject {
 class ImpulsaNotificationItem {
   final String id;
   final String targetEmail;
-  final String type; // 'request' | 'inactivity_warning' | 'donation_received'
+  final String type;
   final String projectId;
   final String projectName;
   final String title;
@@ -749,7 +766,6 @@ class ImpulsaNotificationItem {
   }
 }
 
-/// Algoritmo de auditoría de inactividad de 4 semanas + plazo de 1 semana
 class ImpulsaLifecycleService {
   static final FirebaseFirestore _db = FirebaseFirestore.instance;
 

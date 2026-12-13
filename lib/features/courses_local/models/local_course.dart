@@ -943,6 +943,60 @@ class AssignmentSubmission {
   }
 }
 
+// ------------------------------------------------------------------- clips / reels
+
+class LocalCourseClip {
+  LocalCourseClip({
+    required this.id,
+    required this.title,
+    this.subtitle = '',
+    this.videoUrl = '',
+    this.thumbnailUrl = '',
+    this.courseId = '',
+    this.courseTitle = '',
+    this.likes = 124,
+    this.startSeconds = 0,
+    this.durationSeconds = 15,
+  });
+
+  final String id;
+  String title;
+  String subtitle;
+  String videoUrl;
+  String thumbnailUrl;
+  String courseId;
+  String courseTitle;
+  int likes;
+  int startSeconds;
+  int durationSeconds;
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'title': title,
+        'subtitle': subtitle,
+        'videoUrl': videoUrl,
+        'thumbnailUrl': thumbnailUrl,
+        'courseId': courseId,
+        'courseTitle': courseTitle,
+        'likes': likes,
+        'startSeconds': startSeconds,
+        'durationSeconds': durationSeconds,
+      };
+
+  factory LocalCourseClip.fromMap(Map<String, dynamic> m) => LocalCourseClip(
+        id: _str(m['id']),
+        title: _str(m['title']),
+        subtitle: _str(m['subtitle']),
+        videoUrl: _str(m['videoUrl']),
+        thumbnailUrl: _str(m['thumbnailUrl']),
+        courseId: _str(m['courseId']),
+        courseTitle: _str(m['courseTitle']),
+        likes: _int(m['likes'], 124),
+        startSeconds: _int(m['startSeconds'], 0),
+        durationSeconds: _int(m['durationSeconds'], 15),
+      );
+}
+
 // ------------------------------------------------------------------- curso
 
 class LocalCourse {
@@ -979,13 +1033,15 @@ class LocalCourse {
     List<CourseEvaluation>? evaluations,
     List<CourseAssignment>? assignments,
     List<CourseNews>? news,
+    List<LocalCourseClip>? clips,
   })  : news = news ?? [],
         objectives = objectives ?? [],
         requirements = requirements ?? [],
         modules = modules ?? [],
         sessions = sessions ?? [],
         evaluations = evaluations ?? [],
-        assignments = assignments ?? [];
+        assignments = assignments ?? [],
+        clips = clips ?? [];
 
   final String id;
   String title;
@@ -1037,6 +1093,7 @@ class LocalCourse {
   final List<CourseNews> news;
   final List<CourseEvaluation> evaluations;
   final List<CourseAssignment> assignments;
+  final List<LocalCourseClip> clips;
 
   int get lessonCount =>
       modules.fold(0, (sum, module) => sum + module.lessons.length);
@@ -1089,6 +1146,7 @@ class LocalCourse {
         'evaluations': [for (final e in evaluations) e.toMap()],
         'assignments': [for (final a in assignments) a.toMap()],
         'news': [for (final n in news) n.toMap()],
+        'clips': [for (final c in clips) c.toMap()],
       };
 
   factory LocalCourse.fromMap(Map<String, dynamic> m, String id) =>
@@ -1128,6 +1186,7 @@ class LocalCourse {
         assignments:
             _maps(m['assignments']).map(CourseAssignment.fromMap).toList(),
         news: _maps(m['news']).map(CourseNews.fromMap).toList(),
+        clips: _maps(m['clips']).map(LocalCourseClip.fromMap).toList(),
       );
 
   /// Copia todos los datos de [o] en este objeto, conservando la identidad
@@ -1195,6 +1254,9 @@ class LocalCourse {
     news
       ..clear()
       ..addAll(o.news);
+    clips
+      ..clear()
+      ..addAll(o.clips);
   }
 }
 

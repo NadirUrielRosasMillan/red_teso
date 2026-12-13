@@ -67,7 +67,7 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
 
     _chatMessages.add(
       TalentChatMessage(
-        text: '¡Hola! 👋 Soy el Asistente IA de NEXUS Talento.\n\nPuedo ayudarte a encontrar alumnos y candidatos universitarios según sus habilidades técnicas, ubicación, promedio o modalidad. ¿Qué tipo de talento busca tu empresa hoy?',
+        text: '¡Hola! 👋 Soy el Asistente IA de ConectaTEC Talento.\n\nPuedo ayudarte a encontrar alumnos y candidatos universitarios según sus habilidades técnicas, ubicación, promedio o modalidad. ¿Qué tipo de talento busca tu empresa hoy?',
         isUser: false,
       ),
     );
@@ -141,9 +141,9 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
       await Future.delayed(const Duration(milliseconds: 400));
       String response = '';
       if (isGreeting) {
-        response = '¡Hola! 👋 Soy el Asistente IA de NEXUS Talento. ¿Qué tipo de candidato o habilidad busca tu empresa hoy?';
+        response = '¡Hola! 👋 Soy el Asistente IA de ConectaTEC Talento. ¿Qué tipo de candidato o habilidad busca tu empresa hoy?';
       } else if (isWhoAreYou) {
-        response = '🤖 ¡Hola! Soy el Asistente IA de NEXUS Talento.\n\nPuedo analizar los perfiles de estudiantes de TESOEM y recomendarte candidatos por habilidades (ej. SQL, Flutter, Python, Ciberseguridad), promedio o zona geográfica.\n\n¡Prueba consultando algo como "Alumnos en Ciberseguridad con promedio alto"!';
+        response = '🤖 ¡Hola! Soy el Asistente IA de ConectaTEC Talento.\n\nPuedo analizar los perfiles de estudiantes de TESOEM y recomendarte candidatos por habilidades (ej. SQL, Flutter, Python, Ciberseguridad), promedio o zona geográfica.\n\n¡Prueba consultando algo como "Alumnos en Ciberseguridad con promedio alto"!';
       } else {
         response = '¡Con gusto! 😊 Quedo a tu disposición para ayudarte a conectar con el mejor talento de TESOEM.';
       }
@@ -190,9 +190,9 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
     if (isGreeting || isWhoAreYou || isThanks) {
       String response = '';
       if (isGreeting) {
-        response = '¡Hola! 👋 Soy el Asistente IA de NEXUS Talento. ¿Qué tipo de candidato o habilidad busca tu empresa hoy?';
+        response = '¡Hola! 👋 Soy el Asistente IA de ConectaTEC Talento. ¿Qué tipo de candidato o habilidad busca tu empresa hoy?';
       } else if (isWhoAreYou) {
-        response = '🤖 ¡Hola! Soy el Asistente IA de NEXUS Talento.\n\nPuedo analizar los perfiles de estudiantes de TESOEM y recomendarte candidatos por habilidades (ej. SQL, Flutter, Python, Ciberseguridad), promedio o zona geográfica.\n\n¡Prueba consultando algo como "Alumnos en Ciberseguridad con promedio alto"!';
+        response = '🤖 ¡Hola! Soy el Asistente IA de ConectaTEC Talento.\n\nPuedo analizar los perfiles de estudiantes de TESOEM y recomendarte candidatos por habilidades (ej. SQL, Flutter, Python, Ciberseguridad), promedio o zona geográfica.\n\n¡Prueba consultando algo como "Alumnos en Ciberseguridad con promedio alto"!';
       } else {
         response = '¡Con gusto! 😊 Quedo a tu disposición para ayudarte a conectar con el mejor talento de TESOEM.';
       }
@@ -280,7 +280,7 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
                 Container(
                   width: 44,
                   height: 4,
-                  decoration: BoxDecoration(color: const Color(0xFFE0E5E2), borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: const Color(0xFFE6E3E4), borderRadius: BorderRadius.circular(10)),
                 ),
 
                 // Encabezado
@@ -296,11 +296,11 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: const LinearGradient(
-                                colors: [AppTheme.nexusGreen, AppTheme.nexusGreenSecondary],
+                                colors: [AppTheme.guinda, AppTheme.guindaSecondary],
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppTheme.nexusGreen.withOpacity(0.25 + _glowController.value * 0.2),
+                                  color: AppTheme.guinda.withOpacity(0.25 + _glowController.value * 0.2),
                                   blurRadius: 16,
                                   spreadRadius: 2,
                                 ),
@@ -321,20 +321,20 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
                             ),
                             Text(
                               'Chat conversacional para reclutamiento universitario',
-                              style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 12),
+                              style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12),
                             ),
                           ],
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded, color: AppTheme.nexusTextMuted),
+                        icon: const Icon(Icons.close_rounded, color: AppTheme.textMuted),
                         onPressed: () => Navigator.pop(context),
                       ),
                     ],
                   ),
                 ),
 
-                const Divider(color: Color(0xFFE0E5E2), height: 1),
+                const Divider(color: Color(0xFFE6E3E4), height: 1),
 
                 // Historial de Mensajes
                 Expanded(
@@ -350,7 +350,7 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
                           children: [
                             Text(
                               'Sugerencias rápidas para consultar:',
-                              style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 12, fontWeight: FontWeight.bold),
+                              style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 8),
                             Wrap(
@@ -362,9 +362,9 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFF6F8F7),
+                                      color: const Color(0xFFF6F4F5),
                                       borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(color: const Color(0xFFE0E5E2)),
+                                      border: Border.all(color: const Color(0xFFE6E3E4)),
                                     ),
                                     child: Text(
                                       prompt,
@@ -375,7 +375,7 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
                               }).toList(),
                             ),
                             const SizedBox(height: 20),
-                            const Divider(color: Color(0xFFE0E5E2)),
+                            const Divider(color: Color(0xFFE6E3E4)),
                             const SizedBox(height: 12),
                           ],
                         );
@@ -392,18 +392,18 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
                         margin: const EdgeInsets.only(bottom: 16),
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF6F8F7),
+                          color: const Color(0xFFF6F4F5),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFE0E5E2)),
+                          border: Border.all(color: const Color(0xFFE6E3E4)),
                         ),
                         child: Row(
                           children: [
-                            const CircularProgressIndicator(color: AppTheme.nexusGreen, strokeWidth: 2.5),
+                            const CircularProgressIndicator(color: AppTheme.guinda, strokeWidth: 2.5),
                             const SizedBox(width: 16),
                             Expanded(
                               child: Text(
                                 'La IA está analizando los perfiles de los alumnos...',
-                                style: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 13),
+                                style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 13),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -420,7 +420,7 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
                   padding: const EdgeInsets.all(16),
                   decoration: const BoxDecoration(
                     color: Colors.white,
-                    border: Border(top: BorderSide(color: Color(0xFFE0E5E2))),
+                    border: Border(top: BorderSide(color: Color(0xFFE6E3E4))),
                   ),
                   child: Row(
                     children: [
@@ -428,19 +428,19 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF6F8F7),
+                            color: const Color(0xFFF6F4F5),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0xFFE0E5E2)),
+                            border: Border.all(color: const Color(0xFFE6E3E4)),
                           ),
                           child: TextField(
                             controller: _queryController,
                             style: GoogleFonts.inter(color: AppTheme.textPrimaryLight, fontSize: 14.5, fontWeight: FontWeight.bold),
-                            cursorColor: AppTheme.nexusGreen,
+                            cursorColor: AppTheme.guinda,
                             decoration: InputDecoration(
                               filled: false,
                               fillColor: Colors.transparent,
                               hintText: 'Escribe tu consulta o requisitos...',
-                              hintStyle: GoogleFonts.inter(color: AppTheme.nexusTextMuted, fontSize: 13),
+                              hintStyle: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 13),
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
                               focusedBorder: InputBorder.none,
@@ -454,7 +454,7 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
                         icon: Container(
                           padding: const EdgeInsets.all(10),
                           decoration: const BoxDecoration(
-                            color: AppTheme.nexusGreenLight,
+                            color: AppTheme.dorado,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(Icons.arrow_upward_rounded, color: Colors.black, size: 20),
@@ -480,7 +480,7 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
           margin: const EdgeInsets.only(bottom: 14, left: 40),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: const BoxDecoration(
-            color: AppTheme.nexusGreenLight,
+            color: AppTheme.dorado,
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(20),
               topRight: Radius.circular(20),
@@ -505,18 +505,18 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFF6F8F7),
+                color: const Color(0xFFF6F4F5),
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(20),
                   topRight: Radius.circular(20),
                   bottomRight: Radius.circular(20),
                 ),
-                border: Border.all(color: const Color(0xFFE0E5E2)),
+                border: Border.all(color: const Color(0xFFE6E3E4)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.auto_awesome_rounded, color: AppTheme.nexusGreen, size: 20),
+                  const Icon(Icons.auto_awesome_rounded, color: AppTheme.guinda, size: 20),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -551,7 +551,7 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE0E5E2)),
+        border: Border.all(color: const Color(0xFFE6E3E4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -560,8 +560,8 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
             children: [
               CircleAvatar(
                 radius: 20,
-                backgroundColor: AppTheme.nexusGreenLight,
-                child: Text(name[0], style: GoogleFonts.outfit(color: Colors.black, fontWeight: FontWeight.bold)),
+                backgroundColor: AppTheme.guinda,
+                child: Text(name[0], style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -569,7 +569,7 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(name, style: GoogleFonts.outfit(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.bold, fontSize: 15)),
-                    Text('Sistemas • $modality • GPA: $gpa', style: GoogleFonts.inter(color: AppTheme.nexusGreen, fontSize: 11.5, fontWeight: FontWeight.w600)),
+                    Text('Sistemas • $modality • GPA: $gpa', style: GoogleFonts.inter(color: AppTheme.guinda, fontSize: 11.5, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -581,7 +581,7 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
             children: skills.map((skill) {
               return Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(color: const Color(0xFFF6F8F7), borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFFE0E5E2))),
+                decoration: BoxDecoration(color: const Color(0xFFF6F4F5), borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFFE6E3E4))),
                 child: Text(skill, style: GoogleFonts.inter(color: AppTheme.textPrimaryLight, fontSize: 11)),
               );
             }).toList(),
@@ -595,11 +595,11 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
                     InviteStudentModal.show(context, student: student);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.nexusGreenLight,
-                    foregroundColor: Colors.black,
+                    backgroundColor: AppTheme.guinda,
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text('Invitar 📩', style: GoogleFonts.inter(color: Colors.black, fontSize: 11.5, fontWeight: FontWeight.bold)),
+                  child: Text('Invitar 📩', style: GoogleFonts.inter(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold)),
                 ),
               ),
               const SizedBox(width: 6),
@@ -612,7 +612,7 @@ class _AiTalentAssistantModalState extends State<AiTalentAssistantModal>
                     );
                   },
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFFE0E5E2)),
+                    side: const BorderSide(color: Color(0xFFE6E3E4)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   child: Text('Perfil 👤', style: GoogleFonts.inter(color: AppTheme.textPrimaryLight, fontSize: 11.5, fontWeight: FontWeight.w600)),

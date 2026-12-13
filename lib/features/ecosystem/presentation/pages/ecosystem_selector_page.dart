@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:red_teso/core/widgets/conectatec_logo.dart';
 
 import 'package:red_teso/features/auth/presentation/providers/auth_provider.dart';
 import 'package:red_teso/features/student/presentation/pages/student_dashboard_page.dart';
@@ -7,10 +8,10 @@ import 'package:red_teso/features/courses_local/presentation/local_courses_pages
 import 'package:red_teso/features/company/presentation/pages/company_dashboard_page.dart';
 import 'package:red_teso/features/agora_impulsa/presentation/pages/agora_impulsa_page.dart';
 
-const _nexusGreen = Color(0xFF0B5D3B);
-const _nexusGreenSecondary = Color(0xFF1E8449);
-const _nexusGreenLight = Color(0xFFA8D5A2);
-const _nexusTextMuted = Color(0xFF66756B);
+const _nexusGreen = Color(0xFF691C32);
+const _nexusGreenSecondary = Color(0xFF9F2241);
+const _nexusGreenLight = Color(0xFFDDC9A3);
+const _nexusTextMuted = Color(0xFF6E6A6C);
 
 class EcosystemSelectorPage extends StatefulWidget {
   const EcosystemSelectorPage({super.key});
@@ -26,7 +27,7 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
   final List<_Experience> _experiences = const [
     _Experience(
       id: 'talento',
-      title: 'NEXUS Talento',
+      title: 'ConectaTEC Talento',
       eyebrow: 'BOLSA DE TRABAJO',
       subtitle: 'Conecta con tu próxima oportunidad.',
       description:
@@ -38,7 +39,7 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
     ),
     _Experience(
       id: 'aprende',
-      title: 'NEXUS Aprende',
+      title: 'ConectaTEC Aprende',
       eyebrow: 'CURSOS Y HABILIDADES',
       subtitle: 'Aprende. Crece. Evoluciona.',
       description:
@@ -50,7 +51,7 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
     ),
     _Experience(
       id: 'impulsa',
-      title: 'NEXUS Impulsa',
+      title: 'ConectaTEC Impulsa',
       eyebrow: 'CÓDIGO COLABORATIVO',
       subtitle: 'Comparte código. Impulsa ideas.',
       description:
@@ -180,22 +181,22 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
                               ? Icons.play_arrow_rounded
                               : Icons.lock_outline_rounded,
                           size: 24,
-                          color: Colors.black,
+                          color: Colors.white,
                         ),
                         label: Text(
                           selected.available
                               ? 'ENTRAR A ${selected.title.toUpperCase()}'
-                              : 'NEXUS IMPULSA · PRÓXIMAMENTE',
+                              : 'ConectaTEC IMPULSA · PRÓXIMAMENTE',
                           style: const TextStyle(
-                            color: Colors.black,
+                            color: Colors.white,
                             fontWeight: FontWeight.w900,
                             letterSpacing: .8,
                           ),
                         ),
                         style: FilledButton.styleFrom(
-                          backgroundColor: _nexusGreenLight,
-                          disabledBackgroundColor: const Color(0xFFE0E5E2),
-                          foregroundColor: Colors.black,
+                          backgroundColor: _nexusGreen,
+                          disabledBackgroundColor: const Color(0xFFE6E3E4),
+                          foregroundColor: Colors.white,
                           disabledForegroundColor: _nexusTextMuted,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(15),
@@ -218,16 +219,9 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
       padding: const EdgeInsets.fromLTRB(24, 12, 18, 4),
       child: Row(
         children: [
-          Image.asset(
-            'assets/images/branding/nexus_icon_1024.png',
-            width: 58,
-            height: 58,
-            fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) => const Icon(
-              Icons.hub_rounded,
-              color: _nexusGreenSecondary,
-              size: 46,
-            ),
+          const ConectaTecLogo(
+            size: 40,
+            showBadgeBackground: true,
           ),
           const SizedBox(width: 12),
           const Expanded(
@@ -235,7 +229,7 @@ class _EcosystemSelectorPageState extends State<EcosystemSelectorPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'NEXUS',
+                  'ConectaTEC',
                   style: TextStyle(
                     color: _nexusGreen,
                     fontSize: 23,

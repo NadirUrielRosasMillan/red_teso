@@ -1,4 +1,4 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -27,11 +27,11 @@ class _ManageVacanciesPageState extends State<ManageVacanciesPage> {
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text('¿Eliminar Vacante?', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: AppTheme.textPrimaryLight)),
-        content: Text('¿Estás seguro de eliminar "$title"? Esta acción no se puede deshacer.', style: GoogleFonts.inter(color: AppTheme.nexusTextMuted)),
+        content: Text('¿Estás seguro de eliminar "$title"? Esta acción no se puede deshacer.', style: GoogleFonts.inter(color: AppTheme.textMuted)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('CANCELAR', style: GoogleFonts.inter(color: AppTheme.nexusTextMuted)),
+            child: Text('CANCELAR', style: GoogleFonts.inter(color: AppTheme.textMuted)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
@@ -78,7 +78,7 @@ class _ManageVacanciesPageState extends State<ManageVacanciesPage> {
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_rounded, color: AppTheme.nexusGreen, size: 28),
+            icon: const Icon(Icons.add_rounded, color: AppTheme.guinda, size: 28),
             tooltip: 'Publicar nueva vacante',
             onPressed: () {
               Navigator.push(
@@ -99,10 +99,10 @@ class _ManageVacanciesPageState extends State<ManageVacanciesPage> {
               MaterialPageRoute(builder: (context) => const CreateVacancyPage()),
             );
           },
-          backgroundColor: AppTheme.nexusGreenLight,
+          backgroundColor: AppTheme.guinda,
           elevation: 8,
           tooltip: 'Publicar nueva vacante',
-          child: const Icon(Icons.add_rounded, color: Colors.black, size: 28),
+          child: const Icon(Icons.add_rounded, color: Colors.white, size: 28),
         ),
       ).animate().scale(delay: 300.ms, duration: 400.ms, curve: Curves.easeOutBack),
       body: LiquidGlassAmbientBackground(
@@ -131,10 +131,10 @@ class _ManageVacanciesPageState extends State<ManageVacanciesPage> {
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: AppTheme.nexusGreen.withOpacity(0.1),
+                          color: AppTheme.guinda.withOpacity(0.1),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.post_add_rounded, size: 64, color: AppTheme.nexusGreen),
+                        child: const Icon(Icons.post_add_rounded, size: 64, color: AppTheme.guinda),
                       ),
                       const SizedBox(height: 20),
                       Text(
@@ -145,7 +145,7 @@ class _ManageVacanciesPageState extends State<ManageVacanciesPage> {
                       Text(
                         'Publica tu primera oportunidad laboral o de residencias para conectar con los alumnos de TESOEM.',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.inter(fontSize: 13.5, color: AppTheme.nexusTextMuted),
+                        style: GoogleFonts.inter(fontSize: 13.5, color: AppTheme.textMuted),
                       ),
                       const SizedBox(height: 24),
                       ElevatedButton.icon(
@@ -155,11 +155,11 @@ class _ManageVacanciesPageState extends State<ManageVacanciesPage> {
                             MaterialPageRoute(builder: (context) => const CreateVacancyPage()),
                           );
                         },
-                        icon: const Icon(Icons.add_rounded, color: Colors.black),
-                        label: Text('PUBLICAR VACANTE', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.black)),
+                        icon: const Icon(Icons.add_rounded, color: Colors.white),
+                        label: Text('PUBLICAR VACANTE', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.white)),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.nexusGreenLight,
-                          foregroundColor: Colors.black,
+                          backgroundColor: AppTheme.guinda,
+                          foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                         ),
@@ -205,7 +205,7 @@ class _ManageVacanciesPageState extends State<ManageVacanciesPage> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: AppTheme.nexusGreenLight.withOpacity(0.45),
+                                    color: AppTheme.dorado.withOpacity(0.45),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Text(
@@ -223,7 +223,7 @@ class _ManageVacanciesPageState extends State<ManageVacanciesPage> {
                           Row(
                             children: [
                               IconButton(
-                                icon: const Icon(Icons.edit_outlined, color: AppTheme.nexusGreen),
+                                icon: const Icon(Icons.edit_outlined, color: AppTheme.guinda),
                                 tooltip: 'Editar Vacante',
                                 onPressed: () {
                                   Navigator.push(
@@ -252,21 +252,21 @@ class _ManageVacanciesPageState extends State<ManageVacanciesPage> {
                         v['descripcion'] ?? 'Sin descripción',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.inter(fontSize: 13, color: AppTheme.nexusTextMuted),
+                        style: GoogleFonts.inter(fontSize: 13, color: AppTheme.textMuted),
                       ),
 
-                      const Divider(height: 24, color: Color(0xFFE0E5E2)),
+                      const Divider(height: 24, color: Color(0xFFE6E3E4)),
 
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.monetization_on_outlined, size: 16, color: AppTheme.nexusGreen),
+                              const Icon(Icons.monetization_on_outlined, size: 16, color: AppTheme.guinda),
                               const SizedBox(width: 4),
                               Text(
                                 '\$$apoyo MXN / mes',
-                                style: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppTheme.nexusGreen),
+                                style: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppTheme.guinda),
                               ),
                             ],
                           ),
@@ -282,7 +282,7 @@ class _ManageVacanciesPageState extends State<ManageVacanciesPage> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
-                                color: AppTheme.nexusGreenLight,
+                                color: AppTheme.dorado,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Row(
@@ -316,8 +316,8 @@ class _ManageVacanciesPageState extends State<ManageVacanciesPage> {
       itemCount: 4,
       itemBuilder: (context, index) {
         return Shimmer.fromColors(
-          baseColor: const Color(0xFFF6F8F7),
-          highlightColor: const Color(0xFFE0E5E2),
+          baseColor: const Color(0xFFF6F4F5),
+          highlightColor: const Color(0xFFE6E3E4),
           child: Container(
             height: 110,
             margin: const EdgeInsets.only(bottom: 16),

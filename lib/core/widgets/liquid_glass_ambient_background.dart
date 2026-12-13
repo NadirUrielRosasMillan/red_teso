@@ -57,7 +57,7 @@ class _GlassmorphicCardState extends State<GlassmorphicCard> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: _isHovered
-              ? AppTheme.nexusGreen.withValues(alpha: 0.45)
+              ? AppTheme.guinda.withValues(alpha: 0.45)
               : AppTheme.borderLight,
           width: _isHovered ? 1.5 : 1,
         ),

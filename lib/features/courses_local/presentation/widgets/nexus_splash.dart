@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../theme/courses_theme.dart';
 import 'nexus_motion.dart';
 
-/// Bienvenida cinematografica de Nexus Aprende.
+/// Bienvenida cinematografica de ConectaTEC Aprende.
 ///
 /// Se muestra encima de [child] una sola vez por sesion de la app:
 /// 1. La "N" se traza con luz y una orbita la rodea.
