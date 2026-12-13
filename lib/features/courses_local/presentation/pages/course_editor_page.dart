@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../../core/services/gemini_ai_service.dart';
+import '../../../courses/domain/models/course_model.dart';
+import '../../../courses/presentation/pages/course_clips_feed_page.dart';
 import '../widgets/nexus_motion.dart';
 
 import '../../data/learning_storage.dart';
@@ -89,8 +92,171 @@ class _CourseEditorPageState extends State<CourseEditorPage>
   String? _lessonId;
   bool _saving = false;
   bool _uploadingCover = false;
+  bool _generatingReels = false;
+  bool _uploadingReelVideo = false;
+  String _reelUploadProgressText = '';
 
   LocalCourseStore get _store => LocalCourseStore.instance;
+
+  List<String> _lines(TextEditingController t) => t.text
+      .split('\n')
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .toList();
+
+  Future<void> _generateReelsWithAi() async {
+    if (_generatingReels) return;
+    setState(() => _generatingReels = true);
+
+    try {
+      final lessonTitles = <String>[];
+      for (final obj in _lines(_objectives)) {
+        if (obj.isNotEmpty) lessonTitles.add(obj);
+      }
+      for (final module in _course.modules) {
+        for (final lesson in module.lessons) {
+          if (lesson.title.isNotEmpty) lessonTitles.add(lesson.title);
+          for (final block in lesson.blocks) {
+            if (block.title.isNotEmpty) lessonTitles.add(block.title);
+            if (block.content.isNotEmpty && block.content.length < 120) {
+              lessonTitles.add(block.content);
+            }
+          }
+        }
+      }
+
+      final generated = await GeminiAiService.generateCourseReels(
+        courseTitle: _title.text.trim().isNotEmpty ? _title.text.trim() : _course.title,
+        courseDescription: _description.text.trim().isNotEmpty ? _description.text.trim() : _course.description,
+        category: _category,
+        lessonTitles: lessonTitles,
+      );
+
+      if (!mounted) return;
+
+      if (generated.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se pudieron generar los Reels. Revisa tu conexión.')),
+        );
+        return;
+      }
+
+      String effectiveVideoUrl = _video.text.trim();
+      if (effectiveVideoUrl.isEmpty) effectiveVideoUrl = _course.videoUrl;
+      if (effectiveVideoUrl.isEmpty) {
+        for (final clip in _course.clips) {
+          if (clip.videoUrl.isNotEmpty && clip.videoUrl.startsWith('http')) {
+            effectiveVideoUrl = clip.videoUrl;
+            break;
+          }
+        }
+      }
+
+      setState(() {
+        for (var i = 0; i < generated.length; i++) {
+          final item = generated[i];
+          final start = item['startSeconds'] is int
+              ? item['startSeconds'] as int
+              : (i * 20);
+          final dur = item['durationSeconds'] is int
+              ? item['durationSeconds'] as int
+              : 15;
+          _course.clips.add(
+            LocalCourseClip(
+              id: 'clip_ai_${DateTime.now().millisecondsSinceEpoch}_$i',
+              title: item['title']?.toString() ?? 'Reel con IA',
+              subtitle: item['subtitle']?.toString() ?? '',
+              videoUrl: effectiveVideoUrl,
+              thumbnailUrl: _course.coverUrl,
+              courseId: _course.id,
+              courseTitle: _title.text.trim().isNotEmpty ? _title.text.trim() : _course.title,
+              startSeconds: start,
+              durationSeconds: dur,
+            ),
+          );
+        }
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('✨ ¡${generated.length} Reels de TikTok creados con IA! Haz clic en "Guardar cambios" para guardarlos.'),
+          backgroundColor: Colors.green.shade700,
+          duration: const Duration(seconds: 4),
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al generar Reels: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _generatingReels = false);
+    }
+  }
+
+  Future<void> _uploadReelVideo() async {
+    if (_uploadingReelVideo) return;
+    setState(() {
+      _uploadingReelVideo = true;
+      _reelUploadProgressText = 'Iniciando...';
+    });
+
+    try {
+      final uploaded = await LearningStorage.pickAndUpload(
+        courseId: _course.id,
+        extensions: LearningStorage.videoExtensions,
+        maxMb: 500,
+        onProgress: (progress, transferred, total) {
+          if (mounted) {
+            final transMb = (transferred / (1024 * 1024)).toStringAsFixed(1);
+            final totMb = (total / (1024 * 1024)).toStringAsFixed(1);
+            final pct = (progress * 100).toStringAsFixed(0);
+            setState(() {
+              _reelUploadProgressText = '$pct% ($transMb MB / $totMb MB)';
+            });
+          }
+        },
+      );
+
+      if (uploaded != null && mounted) {
+        setState(() {
+          _course.clips.add(
+            LocalCourseClip(
+              id: 'clip_video_${DateTime.now().millisecondsSinceEpoch}',
+              title: '🎬 Reel: ${uploaded.name.replaceAll(RegExp(r'\.[^.]+$'), '')}',
+              subtitle: 'Video clip en formato vertical subido por el profesor/alumno.',
+              videoUrl: uploaded.url,
+              thumbnailUrl: _course.coverUrl,
+              courseId: _course.id,
+              courseTitle: _title.text.trim().isNotEmpty ? _title.text.trim() : _course.title,
+            ),
+          );
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('🎬 ¡Video Reel listo! Presiona "Guardar cambios" arriba para publicarlo en todos los dispositivos.'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al subir video: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _uploadingReelVideo = false;
+          _reelUploadProgressText = '';
+        });
+      }
+    }
+  }
 
   @override
   void initState() {
@@ -174,11 +340,6 @@ class _CourseEditorPageState extends State<CourseEditorPage>
 
   void _apply() {
     final c = _course;
-    List<String> lines(TextEditingController t) => t.text
-        .split('\n')
-        .map((s) => s.trim())
-        .where((s) => s.isNotEmpty)
-        .toList();
 
     c.title = _title.text.trim();
     c.summary = _summary.text.trim();
@@ -200,10 +361,10 @@ class _CourseEditorPageState extends State<CourseEditorPage>
     c.sequential = _sequential;
     c.objectives
       ..clear()
-      ..addAll(lines(_objectives));
+      ..addAll(_lines(_objectives));
     c.requirements
       ..clear()
-      ..addAll(lines(_requirements));
+      ..addAll(_lines(_requirements));
   }
 
   Future<void> _save() async {
@@ -699,6 +860,181 @@ class _CourseEditorPageState extends State<CourseEditorPage>
             helper:
                 'YouTube o Vimeo. La portada se cambia desde la imagen de arriba (JPG, PNG o WEBP, maximo 4 MB).',
           ),
+        ]),
+        _card('Reels & Clips estilo TikTok (IA / Video)', [
+          Text(
+            'Crea fragmentos verticales estilo TikTok / Shorts para que los alumnos descubran tu curso en el feed de reels.',
+            style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: CoursesColors.wine600,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: _generatingReels ? null : _generateReelsWithAi,
+                icon: _generatingReels
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.auto_awesome, size: 18),
+                label: Text(_generatingReels ? 'Generando...' : 'Generar Reels con IA'),
+              ),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: CoursesColors.wine600,
+                ),
+                onPressed: _uploadingReelVideo ? null : _uploadReelVideo,
+                icon: _uploadingReelVideo
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.video_call_rounded, size: 18),
+                label: Text(
+                  _uploadingReelVideo
+                      ? (_reelUploadProgressText.isNotEmpty
+                          ? 'Subiendo $_reelUploadProgressText'
+                          : 'Subiendo video...')
+                      : 'Subir Video Reel (.mp4)',
+                ),
+              ),
+              if (_course.clips.isNotEmpty)
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () {
+                    final legacyCourse = CourseModel(
+                      id: _course.id,
+                      title: _title.text.trim().isNotEmpty
+                          ? _title.text.trim()
+                          : _course.title,
+                      category: _category,
+                      description: _description.text.trim().isNotEmpty
+                          ? _description.text.trim()
+                          : _course.description,
+                      duration: _course.duration,
+                      price: _course.price > 0
+                          ? '\$${_course.price.toStringAsFixed(0)} ${_course.currency}'
+                          : 'Gratis',
+                      level: _level,
+                      bannerUrl: _course.coverUrl,
+                      featuredStudents: const [],
+                      clips: [
+                        for (final c in _course.clips)
+                          CourseClip(
+                            id: c.id,
+                            title: c.title,
+                            subtitle: c.subtitle,
+                            videoUrl: c.videoUrl,
+                            thumbnailUrl: c.thumbnailUrl.isNotEmpty
+                                ? c.thumbnailUrl
+                                : _course.coverUrl,
+                            courseId: _course.id,
+                            courseTitle: _title.text.trim().isNotEmpty
+                                ? _title.text.trim()
+                                : _course.title,
+                            likes: c.likes,
+                            startSeconds: c.startSeconds,
+                            durationSeconds: c.durationSeconds,
+                          )
+                      ],
+                    );
+                    Navigator.push(
+                      context,
+                      NexusPageRoute<void>(
+                        builder: (_) => CourseClipsFeedPage(courses: [legacyCourse]),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.play_circle_fill_rounded, size: 18),
+                  label: const Text('▶ Probar Reels en vivo'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (_course.clips.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.info_outline, size: 18, color: Colors.grey),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Aún no hay reels en este curso. Usa la IA o sube un video para añadir clips.',
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            Column(
+              children: [
+                for (int i = 0; i < _course.clips.length; i++)
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    elevation: 1,
+                    child: ListTile(
+                      leading: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: CoursesColors.wine600.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          _course.clips[i].videoUrl.startsWith('http')
+                              ? Icons.play_circle_fill
+                              : Icons.auto_awesome,
+                          color: CoursesColors.wine600,
+                        ),
+                      ),
+                      title: Text(
+                        _course.clips[i].title,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
+                      subtitle: Text(
+                        _course.clips[i].subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete_outline, color: Colors.red),
+                        onPressed: () {
+                          setState(() {
+                            _course.clips.removeAt(i);
+                          });
+                        },
+                      ),
+                    ),
+                  ),
+              ],
+            ),
         ]),
         _card('Docente', [
           _field('Nombre del instructor', _instructor),
@@ -1876,7 +2212,7 @@ class _BlockEditorCardState extends State<_BlockEditorCard> {
       case ContentKind.image:
         return 10;
       case ContentKind.video:
-        return 200;
+        return 500;
       case ContentKind.document:
         return 50;
       case ContentKind.program:
