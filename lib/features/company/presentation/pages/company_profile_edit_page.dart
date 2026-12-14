@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:red_teso/core/theme/app_theme.dart';
+import 'package:red_teso/core/widgets/profile_photo_avatar.dart';
 import 'package:red_teso/features/auth/presentation/providers/auth_provider.dart';
 
 class CompanyProfileEditPage extends StatefulWidget {
@@ -26,6 +27,7 @@ class _CompanyProfileEditPageState extends State<CompanyProfileEditPage> {
   
   bool _isLoading = true;
   bool _isSaving = false;
+  String _photoUrl = '';
 
   @override
   void initState() {
@@ -45,12 +47,14 @@ class _CompanyProfileEditPageState extends State<CompanyProfileEditPage> {
         final doc = await _db.collection('users').doc(user.uid).get();
         if (doc.exists && mounted) {
           final data = doc.data() as Map<String, dynamic>;
+          _photoUrl = (data['photoUrl'] ?? user.photoURL ?? '').toString();
           _nameController.text = data['name'] ?? '';
           _descriptionController.text = data['description'] ?? '';
           _locationController.text = data['location'] ?? '';
           _websiteController.text = data['website'] ?? '';
           _contactEmailController.text = data['email'] ?? user.email ?? '';
         } else if (mounted) {
+          _photoUrl = user.photoURL ?? '';
           _contactEmailController.text = user.email ?? '';
         }
       }
@@ -177,13 +181,16 @@ class _CompanyProfileEditPageState extends State<CompanyProfileEditPage> {
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.business_rounded, color: Colors.white, size: 32),
+                    ProfilePhotoAvatar(
+                      name: _nameController.text.isEmpty
+                          ? 'Empresa'
+                          : _nameController.text,
+                      photoUrl: _photoUrl,
+                      size: 68,
+                      backgroundColor: Colors.white.withOpacity(0.2),
+                      foregroundColor: Colors.white,
+                      borderColor: AppTheme.dorado,
+                      onPhotoChanged: (url) => setState(() => _photoUrl = url),
                     ),
                     const SizedBox(width: 14),
                     Expanded(

@@ -93,6 +93,7 @@ class StudentDetailViewPage extends StatelessWidget {
     final s = student;
     final studentId = s['uid'] ?? s['id'] ?? s['studentId'];
     final name = s['name'] ?? 'Alumno Registrado';
+    final photoUrl = (s['photoUrl'] ?? '').toString();
     final career = s['career'] ?? 'Ingeniería en Sistemas Computacionales';
     final gpa = s['gpa']?.toString() ?? 'N/A';
     final modality = s['modality'] ?? 'Residencias';
@@ -134,10 +135,15 @@ class StudentDetailViewPage extends StatelessWidget {
                     CircleAvatar(
                       radius: 46,
                       backgroundColor: AppTheme.guinda,
-                      child: Text(
-                        name[0],
-                        style: GoogleFonts.outfit(fontSize: 36, color: Colors.white, fontWeight: FontWeight.bold),
-                      ),
+                      backgroundImage: photoUrl.isNotEmpty
+                          ? NetworkImage(photoUrl)
+                          : null,
+                      child: photoUrl.isEmpty
+                          ? Text(
+                              name[0],
+                              style: GoogleFonts.outfit(fontSize: 36, color: Colors.white, fontWeight: FontWeight.bold),
+                            )
+                          : null,
                     ),
                     const SizedBox(height: 14),
                     Text(

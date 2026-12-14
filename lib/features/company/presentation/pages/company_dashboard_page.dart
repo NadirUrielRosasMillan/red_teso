@@ -4,6 +4,7 @@ import 'package:red_teso/features/company/presentation/pages/company_home_page.d
 import 'package:red_teso/features/company/presentation/pages/company_applicants_page.dart';
 import 'package:red_teso/features/company/presentation/pages/manage_vacancies_page.dart';
 import 'package:red_teso/features/company/presentation/pages/company_profile_edit_page.dart';
+import 'package:red_teso/features/courses_local/presentation/widgets/nexus_splash.dart';
 
 class CompanyDashboardPage extends StatefulWidget {
   const CompanyDashboardPage({super.key});
@@ -24,7 +25,10 @@ class _CompanyDashboardPageState extends State<CompanyDashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return NexusIntroSplash(
+      experience: 'TALENTO',
+      greeting: 'Conecta con el talento que impulsa tu equipo',
+      child: Scaffold(
       extendBody: true, // Permite que el contenido haga scroll traslúcido bajo el dock Liquid Glass
       body: IndexedStack(
         index: _currentIndex,
@@ -59,6 +63,7 @@ class _CompanyDashboardPageState extends State<CompanyDashboardPage> {
             label: 'Perfil',
           ),
         ],
+      ),
       ),
     );
   }

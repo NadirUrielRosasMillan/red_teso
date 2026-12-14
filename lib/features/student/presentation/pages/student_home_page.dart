@@ -13,6 +13,8 @@ import 'package:red_teso/core/widgets/conectatec_logo.dart';
 import 'package:red_teso/core/widgets/notification_bell.dart';
 import 'package:red_teso/features/student/presentation/pages/vacancy_detail_page.dart';
 import 'package:red_teso/features/student/presentation/widgets/ai_vacancy_assistant_modal.dart';
+import 'package:red_teso/features/courses_local/presentation/widgets/nexus_motion.dart';
+import 'package:red_teso/features/courses_local/presentation/widgets/nexus_splash.dart';
 
 class StudentHomePage extends StatefulWidget {
   const StudentHomePage({super.key});
@@ -27,6 +29,8 @@ class _StudentHomePageState extends State<StudentHomePage> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   String _selectedCategory = 'Todos';
+  final Set<String> _savedVacancyIds = <String>{};
+  bool _showSavedVacancies = false;
 
   static const Color _primaryBlue = Color(0xFF691C32); // _nexusGreen
   static const Color _cyan = Color(0xFF9F2241); // _nexusGreenSecondary
@@ -51,8 +55,14 @@ class _StudentHomePageState extends State<StudentHomePage> {
   @override
   Widget build(BuildContext context) {
     final user = _auth.currentUser;
+    final displayName = (user?.displayName ?? '').trim().split(' ').first;
 
-    return Scaffold(
+    return NexusIntroSplash(
+      experience: 'TALENTO',
+      greeting: displayName.isEmpty
+          ? 'Conecta con tu siguiente oportunidad'
+          : 'Hola, $displayName',
+      child: Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -146,34 +156,44 @@ class _StudentHomePageState extends State<StudentHomePage> {
                     constraints: const BoxConstraints(maxWidth: 1180),
                     child: Column(
                       children: [
-                        _buildStudentHeader(user?.uid, wide)
-                            .animate()
-                            .fadeIn(duration: 400.ms),
-
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            wide ? 28 : 18,
-                            17,
-                            wide ? 28 : 18,
-                            10,
-                          ),
-                          child: _buildSearch(),
+                        NexusReveal(
+                          index: 0,
+                          child: _buildStudentHeader(user?.uid, wide),
                         ),
 
-                        SizedBox(
-                          height: 43,
-                          child: ListView(
-                            scrollDirection: Axis.horizontal,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: wide ? 28 : 18,
+                        NexusReveal(
+                          index: 1,
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              wide ? 28 : 18,
+                              17,
+                              wide ? 28 : 18,
+                              10,
                             ),
-                            children: _categories
-                                .map(_buildCategoryChip)
-                                .toList(),
+                            child: _buildSearch(),
                           ),
                         ),
 
-                        Padding(
+                        NexusReveal(
+                          index: 2,
+                          offset: const Offset(18, 0),
+                          child: SizedBox(
+                            height: 43,
+                            child: ListView(
+                              scrollDirection: Axis.horizontal,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: wide ? 28 : 18,
+                              ),
+                              children: _categories
+                                  .map(_buildCategoryChip)
+                                  .toList(),
+                            ),
+                          ),
+                        ),
+
+                        NexusReveal(
+                          index: 3,
+                          child: Padding(
                           padding: EdgeInsets.fromLTRB(
                             wide ? 28 : 20,
                             17,
@@ -214,20 +234,38 @@ class _StudentHomePageState extends State<StudentHomePage> {
                                   ],
                                 ),
                               ),
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF6F4F5),
-                                  border: Border.all(color: _border),
-                                  borderRadius: BorderRadius.circular(13),
+                              FilterChip(
+                                tooltip: 'Mostrar vacantes guardadas',
+                                selected: _showSavedVacancies,
+                                showCheckmark: false,
+                                selectedColor: _mint,
+                                backgroundColor: const Color(0xFFF6F4F5),
+                                side: BorderSide(
+                                  color: _showSavedVacancies
+                                      ? _primaryBlue
+                                      : _border,
                                 ),
-                                child: const Icon(
-                                  Icons.work_outline_rounded,
+                                avatar: Icon(
+                                  _showSavedVacancies
+                                      ? Icons.bookmark_rounded
+                                      : Icons.bookmark_border_rounded,
+                                  size: 17,
                                   color: _primaryBlue,
-                                  size: 21,
+                                ),
+                                label: Text(
+                                  'Guardadas ${_savedVacancyIds.length}',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: _text,
+                                  ),
+                                ),
+                                onSelected: (value) => setState(
+                                  () => _showSavedVacancies = value,
                                 ),
                               ),
                             ],
+                          ),
                           ),
                         ),
 
@@ -292,20 +330,29 @@ class _StudentHomePageState extends State<StudentHomePage> {
                                     title.contains(search) ||
                                         company.contains(search);
 
-                                return matchesCategory && matchesSearch;
+                                final matchesSaved = !_showSavedVacancies ||
+                                    _savedVacancyIds.contains(doc.id);
+
+                                return matchesCategory &&
+                                    matchesSearch &&
+                                    matchesSaved;
                               }).toList();
 
                               if (vacancies.isEmpty) {
                                 return _buildEmpty(
                                   icon: Icons.travel_explore_rounded,
-                                  title: 'No encontramos coincidencias',
-                                  subtitle:
-                                      'Prueba otra búsqueda o cambia de categoría.',
+                                  title: _showSavedVacancies
+                                      ? 'Aún no guardas vacantes'
+                                      : 'No encontramos coincidencias',
+                                  subtitle: _showSavedVacancies
+                                      ? 'Toca el marcador en una vacante para guardarla aquí.'
+                                      : 'Prueba otra búsqueda o cambia de categoría.',
                                   action: TextButton.icon(
                                     onPressed: () {
                                       setState(() {
                                         _searchController.clear();
                                         _selectedCategory = 'Todos';
+                                        _showSavedVacancies = false;
                                       });
                                     },
                                     icon: const Icon(
@@ -340,12 +387,12 @@ class _StudentHomePageState extends State<StudentHomePage> {
                                     'id': vacancies[index].id,
                                   };
 
-                                  return _buildVacancyCard(vacancy)
-                                      .animate(
-                                        delay: (index.clamp(0, 8) * 45).ms,
-                                      )
-                                      .fadeIn(duration: 300.ms)
-                                      .slideY(begin: 0.04, end: 0);
+                                  return NexusReveal(
+                                    index: index + 3,
+                                    child: NexusTiltCard(
+                                      child: _buildVacancyCard(vacancy),
+                                    ),
+                                  );
                                 },
                               );
                             },
@@ -359,6 +406,7 @@ class _StudentHomePageState extends State<StudentHomePage> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -617,6 +665,8 @@ class _StudentHomePageState extends State<StudentHomePage> {
   }
 
   Widget _buildVacancyCard(Map<String, dynamic> vacancy) {
+    final id = (vacancy['id'] ?? '').toString();
+    final isSaved = _savedVacancyIds.contains(id);
     final title = (vacancy['puesto'] ?? 'Vacante').toString();
     final company = (vacancy['empresa'] ?? 'Empresa').toString();
     final location =
@@ -700,10 +750,29 @@ class _StudentHomePageState extends State<StudentHomePage> {
                           ],
                         ),
                       ),
-                      const Icon(
-                        Icons.arrow_outward_rounded,
-                        color: _primaryBlue,
-                        size: 21,
+                      IconButton(
+                        tooltip: isSaved
+                            ? 'Quitar de guardadas'
+                            : 'Guardar vacante',
+                        onPressed: () => setState(() {
+                          if (isSaved) {
+                            _savedVacancyIds.remove(id);
+                          } else {
+                            _savedVacancyIds.add(id);
+                          }
+                        }),
+                        icon: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 240),
+                          transitionBuilder: (child, animation) =>
+                              ScaleTransition(scale: animation, child: child),
+                          child: Icon(
+                            isSaved
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_add_outlined,
+                            key: ValueKey(isSaved),
+                            color: _primaryBlue,
+                          ),
+                        ),
                       ),
                     ],
                   ),
