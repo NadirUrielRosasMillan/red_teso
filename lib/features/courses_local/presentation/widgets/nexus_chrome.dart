@@ -85,9 +85,19 @@ class NexusAvatar extends StatelessWidget {
         ),
       ),
     );
+    // Si Firebase aun no esta listo (pruebas, arranque), se usa la foto local.
+    Stream<User?> changes;
+    User? current;
+    try {
+      changes = FirebaseAuth.instance.userChanges();
+      current = FirebaseAuth.instance.currentUser;
+    } catch (_) {
+      changes = const Stream<User?>.empty();
+      current = null;
+    }
     return StreamBuilder<User?>(
-      stream: FirebaseAuth.instance.userChanges(),
-      initialData: FirebaseAuth.instance.currentUser,
+      stream: changes,
+      initialData: current,
       builder: (context, snapshot) {
         final photo = snapshot.data?.photoURL ?? nexusUserPhoto();
         return Container(

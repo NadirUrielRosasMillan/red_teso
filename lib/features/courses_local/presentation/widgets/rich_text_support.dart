@@ -137,7 +137,7 @@ class RichStyle {
       fontWeight: weight,
       fontStyle: fontStyle,
       letterSpacing: e.letterSpacing ?? spacing,
-      color: e.color != null ? Color(e.color!) : color,
+      color: e.color != null ? CoursesColors.textFor(e.color!) : color,
     );
     return family(e.family, s);
   }
@@ -173,7 +173,14 @@ class RichStyle {
             ])
           : null,
       fontSize: a.size,
-      color: a.color == null ? null : Color(a.color!),
+      color: a.color != null
+          ? (a.bg != null ? Color(a.color!) : CoursesColors.textFor(a.color!))
+          // Resaltado claro en modo oscuro: letra oscura para que se lea.
+          : (a.bg != null &&
+                  CoursesColors.dark &&
+                  Color(a.bg!).computeLuminance() > 0.45
+              ? CoursesColors.inkFixed
+              : null),
       backgroundColor: a.bg == null ? null : Color(a.bg!),
     );
   }
