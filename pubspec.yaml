@@ -46,10 +46,15 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/branding/logo_ct.jpeg"
+  image_path: "assets/images/branding/conectatec_app_icon.png"
   remove_alpha_ios: true
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/images/branding/logo_ct.jpeg"
+  adaptive_icon_background: "#3B0B1A"
+  adaptive_icon_foreground: "assets/images/branding/conectatec_app_icon.png"
+  web:
+    generate: true
+    image_path: "assets/images/branding/conectatec_app_icon.png"
+    background_color: "#FFFFFF"
+    theme_color: "#691C32"
 
 flutter:
 

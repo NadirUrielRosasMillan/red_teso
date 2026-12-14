@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:red_teso/core/widgets/conectatec_logo.dart';
+import 'package:red_teso/core/widgets/profile_photo_avatar.dart';
 import 'package:red_teso/features/auth/presentation/providers/auth_provider.dart';
 import 'package:red_teso/core/widgets/theme_toggle_button.dart';
 
@@ -47,6 +48,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
   String _modality = 'Servicio Social';
   List<String> _skills = [];
   bool _isLoading = true;
+  String _photoUrl = '';
 
   String? _cvFileName;
   String? _cvUrl;
@@ -91,6 +93,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
       final doc = await _db.collection('users').doc(user.uid).get();
       if (doc.exists && mounted) {
         final data = doc.data() ?? <String, dynamic>{};
+        _photoUrl = (data['photoUrl'] ?? user.photoURL ?? '').toString();
         _nameController.text =
             (data['name'] ?? user.displayName ?? 'Alumno TESOEM').toString();
         _phoneController.text = (data['phone'] ?? '').toString();
@@ -125,6 +128,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
         _kardexFileName = data['kardexFileName']?.toString();
         _kardexUrl = data['kardexUrl']?.toString();
       } else if (mounted) {
+        _photoUrl = user.photoURL ?? '';
         _nameController.text = user.displayName ??
             user.email?.split('@').first ?? 'Alumno TESOEM';
         _skills = ['Java', 'SQL', 'Git'];
@@ -132,6 +136,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
     } catch (e) {
       debugPrint('Error cargando perfil del estudiante: $e');
       if (mounted) {
+        _photoUrl = user.photoURL ?? '';
         _nameController.text = user.displayName ?? 'Alumno TESOEM';
         _skills = ['Java', 'SQL', 'Git'];
       }
@@ -475,8 +480,6 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
   Widget _buildHero() {
     final name = _nameController.text.trim();
     final firstName = name.isEmpty ? 'Estudiante' : name.split(' ').first;
-    final initial = name.isEmpty ? 'A' : name.substring(0, 1).toUpperCase();
-
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
@@ -504,14 +507,14 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
             children: [
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _gold, width: 2)),
-                    child: CircleAvatar(
-                      radius: 31,
-                      backgroundColor: Colors.white.withValues(alpha: 0.13),
-                      child: Text(initial, style: GoogleFonts.poppins(color: _gold, fontSize: 28, fontWeight: FontWeight.w800)),
-                    ),
+                  ProfilePhotoAvatar(
+                    name: name,
+                    photoUrl: _photoUrl,
+                    size: 66,
+                    backgroundColor: Colors.white.withValues(alpha: 0.13),
+                    foregroundColor: _gold,
+                    borderColor: _gold,
+                    onPhotoChanged: (url) => setState(() => _photoUrl = url),
                   ),
                   const SizedBox(width: 14),
                   Expanded(

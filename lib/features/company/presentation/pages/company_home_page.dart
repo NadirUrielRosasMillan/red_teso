@@ -7,6 +7,7 @@ import 'package:red_teso/core/widgets/notification_bell.dart';
 import 'package:red_teso/features/company/presentation/pages/student_detail_view_page.dart';
 import 'package:red_teso/features/company/presentation/widgets/ai_talent_assistant_modal.dart';
 import 'package:red_teso/features/company/presentation/widgets/invite_student_modal.dart';
+import 'package:red_teso/features/courses_local/presentation/widgets/nexus_motion.dart';
 
 class CompanyHomePage extends StatefulWidget {
   const CompanyHomePage({super.key});
@@ -25,6 +26,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
   String _selectedModality = 'Todos';
   bool _requireHighGpa = false;
   bool _requireEnglish = false;
+  bool _gridView = true;
 
   @override
   void dispose() {
@@ -58,6 +60,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
 
   Widget _buildSearchAndFilters() {
     final isCompact = MediaQuery.sizeOf(context).width < 620;
+    final canShowGrid = MediaQuery.sizeOf(context).width > 700;
     final technologies = [
       'Python',
       'Flutter',
@@ -107,6 +110,32 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                       ],
                     ),
                   ),
+                  if (canShowGrid)
+                    IconButton(
+                      tooltip: _gridView
+                          ? 'Cambiar a vista de lista'
+                          : 'Cambiar a cuadrícula',
+                      onPressed: () => setState(() => _gridView = !_gridView),
+                      style: IconButton.styleFrom(
+                        foregroundColor: AppTheme.guinda,
+                        backgroundColor: const Color(0xFFFCF6F7),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: const BorderSide(color: Color(0xFFE6E3E4)),
+                        ),
+                      ),
+                      icon: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 220),
+                        transitionBuilder: (child, animation) =>
+                            ScaleTransition(scale: animation, child: child),
+                        child: Icon(
+                          _gridView
+                              ? Icons.view_list_rounded
+                              : Icons.grid_view_rounded,
+                          key: ValueKey(_gridView),
+                        ),
+                      ),
+                    ),
                   TextButton.icon(
                     onPressed: _resetFilters,
                     icon: const Icon(Icons.restart_alt_rounded, size: 18),
@@ -419,19 +448,27 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
         child: CustomScrollView(
           physics: const ClampingScrollPhysics(),
           slivers: [
-            SliverToBoxAdapter(child: _buildSearchAndFilters()),
             SliverToBoxAdapter(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1360),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 14),
-                    child: Text(
-                      'Perfiles disponibles',
-                      style: GoogleFonts.outfit(
-                        color: AppTheme.textPrimaryLight,
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
+              child: NexusReveal(
+                index: 0,
+                child: _buildSearchAndFilters(),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: NexusReveal(
+                index: 1,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1360),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 14),
+                      child: Text(
+                        'Perfiles disponibles',
+                        style: GoogleFonts.outfit(
+                          color: AppTheme.textPrimaryLight,
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ),
@@ -503,7 +540,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                 return SliverToBoxAdapter(child: _buildEmptyState());
               }
 
-              if (MediaQuery.of(context).size.width > 700) {
+              if (MediaQuery.of(context).size.width > 700 && _gridView) {
                 return SliverPadding(
                   padding: EdgeInsets.symmetric(horizontal: cardHorizontalPadding),
                   sliver: SliverGrid(
@@ -516,7 +553,12 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
                         final student = filtered[index];
-                        return _buildCompactStudentCard(student);
+                        return NexusReveal(
+                          index: index + 2,
+                          child: NexusTiltCard(
+                            child: _buildCompactStudentCard(student),
+                          ),
+                        );
                       },
                       childCount: filtered.length,
                     ),
@@ -529,7 +571,12 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
                         final student = filtered[index];
-                        return _buildExecutiveTalentCard(student);
+                        return NexusReveal(
+                          index: index + 2,
+                          child: NexusTiltCard(
+                            child: _buildExecutiveTalentCard(student),
+                          ),
+                        );
                       },
                       childCount: filtered.length,
                     ),
@@ -551,6 +598,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
   /// Construye la tarjeta ejecutiva estilo LinkedIn / Glassmorphic para cada alumno
   Widget _buildExecutiveTalentCard(Map<String, dynamic> student) {
     final name = student['name'] ?? 'Alumno';
+    final photoUrl = (student['photoUrl'] ?? '').toString();
     final gpa = (student['gpa'] ?? 8.5).toStringAsFixed(1);
     final modality = student['modality'] ?? 'Residencias';
     final speaksEnglish = student['speaksEnglish'] ?? false;
@@ -584,14 +632,19 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                         child: CircleAvatar(
                           radius: 28,
                           backgroundColor: AppTheme.primaryColor.withOpacity(0.12),
-                          child: Text(
-                            name[0],
-                            style: GoogleFonts.outfit(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.primaryColor,
-                            ),
-                          ),
+                          backgroundImage: photoUrl.isNotEmpty
+                              ? NetworkImage(photoUrl)
+                              : null,
+                          child: photoUrl.isEmpty
+                              ? Text(
+                                  name[0],
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.primaryColor,
+                                  ),
+                                )
+                              : null,
                         ),
                       ),
                       // Badge de Promedio GPA
@@ -779,6 +832,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
 
   Widget _buildCompactStudentCard(Map<String, dynamic> student) {
     final name = (student['name'] ?? 'Alumno').toString();
+    final photoUrl = (student['photoUrl'] ?? '').toString();
     final gpa = (student['gpa'] ?? 8.5).toStringAsFixed(1);
     final modality = (student['modality'] ?? 'Residencias').toString();
     final career = (student['career'] ?? 'Estudiante TESOEM').toString();
@@ -815,14 +869,19 @@ class _CompanyHomePageState extends State<CompanyHomePage> {
                     child: CircleAvatar(
                       radius: 21,
                       backgroundColor: AppTheme.dorado.withOpacity(0.45),
-                      child: Text(
-                        name[0],
-                        style: GoogleFonts.outfit(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                        ),
-                      ),
+                      backgroundImage: photoUrl.isNotEmpty
+                          ? NetworkImage(photoUrl)
+                          : null,
+                      child: photoUrl.isEmpty
+                          ? Text(
+                              name[0],
+                              style: GoogleFonts.outfit(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                              ),
+                            )
+                          : null,
                     ),
                   ),
                   Container(

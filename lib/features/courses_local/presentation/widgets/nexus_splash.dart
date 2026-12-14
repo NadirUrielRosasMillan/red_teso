@@ -6,23 +6,32 @@ import 'package:flutter/material.dart';
 import '../theme/courses_theme.dart';
 import 'nexus_motion.dart';
 
-/// Bienvenida cinematografica de ConectaTEC Aprende.
+/// Bienvenida cinematografica para las experiencias de ConectaTEC.
 ///
-/// Se muestra encima de [child] una sola vez por sesion de la app:
+/// Se muestra encima de [child] una sola vez por sesion y por experiencia:
 /// 1. Aparece el logo de ConectaTEC y un anillo guinda lo rodea.
-/// 2. "ConectaTEC" entra letra por letra y "APRENDE" se abre en espaciado.
+/// 2. "ConectaTEC" entra letra por letra y el nombre de la experiencia
+///    (por ejemplo "APRENDE") se abre en espaciado.
 /// 3. Un circulo se expande desde el centro y revela la pantalla real,
 ///    que ya estaba cargando debajo (no se pierde tiempo de carga).
 /// Tocar la pantalla la salta. Con "reducir movimiento" no se muestra.
 class NexusIntroSplash extends StatefulWidget {
-  const NexusIntroSplash({super.key, required this.child, this.greeting});
+  const NexusIntroSplash({
+    super.key,
+    required this.child,
+    this.greeting,
+    this.experience = 'APRENDE',
+  });
 
   final Widget child;
 
   /// Texto pequeno bajo el logotipo (por ejemplo "Hola, Ana").
   final String? greeting;
 
-  static bool _shownThisSession = false;
+  /// Nombre bajo "ConectaTEC" (APRENDE, IMPULSA...).
+  final String experience;
+
+  static final Set<String> _shownExperiences = <String>{};
 
   @override
   State<NexusIntroSplash> createState() => _NexusIntroSplashState();
@@ -34,12 +43,14 @@ class _NexusIntroSplashState extends State<NexusIntroSplash>
     vsync: this,
     duration: const Duration(milliseconds: 3000),
   );
-  bool _done = NexusIntroSplash._shownThisSession;
-  late final ValueNotifier<bool> _gate = ValueNotifier(_done);
+  late bool _done;
+  late final ValueNotifier<bool> _gate;
 
   @override
   void initState() {
     super.initState();
+    _done = NexusIntroSplash._shownExperiences.contains(widget.experience);
+    _gate = ValueNotifier(_done);
     _c.addListener(() {
       if (!_gate.value && _c.value >= 0.72) _gate.value = true;
     });
@@ -59,7 +70,7 @@ class _NexusIntroSplashState extends State<NexusIntroSplash>
   }
 
   void _finish() {
-    NexusIntroSplash._shownThisSession = true;
+    NexusIntroSplash._shownExperiences.add(widget.experience);
     _gate.value = true;
     if (mounted && !_done) setState(() => _done = true);
   }
@@ -208,7 +219,7 @@ class _NexusIntroSplashState extends State<NexusIntroSplash>
                 Opacity(
                   opacity: sub,
                   child: Text(
-                    'APRENDE',
+                    widget.experience.toUpperCase(),
                     style: TextStyle(
                       color: CoursesColors.brand600,
                       fontSize: 14,

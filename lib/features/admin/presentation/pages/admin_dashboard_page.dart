@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:red_teso/core/theme/app_theme.dart';
 import 'package:red_teso/core/widgets/liquid_glass_ambient_background.dart';
+import 'package:red_teso/core/widgets/profile_photo_avatar.dart';
 import 'package:red_teso/features/auth/presentation/pages/login_page.dart';
 import 'package:red_teso/features/auth/presentation/providers/auth_provider.dart'
     as app_auth;
@@ -197,6 +198,17 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
         foregroundColor: AppTheme.textPrimaryLight,
         elevation: 0,
         actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: ProfilePhotoAvatar(
+              name: FirebaseAuth.instance.currentUser?.displayName ??
+                  FirebaseAuth.instance.currentUser?.email?.split('@').first ??
+                  'Administrador',
+              photoUrl: FirebaseAuth.instance.currentUser?.photoURL,
+              size: 44,
+              borderColor: AppTheme.dorado,
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 14),
             child: IconButton.filledTonal(
